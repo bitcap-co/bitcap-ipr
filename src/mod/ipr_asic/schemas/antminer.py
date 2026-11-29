@@ -7,7 +7,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
 
-from .cgminer import BaseCGMinerResponse, BaseSummary
+from .cgminer import BaseCGMinerResponse, BaseCGMinerSummary
 from .models import (
     BlinkStatusModel,
     MinerConfigModel,
@@ -277,33 +277,9 @@ class OldMinerPasswdConfig(BaseModel):
     confirm_new_passwd: str = Field(serialization_alias="new_pw_ctrl")
 
 
-class OldMinerSummary(BaseSummary):
-    elapsed: int = Field(alias="Elapsed")
+class OldMinerSummary(BaseCGMinerSummary):
     ghs_5s: float = Field(alias="GHS 5s")
     ghs_avg: float = Field(alias="GHS av")
-    accepted: int = Field(alias="Accepted")
-    rejected: int = Field(alias="Rejected")
-    stale: int = Field(alias="Stale")
-    hw_errors: int = Field(alias="Hardware Errors")
-    getworks: int = Field(alias="Getworks")
-    found_blocks: int = Field(alias="Found Blocks")
-    utility: float = Field(alias="Utility")
-    discarded: int = Field(alias="Discarded")
-    get_failures: int = Field(alias="Get Failures")
-    local_work: int = Field(alias="Local Work")
-    remote_failures: int = Field(alias="Remote Failures")
-    work_utility: float = Field(alias="Work Utility")
-    total_mh: float = Field(alias="Total MH")
-    network_blocks: int | None = Field(default=None, alias="Network Blocks")
-    difficulty_accepted: float = Field(alias="Difficulty Accepted")
-    difficulty_rejected: float = Field(alias="Difficulty Rejected")
-    difficulty_stale: float = Field(alias="Difficulty Stale")
-    best_share: int = Field(alias="Best Share")
-    device_hardware_: float = Field(alias="Device Hardware%")
-    device_rejected_: float = Field(alias="Device Rejected%")
-    pool_rejected_: float = Field(alias="Pool Rejected%")
-    pool_stale_: float = Field(alias="Pool Stale%")
-    last_getwork: int = Field(alias="Last getwork")
 
 
 class OldMinerPool(MinerPoolModel):

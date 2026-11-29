@@ -8,7 +8,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from .cgminer import BaseCGMinerResponse
+from .cgminer import BaseCGMinerResponse, BaseCGMinerSummary
 from .models import (
     APIObject,
     BlinkStatusModel,
@@ -16,7 +16,6 @@ from .models import (
     MinerPasswdConfigModel,
     MinerPoolModel,
     NetworkInfoModel,
-    SummaryModel,
     SystemInfoModel,
 )
 
@@ -92,13 +91,7 @@ class Pool(MinerPoolModel):
     protocol: str = Field(alias="Protocol")
 
 
-class Summary(SummaryModel):
-    elapsed: int = Field(alias="Elapsed")
-    mhs_av: float = Field(alias="MHS av")
-    mhs_5s: float = Field(alias="MHS 5s")
-    mhs_1m: float = Field(alias="MHS 1m")
-    mhs_5m: float = Field(alias="MHS 5m")
-    mhs_15m: float = Field(alias="MHS 15m")
+class Summary(BaseCGMinerSummary):
     mhs_24h: float = Field(alias="MHS 24h")
     gmhs_av: float = Field(alias="GMHS av")
     gmhs_5s: float = Field(alias="GMHS 5s")
@@ -109,28 +102,7 @@ class Summary(SummaryModel):
     pool_mhs_30m: int = Field(alias="Pool MHS 30m")
     pool_mhs_60m: int = Field(alias="Pool MHS 60m")
     pool_mhs_24h: int = Field(alias="Pool MHS 24h")
-    getworks: int = Field(alias="Getworks")
-    accepted: int = Field(alias="Accepted")
-    rejected: int = Field(alias="Rejected")
-    hardware_errors: int = Field(alias="Hardware Errors")
-    utility: float = Field(alias="Utility")
-    discarded: int = Field(alias="Discarded")
-    stale: int = Field(alias="Stale")
-    get_failures: int = Field(alias="Get Failures")
-    local_work: int = Field(alias="Local Work")
-    remote_failures: int = Field(alias="Remote Failures")
-    total_mh: int = Field(alias="Total MH")
     total_gmh: int = Field(alias="Total GMH")
-    work_utility: int = Field(alias="Work Utility")
-    difficulty_accepted: int = Field(alias="Difficulty Accepted")
-    difficulty_rejected: int = Field(alias="Difficulty Rejected")
-    difficulty_stale: int = Field(alias="Difficulty Stale")
-    best_share: int = Field(alias="Best Share")
-    device_hardware_: int = Field(alias="Device Hardware%")
-    device_rejected_: int = Field(alias="Device Rejected%")
-    pool_rejected_: float = Field(alias="Pool Rejected%")
-    pool_stale_: int = Field(alias="Pool Stale%")
-    last_getwork: int = Field(alias="Last getwork")
     wattage: int = Field(alias="Wattage")
     ths_throttle: float = Field(alias="ThsThrottle")
     jths_1m: float = Field(alias="JTHS 1m")

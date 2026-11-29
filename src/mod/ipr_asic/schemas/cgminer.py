@@ -78,6 +78,42 @@ class BasePool(MinerPoolModel):
     # diffr: float | None = Field(None, alias="Difficulty Rejected")
 
 
+# base cgminer summary response
+# https://github.com/ckolivas/cgminer/blob/master/api.c#L2610
+class BaseCGMinerSummary(BaseSummary):
+    """Base vanilla CGMiner summary API response. Use the empty `BaseSummary` model for custom responses."""
+
+    elapsed: int = Field(alias="Elapsed")
+    mhs_5s: float | None = Field(default=None, alias="MHS 5s")
+    mhs_av: float | None = Field(default=None, alias="MHS av")
+    mhs_1m: float | None = Field(default=None, alias="MHS 1m")
+    mhs_5m: float | None = Field(default=None, alias="MHS 5m")
+    mhs_15m: float | None = Field(default=None, alias="MHS 15m")
+    accepted: int = Field(alias="Accepted")
+    rejected: int = Field(alias="Rejected")
+    stale: int = Field(alias="Stale")
+    hw_errors: int = Field(alias="Hardware Errors")
+    getworks: int = Field(alias="Getworks")
+    found_blocks: int | None = Field(default=None, alias="Found Blocks")
+    utility: float = Field(alias="Utility")
+    discarded: int = Field(alias="Discarded")
+    get_failures: int = Field(alias="Get Failures")
+    local_work: int | None = Field(default=None, alias="Local Work")
+    remote_failures: int = Field(alias="Remote Failures")
+    work_utility: float = Field(alias="Work Utility")
+    total_mh: float = Field(alias="Total MH")
+    network_blocks: int | None = Field(default=None, alias="Network Blocks")
+    difficulty_accepted: float = Field(alias="Difficulty Accepted")
+    difficulty_rejected: float = Field(alias="Difficulty Rejected")
+    difficulty_stale: float = Field(alias="Difficulty Stale")
+    best_share: int = Field(alias="Best Share")
+    device_hardware_: float = Field(alias="Device Hardware%")
+    device_rejected_: float = Field(alias="Device Rejected%")
+    pool_rejected_: float = Field(alias="Pool Rejected%")
+    pool_stale_: float = Field(alias="Pool Stale%")
+    last_getwork: int | None = Field(default=None, alias="Last getwork")
+
+
 class BaseCGMinerResponse(BaseModel):
     id: int
     status: list[Status] = Field(alias="STATUS")
