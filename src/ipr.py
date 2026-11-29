@@ -1270,6 +1270,8 @@ class IPR(QMainWindow, Ui_MainWindow):
             preset = self.comboIPRDPreset.currentText()
             if not self.checkEnableIPRDAutoDiscover.isChecked() and preset:
                 instance_name += f" ({preset})"
+            elif self.checkEnableIPRDAutoDiscover.isChecked():
+                instance_name += " (discovered)"
 
             dialog = IPRMessage(
                 self,
