@@ -8,27 +8,16 @@ import socket
 import time
 from typing import override
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import ValidationError
 from PySide6.QtCore import QObject, Signal, Slot
 from PySide6.QtNetwork import QAbstractSocket, QHostAddress, QTcpSocket
 
 from mod.lm.ipreport import IPReport, MinerTypeHint
 from utils import CURR_PLATFORM
 
-from .socket import IPRD_CMD_SUBSCRIBE, IPRDCommand
+from .bindings import IPRD_CMD_SUBSCRIBE, IPRBroadcastMessage, TCPCommand
 
 logger = logging.getLogger(__name__)
-
-
-class IPRDReportMessage(BaseModel):
-    """Represents a report message from the IPRD daemon."""
-
-    timestamp: int
-    packet_id: str = Field(validation_alias="packetID")
-    dst_port: int = Field(validation_alias="dstPort")
-    src_ip: str = Field(validation_alias="srcIP")
-    src_mac: str = Field(validation_alias="srcMAC")
-    miner_hint: str = Field(validation_alias="minerHint")
 
 
 class IPRDListener(QObject):
@@ -103,7 +92,7 @@ class IPRDListener(QObject):
             return
         logger.info(f"{self!r} : connected to {self.addr.toString()}:{self.port}.")
         self._enable_keepalive()
-        cmd = IPRDCommand(command=IPRD_CMD_SUBSCRIBE)
+        cmd = TCPCommand(command=IPRD_CMD_SUBSCRIBE)
         sub_msg = cmd.model_dump_json() + "\n"
         wrote = self.sock.write(sub_msg.encode())
         logger.debug(f"{self!r} : write subscribe ({wrote}).")
@@ -126,7 +115,9 @@ class IPRDListener(QObject):
             logger.debug(f"{self!r} : read {msg_data} ({len(msg_data)})")
             logger.info(f"{self!r} : received report.")
             try:
-                report = IPRDReportMessage.model_validate_json(msg_data, by_alias=True)
+                report = IPRBroadcastMessage.model_validate_json(
+                    msg_data, by_alias=True
+                )
             except ValidationError as exc:
                 logger.error(f"{self!r} : invalid IP report data: {exc}.")
                 continue
@@ -174,7 +165,7 @@ class IPRDListener(QObject):
         if was_connected:
             self.stopped.emit()
 
-    def emit_result(self, report: IPRDReportMessage) -> None:
+    def emit_result(self, report: IPRBroadcastMessage) -> None:
         logger.info(f"{self!r} : emit result.")
         hint = MinerTypeHint.UNKNOWN
         try:

@@ -13,11 +13,10 @@ from pydantic import BaseModel, ConfigDict
 from PySide6.QtCore import QObject, Signal, Slot
 from zeroconf import ServiceBrowser, ServiceInfo, ServiceListener, Zeroconf
 
-from .socket import IPRD_CMD_SUBSCRIBE
+from .bindings import IPRD_CMD_SUBSCRIBE, IPRD_SERVICE_TYPE
 
 logger = logging.getLogger(__name__)
 
-IPRD_SERVICE_TYPE = "_iprd._tcp.local."
 DEFAULT_RESOLVE_TIMEOUT_MS = 3000
 
 

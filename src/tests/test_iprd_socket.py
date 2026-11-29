@@ -14,7 +14,7 @@ from typing import cast
 from PySide6.QtCore import QCoreApplication
 from typing_extensions import Self, override
 
-from mod.iprd.socket import IPRD_CMD_STATUS, IPRDCommand, IPRDSocket
+from mod.iprd import IPRD_CMD_STATUS, IPRDSocket, TCPCommand
 
 app = QCoreApplication.instance() or QCoreApplication(sys.argv)
 
@@ -137,7 +137,7 @@ class TestIPRDSocket(unittest.TestCase):
 
         def run(server: OneShotServer) -> None:
             result = self.client.send_command(
-                IPRDCommand(command=IPRD_CMD_STATUS, request_id="request-123")
+                TCPCommand(command=IPRD_CMD_STATUS, request_id="request-123")
             )
             self.assertIsNotNone(result)
             assert result is not None
