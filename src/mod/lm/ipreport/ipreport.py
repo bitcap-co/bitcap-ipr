@@ -14,7 +14,7 @@ from pydantic_core import from_json
 from PySide6.QtCore import QByteArray
 from PySide6.QtNetwork import QHostAddress, QNetworkDatagram
 
-from mod.lm.ipreport.patterns import (
+from .patterns import (
     ZLIB_MAGIC,
     ZLIB_OFFSETS,
     MinerTypeHint,
@@ -27,6 +27,8 @@ logger = logging.getLogger(__name__)
 
 
 class IPReport(BaseModel):
+    """Represents an validated IP report from a IPReportDatagram."""
+
     model_config: ClassVar[ConfigDict] = ConfigDict(arbitrary_types_allowed=True)
 
     created_at: float = Field(default_factory=time.time)
@@ -41,7 +43,8 @@ class IPReport(BaseModel):
 
 class IPReportDatagram:
     """
-    Small wrapper around QNetworkDatagram that facilitates payload validation/parsing into IPReport objects.
+    IPReportDatagram wraps a QNetworkDatagram and facilitates datagram validation/parsing
+    into IPReport objects.
 
     Args:
         datagram (QNetworkDatagram): datagram received

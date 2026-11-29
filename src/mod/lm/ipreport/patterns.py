@@ -21,6 +21,11 @@ _MAC_PATTERN = r"([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})"
 
 
 def parse_ipv4(addr: str) -> str:
+    """Returns a normalized IPv4 address as a string from a given addr.
+
+    Raises:
+        ValueError: If the addr is empty or invalid.
+    """
     if addr == "":
         raise ValueError("IP address is empty")
     addr = addr.strip()
@@ -32,6 +37,12 @@ def parse_ipv4(addr: str) -> str:
 
 
 def parse_mac(addr: str) -> str:
+    """Returns a normalized MAC address as a string from a given addr.
+    Normalized format: "aa:bb:cc:12:34:56"
+
+    Raises:
+        ValueError: If the addr is empty or invalid.
+    """
     if addr == "":
         raise ValueError("MAC address is empty")
     addr = addr.strip().lower()
@@ -69,6 +80,7 @@ class MinerTypeHint(IntEnum):
 
     @property
     def display_name(self) -> str:
+        """Returns the capitalized string representation of the miner type."""
         return self.__str__().capitalize()
 
     @classmethod
@@ -122,10 +134,13 @@ class IPReportModel(BaseModel):
 
     @property
     def ip_report(self) -> tuple[str, str, str]:
+        """Returns the IP, MAC, and serial as a tuple."""
         return self.ip, self.mac, self.serial
 
     @classmethod
     def parse_json(cls, data: Any) -> "IPReportModel":
+        """Parses a JSON object into an IPReportModel instance."""
+
         if not data:
             raise ValueError("data is empty")
         obj = cls.model_validate(data)
@@ -134,7 +149,8 @@ class IPReportModel(BaseModel):
         return obj
 
     @classmethod
-    def parse_data(cls, data: bytes) -> "IPReportModel":
+    def parse_data(cls, _data: bytes) -> "IPReportModel":
+        """Parses raw data into an IPReportModel instance."""
         raise NotImplementedError(f"parse_data is not implemented for {cls.__name__}")
 
 

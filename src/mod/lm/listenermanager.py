@@ -11,8 +11,8 @@ from typing import override
 from PySide6.QtCore import QObject, Signal, Slot
 from PySide6.QtWidgets import QButtonGroup
 
-from mod.lm.ipreport import IPReport, MinerTypeHint
-from mod.lm.listener import Listener, ListenerError
+from .ipreport import IPReport, MinerTypeHint
+from .listener import Listener, ListenerError
 
 logger = logging.getLogger(__name__)
 
@@ -192,15 +192,15 @@ class ListenerManager(QObject):
                 case _:
                     continue
         for listener in self._listeners:
-            listener.error.connect(self.emit_error_received)
-            listener.result.connect(self.emit_report_received)
+            _ = listener.error.connect(self.emit_error_received)
+            _ = listener.result.connect(self.emit_report_received)
 
     def _stop_listeners(self) -> None:
         logger.info(" close listeners")
         if len(self._listeners):
             for listener in self._listeners:
-                listener.result.disconnect(self.emit_report_received)
-                listener.error.disconnect(self.emit_error_received)
+                _ = listener.result.disconnect(self.emit_report_received)
+                _ = listener.error.disconnect(self.emit_error_received)
                 listener.close()
         self._listeners.clear()
 
@@ -227,8 +227,8 @@ class ListenerManager(QObject):
     def emit_error_received(self, error: ListenerError) -> None:
         listener = self.sender()
         if isinstance(listener, Listener) and listener in self._listeners:
-            listener.result.disconnect(self.emit_report_received)
-            listener.error.disconnect(self.emit_error_received)
+            _ = listener.result.disconnect(self.emit_report_received)
+            _ = listener.error.disconnect(self.emit_error_received)
             self._listeners.remove(listener)
 
         logger.error(f" emit listen error! {error}")

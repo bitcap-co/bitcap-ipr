@@ -10,12 +10,14 @@ from pydantic import BaseModel
 from PySide6.QtCore import QObject, Signal, Slot
 from PySide6.QtNetwork import QAbstractSocket, QHostAddress, QUdpSocket
 
-from mod.lm.ipreport import IPReport, IPReportDatagram, MinerTypeHint
+from .ipreport import IPReport, IPReportDatagram, MinerTypeHint
 
 logger = logging.getLogger(__name__)
 
 
 class ListenerError(BaseModel):
+    """Represents an error that occurred during listening."""
+
     listener: str
     port: int
     port_name: str
@@ -33,7 +35,7 @@ class ListenerError(BaseModel):
 
 class Listener(QObject):
     """
-    UDP Socket Listener.
+    Listener is a IP Report UDP socket listener.
     Listens on 0.0.0.0 (Any IPv4) on given port for IP Report datagrams.
 
     Args:
@@ -68,8 +70,8 @@ class Listener(QObject):
                 error=self._sock.error(),
             )
 
-        self._sock.errorOccurred.connect(self.emit_error)
-        self._sock.readyRead.connect(self._process_datagram)
+        _ = self._sock.errorOccurred.connect(self.emit_error)
+        _ = self._sock.readyRead.connect(self._process_datagram)
 
     @override
     def __repr__(self, /) -> str:
@@ -85,6 +87,7 @@ class Listener(QObject):
     def set_listen_error(
         self, error_msg: str, error: QAbstractSocket.SocketError | None = None
     ) -> ListenerError:
+        """Sets the listen error."""
         err = ListenerError(
             listener=self.__repr__(),
             port=self.port,
@@ -127,6 +130,6 @@ class Listener(QObject):
             return
         self._closed = True
         logger.info(f"{self.__repr__()} : close socket.")
-        self._sock.readyRead.disconnect(self._process_datagram)
-        self._sock.errorOccurred.disconnect(self.emit_error)
+        _ = self._sock.readyRead.disconnect(self._process_datagram)
+        _ = self._sock.errorOccurred.disconnect(self.emit_error)
         self._sock.close()
