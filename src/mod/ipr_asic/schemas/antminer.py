@@ -7,7 +7,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
 
-from .cgminer import BaseCGMinerResponse
+from .cgminer import BaseCGMinerResponse, BaseSummary
 from .models import (
     BlinkStatusModel,
     MinerConfigModel,
@@ -277,6 +277,35 @@ class OldMinerPasswdConfig(BaseModel):
     confirm_new_passwd: str = Field(serialization_alias="new_pw_ctrl")
 
 
+class OldMinerSummary(BaseSummary):
+    elapsed: int = Field(alias="Elapsed")
+    ghs_5s: float = Field(alias="GHS 5s")
+    ghs_avg: float = Field(alias="GHS av")
+    accepted: int = Field(alias="Accepted")
+    rejected: int = Field(alias="Rejected")
+    stale: int = Field(alias="Stale")
+    hw_errors: int = Field(alias="Hardware Errors")
+    getworks: int = Field(alias="Getworks")
+    found_blocks: int = Field(alias="Found Blocks")
+    utility: float = Field(alias="Utility")
+    discarded: int = Field(alias="Discarded")
+    get_failures: int = Field(alias="Get Failures")
+    local_work: int = Field(alias="Local Work")
+    remote_failures: int = Field(alias="Remote Failures")
+    work_utility: float = Field(alias="Work Utility")
+    total_mh: float = Field(alias="Total MH")
+    network_blocks: int | None = Field(default=None, alias="Network Blocks")
+    difficulty_accepted: float = Field(alias="Difficulty Accepted")
+    difficulty_rejected: float = Field(alias="Difficulty Rejected")
+    difficulty_stale: float = Field(alias="Difficulty Stale")
+    best_share: int = Field(alias="Best Share")
+    device_hardware_: float = Field(alias="Device Hardware%")
+    device_rejected_: float = Field(alias="Device Rejected%")
+    pool_rejected_: float = Field(alias="Pool Rejected%")
+    pool_stale_: float = Field(alias="Pool Stale%")
+    last_getwork: int = Field(alias="Last getwork")
+
+
 class OldMinerPool(MinerPoolModel):
     url: str = Field(alias="URL")
     status: str = Field(alias="Status")
@@ -296,5 +325,5 @@ class OldMinerPool(MinerPoolModel):
 
 
 class CGMinerResponse(BaseCGMinerResponse):
-    summary: list[dict[str, Any]] | None = Field(default=None, alias="SUMMARY")
+    summary: list[OldMinerSummary] | None = Field(default=None, alias="SUMMARY")
     pools: list[OldMinerPool] | None = Field(default=None, alias="POOLS")
