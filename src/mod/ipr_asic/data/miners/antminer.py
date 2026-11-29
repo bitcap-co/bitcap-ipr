@@ -17,6 +17,7 @@ from mod.ipr_asic.data import (
 from mod.ipr_asic.schemas.antminer import MinerPool as AntminerPool
 from mod.ipr_asic.schemas.antminer import MinerSummary as AntminerSummary
 from mod.ipr_asic.schemas.antminer import OldMinerPool as OldAntminerPool
+from mod.ipr_asic.schemas.antminer import OldMinerSummary as OldAntminerSummary
 from mod.ipr_asic.schemas.antminer import SystemInfo as AntminerSystemInfo
 from mod.ipr_asic.schemas.models import ContentResponse as AntminerLog
 
@@ -30,7 +31,7 @@ _PLATFORM_PATTERNS: dict[str, re.Pattern[str]] = {
 
 class AntminerModels(BaseModel):
     system_info: AntminerSystemInfo | None = None
-    summary: AntminerSummary | None = None
+    summary: AntminerSummary | OldAntminerSummary | None = None
     pools: list[AntminerPool] | list[OldAntminerPool] | None = None
     log: AntminerLog | None = None
 

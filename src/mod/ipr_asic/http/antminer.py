@@ -34,6 +34,7 @@ from mod.ipr_asic.schemas.antminer import (
     OldBlinkStatus,
     OldMinerPasswdConfig,
     OldMinerPool,
+    OldMinerSummary,
     PoolsResponse,
     SummaryResponse,
     SystemInfo,
@@ -507,14 +508,14 @@ class AntminerOldHTTPClient(BaseHTTPClient):
             logger.error(f"{self.__repr__()} : {APIInvalidResponse(reason=str(e))!s}")
             raise APIInvalidResponse
 
-    async def summary(self) -> MinerSummary:
+    async def summary(self) -> OldMinerSummary:
         resp = await self.send_command("GET", command="miner_summary")
         valid = self._validate_response(resp)
         if not isinstance(valid.summary, list) or len(valid.summary) != 1:
             raise APIInvalidResponse
         else:
             try:
-                return MinerSummary.model_validate(obj=valid.summary[0])
+                return OldMinerSummary.model_validate(obj=valid.summary[0])
             except ValidationError as e:
                 logger.error(
                     f"{self.__repr__()} : {APIInvalidResponse(reason=str(e))!s}"
