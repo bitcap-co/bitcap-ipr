@@ -117,10 +117,14 @@ class TestIPReportParsingRegressions(unittest.TestCase):
                 b"02AABBCCDDEE",
             )
         )
+        model = IBeLinkIPReport.parse_data(captured_payload)
         self.assertEqual(
-            IBeLinkIPReport.parse_data(captured_payload).ip_report,
+            model.ip_report,
             ("198.18.0.1", "02:AA:BB:CC:DD:EE".lower(), ""),
         )
+        self.assertEqual(model.netmask, "198.18.0.3")
+        self.assertEqual(model.gateway, "198.18.0.4")
+        self.assertEqual(model.cgminer_ver, "cgminer-6.0.44")
         self.assertEqual(
             IBeLinkIPReport.parse_data(fixed_width_payload + b"\xff").ip_report,
             ("172.17.0.2", "02:AA:BB:CC:DD:EE".lower(), ""),
