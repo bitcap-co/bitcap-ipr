@@ -1,10 +1,19 @@
+"""
+.. include:: ./README.md
+"""
+
 from .bindings import (
     IPRD_CMD_STATUS,
     IPRD_CMD_SUBSCRIBE,
     IPRD_SERVICE_TYPE,
     DaemonInfo,
     IPRBroadcastMessage,
+    ListenerState,
+    ListenerStatus,
+    ManagerState,
     ManagerStatus,
+    MinerTypeHint,
+    PacketCounters,
     TCPCommand,
     TCPResponse,
 )
@@ -32,7 +41,12 @@ __all__ = [
     "IPRDService",
     "IPRDServiceListener",
     "IPRDSocket",
+    "ListenerState",
+    "ListenerStatus",
+    "ManagerState",
     "ManagerStatus",
+    "MinerTypeHint",
+    "PacketCounters",
     "TCPCommand",
     "TCPResponse",
 ]

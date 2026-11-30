@@ -14,22 +14,50 @@ from utils import normalize_datetime
 IPRD_CMD_SUBSCRIBE = "iprd_subscribe"
 IPRD_CMD_STATUS = "iprd_status"
 
-# DNS-SD/mDNS service type advertised by IPRD.
+# DNS-SD/mDNS service type advertised by iprd.
 IPRD_SERVICE_TYPE = "_iprd._tcp.local."
 
 
-class IPRBroadcastMessage(BaseModel):
-    """Represents a broadcasted IP report from the IPR daemon's TCP endpoint."""
+class MinerTypeHint(str, Enum):
+    """Available miner type literals."""
 
-    timestamp: int
-    packet_id: str = Field(validation_alias="packetID")
-    dst_port: int = Field(validation_alias="dstPort")
-    src_ip: str = Field(validation_alias="srcIP")
-    src_mac: str = Field(validation_alias="srcMAC")
-    miner_hint: str = Field(validation_alias="minerHint")
+    UNKNOWN = "unknown"
+    ANTMINER = "antminer"
+    ICERIVER = "iceriver"
+    WHATSMINER = "whatsminer"
+    GOLDSHELL = "goldshell"
+    SEALMINER = "sealminer"
+    ELPHAPEX = "elphapex"
+    AURADINE = "auradine"
+    IPOLLO = "ipollo"
+    HIVEGPU = "hivegpu"
+    IBELINK = "ibelink"
+
+    @override
+    def __str__(self) -> str:
+        return self.value
+
+
+class IPRBroadcastMessage(BaseModel):
+    """Represents a broadcasted IP report from the iprd's TCP endpoint."""
+
+    timestamp: int = Field(description="Unix timestamp in milliseconds")
+    packet_id: str = Field(
+        validation_alias="packetID", description="Generated UUID (v7) of report"
+    )
+    dst_port: int = Field(
+        validation_alias="dstPort", description="UDP destination port of report"
+    )
+    src_ip: str = Field(validation_alias="srcIP", description="Source IP of report")
+    src_mac: str = Field(validation_alias="srcMAC", description="Source MAC of report")
+    miner_hint: MinerTypeHint = Field(
+        validation_alias="minerHint", description="Resolved miner type of report"
+    )
 
 
 class ListenerState(str, Enum):
+    """Available IPRListener states."""
+
     IDLE = "idle"
     STARTING = "starting"
     ACTIVE = "active"
@@ -42,6 +70,8 @@ class ListenerState(str, Enum):
 
 
 class ManagerState(str, Enum):
+    """Available ListenerManager states."""
+
     IDLE = "idle"
     STARTING = "starting"
     HEALTHY = "healthy"
