@@ -115,6 +115,7 @@ class TestIPReportParsingRegressions(unittest.TestCase):
                 b"255.255.255.0",
                 b"172.17.0.1",
                 b"02AABBCCDDEE",
+                b"cgminer-6.0.44",
             )
         )
         model = IBeLinkIPReport.parse_data(captured_payload)
