@@ -17,7 +17,8 @@ dependencies = [
     "pyobjc-framework-Cocoa (>=10.0) ; sys_platform == 'darwin'",
     "httpx (>=0.28.1,<0.29.0)",
     "qasync (>=0.27.1,<0.28.0)",
-    "zeroconf (>=0.150.0,<0.151.0)"
+    "zeroconf (>=0.150.0,<0.151.0)",
+    "pdoc (>=16.0.0,<17.0.0)"
 ]
 
 [project.urls]
