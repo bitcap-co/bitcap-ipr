@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtNetwork import QAbstractSocket, QHostAddress, QTcpSocket
 
-from .bindings import (
+from .lib import (
     IPRD_CMD_STATUS,
     ManagerStatus,
     TCPCommand,

@@ -2,7 +2,13 @@
 .. include:: ./README.md
 """
 
-from .bindings import (
+from .controller import (
+    IPRDController,
+    IPRDControllerState,
+    IPRDEndpoint,
+    IPRDEndpointMode,
+)
+from .lib import (
     IPRD_CMD_STATUS,
     IPRD_CMD_SUBSCRIBE,
     IPRD_SERVICE_TYPE,
@@ -16,12 +22,6 @@ from .bindings import (
     PacketCounters,
     TCPCommand,
     TCPResponse,
-)
-from .controller import (
-    IPRDController,
-    IPRDControllerState,
-    IPRDEndpoint,
-    IPRDEndpointMode,
 )
 from .listener import IPRDListener
 from .service import IPRDService, IPRDServiceListener

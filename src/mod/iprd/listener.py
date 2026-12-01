@@ -15,7 +15,7 @@ from PySide6.QtNetwork import QAbstractSocket, QHostAddress, QTcpSocket
 from mod.lm.ipreport import IPReport, MinerTypeHint
 from utils import CURR_PLATFORM
 
-from .bindings import IPRD_CMD_SUBSCRIBE, IPRBroadcastMessage, TCPCommand
+from .lib import IPRD_CMD_SUBSCRIBE, IPRBroadcastMessage, TCPCommand
 
 logger = logging.getLogger(__name__)
 

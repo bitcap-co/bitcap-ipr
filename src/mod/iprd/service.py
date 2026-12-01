@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict
 from PySide6.QtCore import QObject, Signal, Slot
 from zeroconf import ServiceBrowser, ServiceInfo, ServiceListener, Zeroconf
 
-from .bindings import IPRD_CMD_SUBSCRIBE, IPRD_SERVICE_TYPE
+from .lib import IPRD_CMD_SUBSCRIBE, IPRD_SERVICE_TYPE
 
 logger = logging.getLogger(__name__)
 
