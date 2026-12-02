@@ -11,11 +11,19 @@ from pydantic import BaseModel, Field
 
 from utils import normalize_datetime
 
-IPRD_CMD_SUBSCRIBE = "iprd_subscribe"
-IPRD_CMD_STATUS = "iprd_status"
-
 # DNS-SD/mDNS service type advertised by iprd.
 IPRD_SERVICE_TYPE = "_iprd._tcp.local."
+
+
+class IPRDCommand(str, Enum):
+    """Available IPRD TCP command/type literals."""
+
+    SUBSCRIBE = "iprd_subscribe"
+    STATUS = "iprd_status"
+
+    @override
+    def __str__(self) -> str:
+        return self.value
 
 
 class MinerTypeHint(str, Enum):
@@ -39,19 +47,33 @@ class MinerTypeHint(str, Enum):
 
 
 class IPRBroadcastMessage(BaseModel):
-    """Represents a broadcasted IP report from the iprd's TCP endpoint."""
+    """Represents a broadcasted IP report from the IPRD's TCP endpoint."""
 
-    timestamp: int = Field(description="Unix timestamp in milliseconds")
+    timestamp: int = Field(default=0, description="Unix timestamp in milliseconds")
     packet_id: str = Field(
-        validation_alias="packetID", description="Generated UUID (v7) of report"
+        default="",
+        validation_alias="packetID",
+        description="Generated UUID (v7) of report",
     )
     dst_port: int = Field(
-        validation_alias="dstPort", description="UDP destination port of report"
+        default=0,
+        validation_alias="dstPort",
+        description="UDP destination port of report",
     )
-    src_ip: str = Field(validation_alias="srcIP", description="Source IP of report")
-    src_mac: str = Field(validation_alias="srcMAC", description="Source MAC of report")
+    src_ip: str = Field(
+        default="",
+        validation_alias="srcIP",
+        description="Source IP of report",
+    )
+    src_mac: str = Field(
+        default="",
+        validation_alias="srcMAC",
+        description="Source MAC of report",
+    )
     miner_hint: MinerTypeHint = Field(
-        validation_alias="minerHint", description="Resolved miner type of report"
+        default=MinerTypeHint.UNKNOWN,
+        validation_alias="minerHint",
+        description="Resolved miner type of report",
     )
 
 
@@ -87,11 +109,19 @@ class ManagerState(str, Enum):
 class DaemonInfo(BaseModel):
     """Represents the running daemon build."""
 
-    version: str
-    tag: str
-    commit_hash: str = Field(validation_alias="commitHash")
-    delta: str
-    build_time: str = Field(validation_alias="buildTime")
+    version: str = Field(default="", description="Daemon version string")
+    tag: str = Field(default="", description="Git tag")
+    commit_hash: str = Field(
+        validation_alias="commitHash",
+        default="",
+        description="Git commit hash",
+    )
+    delta: str = Field(default="", description="Git diff in number of lines")
+    build_time: str = Field(
+        validation_alias="buildTime",
+        default="",
+        description="Date string of when the binary was built. (date +FT%T%z)",
+    )
 
     def pretty_print(self) -> str:
         """Returns a human-readable string representation of the daemon info."""
@@ -125,52 +155,114 @@ Build Time: {build_time}
 class PacketCounters(BaseModel):
     """Represents the cumulative packet outcomes for the lifetime of a ListenerManager."""
 
-    processed: int
-    reports: int
-    suppressed: int
-    invalid: int
-    duplicates: int
-    unknown_filtered: int = Field(validation_alias="unknownFiltered")
+    processed: int = Field(default=0, description="Total number of packets processed")
+    reports: int = Field(default=0, description="Total number of IP reports sent")
+    suppressed: int = Field(default=0, description="Total number of packets suppressed")
+    invalid: int = Field(default=0, description="Total number of invalid packets")
+    duplicates: int = Field(default=0, description="Total number of duplicate packets")
+    unknown_filtered: int = Field(
+        default=0,
+        description="Total number of unknown packets filtered. Only populated if ForwardKnown option is enabled.",
+        validation_alias="unknownFiltered",
+    )
 
 
 class ListenerStatus(BaseModel):
-    """Represents the status of one interface IPRListener."""
+    """Represents the status of one IPRListener on a specific interface."""
 
-    interface: str
-    state: ListenerState
-    activation_failures: int = Field(validation_alias="activationFailures")
-    capture_errors: int = Field(validation_alias="captureErrors")
-    reconnects: int
-    last_error: str | None = Field(default=None, validation_alias="lastError")
+    interface: str = Field(default="", description="Interface name")
+    state: ListenerState = Field(
+        default=ListenerState.IDLE, description="Current listener state"
+    )
+    activation_failures: int = Field(
+        default=0,
+        validation_alias="activationFailures",
+        description="Number of handle activation failures on interface.",
+    )
+    capture_errors: int = Field(
+        default=0,
+        validation_alias="captureErrors",
+        description="Number of packet capture errors on interface.",
+    )
+    reconnects: int = Field(default=0, description="Number of reconnects on interface.")
+    last_error: str | None = Field(
+        default=None,
+        validation_alias="lastError",
+        description="Last error message, if any.",
+    )
     last_error_at: datetime.datetime | None = Field(
-        default=None, validation_alias="lastErrorAt"
+        default=None,
+        validation_alias="lastErrorAt",
+        description="Timestamp of last error, if any.",
     )
 
 
 class ManagerStatus(BaseModel):
     """Represents the status of a ListenerManager."""
 
-    daemon: DaemonInfo | None = None
-    state: ManagerState
-    uptime: int
-    listeners_configured: int = Field(validation_alias="listenersConfigured")
-    listeners_active: int = Field(validation_alias="listenersActive")
-    activation_failures: int = Field(validation_alias="activationFailures")
-    reconnects: int
-    capture_errors: int = Field(validation_alias="captureErrors")
-    capture_write_errors: int = Field(validation_alias="captureWriteErrors")
-    packets: PacketCounters
-    suppressed_device_count: int = Field(validation_alias="suppressedDeviceCount")
-    listeners: list[ListenerStatus]
+    daemon: DaemonInfo | None = Field(
+        default=None, description="Daemon information, if available."
+    )
+    state: ManagerState = Field(
+        default=ManagerState.IDLE, description="Current manager state."
+    )
+    uptime: int = Field(default=0, description="Uptime of the manager in seconds.")
+    listeners_configured: int = Field(
+        default=0,
+        validation_alias="listenersConfigured",
+        description="Number of listeners configured.",
+    )
+    listeners_active: int = Field(
+        default=0,
+        validation_alias="listenersActive",
+        description="Number of listeners currently active.",
+    )
+    activation_failures: int = Field(
+        default=0,
+        validation_alias="activationFailures",
+        description="Total number of handle activation failures.",
+    )
+    reconnects: int = Field(default=0, description="Total number of reconnects.")
+    capture_errors: int = Field(
+        default=0,
+        validation_alias="captureErrors",
+        description="Total number of packet capture errors.",
+    )
+    capture_write_errors: int = Field(
+        default=0,
+        validation_alias="captureWriteErrors",
+        description="Total number of packet capture write errors.",
+    )
+    packets: PacketCounters = Field(
+        default=PacketCounters(), description="Packet counters."
+    )
+    suppressed_device_count: int = Field(
+        default=0,
+        validation_alias="suppressedDeviceCount",
+        description="Current number of suppressed devices.",
+    )
+    listeners: list[ListenerStatus] = Field(
+        default=[], description="List of listener statuses."
+    )
     last_packet_at: datetime.datetime | None = Field(
-        default=None, validation_alias="lastPacketAt"
+        default=None,
+        validation_alias="lastPacketAt",
+        description="Timestamp of the last packet, if any.",
     )
     last_report_at: datetime.datetime | None = Field(
-        default=None, validation_alias="lastReportAt"
+        default=None,
+        validation_alias="lastReportAt",
+        description="Timestamp of the last IP report, if any.",
     )
-    last_error: str | None = Field(default=None, validation_alias="lastError")
+    last_error: str | None = Field(
+        default=None,
+        validation_alias="lastError",
+        description="Last error message, if any.",
+    )
     last_error_at: datetime.datetime | None = Field(
-        default=None, validation_alias="lastErrorAt"
+        default=None,
+        validation_alias="lastErrorAt",
+        description="Timestamp of the last error, if any.",
     )
 
     @property
@@ -225,19 +317,34 @@ Statistics:
 """
 
 
-class TCPCommand(BaseModel):
+class TCPRequest(BaseModel):
     """Represents the IPRD TCP command request structure."""
 
-    command: str
-    request_id: str | None = Field(default=None, serialization_alias="requestID")
+    command: str = Field(
+        default="",
+        description="Command literal for the request.",
+    )
+    request_id: str | None = Field(
+        default=None,
+        serialization_alias="requestID",
+        description="Optional request ID.",
+    )
 
 
 class TCPResponse(BaseModel):
     """Represents the IPRD TCP response envelope for one-shot TCP requests."""
 
-    type: str
-    request_id: str | None = Field(default=None, validation_alias="requestID")
-    timestamp: int
-    daemon: DaemonInfo | None = None
-    status: ManagerStatus | None = None
-    error: str | None = None
+    type: str = Field(description="Command type for the response.")
+    request_id: str | None = Field(
+        default=None,
+        validation_alias="requestID",
+        description="Command request ID, if available.",
+    )
+    timestamp: int = Field(default=0, description="Timestamp of the response.")
+    daemon: DaemonInfo | None = Field(
+        default=None, description="Daemon information, if any."
+    )
+    status: ManagerStatus | None = Field(
+        default=None, description="Manager status, if any."
+    )
+    error: str | None = Field(default=None, description="Error message, if any.")

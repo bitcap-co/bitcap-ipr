@@ -9,11 +9,11 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from typing import ClassVar, override
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from PySide6.QtCore import QObject, Signal, Slot
 from zeroconf import ServiceBrowser, ServiceInfo, ServiceListener, Zeroconf
 
-from .lib import IPRD_CMD_SUBSCRIBE, IPRD_SERVICE_TYPE
+from .lib import IPRD_SERVICE_TYPE, IPRDCommand
 
 logger = logging.getLogger(__name__)
 
@@ -33,12 +33,16 @@ class IPRDService(BaseModel):
 
     model_config: ClassVar[ConfigDict] = ConfigDict(frozen=True)
 
-    name: str
-    instance_name: str
-    hostname: str
-    addresses: tuple[str, ...]
-    port: int
-    properties: dict[str, str | None]
+    name: str = Field(description="Fully qualified service name")
+    instance_name: str = Field(description="Instance name")
+    hostname: str = Field(
+        description="Fully qualified name of the service host, if available."
+    )
+    addresses: tuple[str, ...] = Field(
+        description="List of IP addresses for the service."
+    )
+    port: int = Field(description="Port number of service")
+    properties: dict[str, str | None] = Field(description="Attached service properties")
 
     @property
     def address(self) -> str:
@@ -53,11 +57,13 @@ class IPRDService(BaseModel):
 
     @property
     def version(self) -> str:
+        """Returns the iprd version string from the service properties."""
         return self.properties.get("version") or ""
 
     @property
     def subscribe_command(self) -> str:
-        return self.properties.get("subscribe") or IPRD_CMD_SUBSCRIBE
+        """Returns the subscribe command from the service properties."""
+        return self.properties.get("subscribe") or IPRDCommand.SUBSCRIBE
 
 
 class IPRDServiceListener(QObject, ServiceListener):
@@ -66,22 +72,20 @@ class IPRDServiceListener(QObject, ServiceListener):
     ``zeroconf`` invokes service callbacks from its browser thread. Qt signal
     emission is thread-safe, allowing receivers in the GUI thread to consume
     resolved services through queued signal delivery.
-
-    Signals:
-        service_found (IPRDService): emits when a daemon service is resolved.
-        service_updated (IPRDService): emits when a resolved daemon service changes.
-        service_removed (str): emits when a daemon service is removed with full DNS-SD service name.
-        started: emits after browsing starts.
-        stopped: emits after browsing stops and resources are closed.
-        error (str): emits when startup or service resolution fails.
     """
 
     service_found: Signal = Signal(IPRDService)
+    """service_found (IPRDService) Signal: emits when a daemon service is resolved."""
     service_updated: Signal = Signal(IPRDService)
+    """service_updated (IPRDService) Signal: emits when a resolved daemon service changes."""
     service_removed: Signal = Signal(str)
+    """service_removed (str) Signal: emits when a daemon service is removed with full DNS-SD service name."""
     started: Signal = Signal()
+    """started (None) Signal: emits after browsing starts."""
     stopped: Signal = Signal()
+    """stopped (None) Signal: emits after browsing stops and resources are closed."""
     error: Signal = Signal(str)
+    """error (str) Signal: emits when startup or service resolution fails."""
 
     _resolved: Signal = Signal(object, int, int, bool)
     _removed: Signal = Signal(str, int, int)
@@ -117,6 +121,7 @@ class IPRDServiceListener(QObject, ServiceListener):
 
     @property
     def active(self) -> bool:
+        """Returns whether the service browser is currently active."""
         with self._lock:
             return self._active
 
