@@ -31,14 +31,16 @@ class IPReport(BaseModel):
 
     model_config: ClassVar[ConfigDict] = ConfigDict(arbitrary_types_allowed=True)
 
-    created_at: float = Field(default_factory=time.time)
-    updated_at: float = 0
-    hint: MinerTypeHint = MinerTypeHint.UNKNOWN
-    miner_hint: str = ""
-    sort_ip: int = -1
-    ip: str = ""
-    mac: str = ""
-    serial: str = ""
+    created_at: float = Field(
+        default_factory=time.time, description="Unix timestamp of creation"
+    )
+    updated_at: float = Field(default=0, description="Unix timestamp of last update")
+    hint: MinerTypeHint = Field(default=MinerTypeHint.UNKNOWN)
+    miner_hint: str = Field(default="", description="String value of miner type hint")
+    sort_ip: int = Field(default=-1, description="Miner IP address as an int")
+    ip: str = Field(default="", description="Miner IP address")
+    mac: str = Field(default="", description="Miner MAC address")
+    serial: str = Field(default="", description="Miner serial, if available.")
 
 
 class IPReportDatagram:

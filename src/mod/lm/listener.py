@@ -6,7 +6,7 @@
 import logging
 from typing import override
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from PySide6.QtCore import QObject, Signal, Slot
 from PySide6.QtNetwork import QAbstractSocket, QHostAddress, QUdpSocket
 
@@ -18,11 +18,13 @@ logger = logging.getLogger(__name__)
 class ListenerError(BaseModel):
     """Represents an error that occurred during listening."""
 
-    listener: str
-    port: int
-    port_name: str
-    error_name: QAbstractSocket.SocketError | None = None
-    message: str
+    listener: str = Field(description="Full listener name")
+    port: int = Field(description="Designated port number")
+    port_name: str = Field(description="Port name (`MinerTypeHint` literal)")
+    error_name: QAbstractSocket.SocketError | None = Field(
+        default=None, description="Underlying socket error, if any."
+    )
+    message: str = Field(description="Error message")
 
     @override
     def __str__(self) -> str:
@@ -41,15 +43,13 @@ class Listener(QObject):
     Args:
         port (int) : UDP port to listen on.
         parent (QObject | None) : Optional parent object.
-
-    Signals:
-        result (IPReport): emits IPReport data on valid IP Report datagram.
-        error (ListenerError) : emits a ListenerError on socket runtime error.
     """
 
     # Signals
     result: Signal = Signal(IPReport)
+    """result (IPReport) Signal: emits `IPReport` data on validated IP Report datagram."""
     error: Signal = Signal(ListenerError)
+    """error (ListenerError) Signal: emits `ListenerError` on socket runtime error."""
 
     def __init__(self, port: int, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -126,6 +126,7 @@ class Listener(QObject):
         self.close()
 
     def close(self) -> None:
+        """Closes the underlying UDP socket."""
         if self._closed:
             return
         self._closed = True

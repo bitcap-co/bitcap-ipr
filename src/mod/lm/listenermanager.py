@@ -86,17 +86,15 @@ class ListenerManager(QObject):
 
     Args:
         parent (QObject) : The parent object.
-
-    Signals:
-        report_received (IPReport) : emits IPReport when a Listener receives a IP report result.
-        error_received (ListenerError) : emits a ListenerError when a socket error occurred on a Listener.
-        bind_failed (ListenerError) : emits a ListenerError when a Listener fails to bind.
     """
 
     # Signals
     report_received: Signal = Signal(IPReport)
+    """report_received (IPReport) Signal: emits `IPReport` data when a Listener receives a result."""
     error_received: Signal = Signal(ListenerError)
+    """error_received (ListenerError) Signal: emits a `ListenerError` when a socket error has occurred on a Listener."""
     bind_failed: Signal = Signal(ListenerError)
+    """bind_failed (ListenerError) Signal: emits a `ListenerError` when a Listener fails to bind."""
 
     def __init__(self, parent: QObject) -> None:
         super().__init__(parent)
