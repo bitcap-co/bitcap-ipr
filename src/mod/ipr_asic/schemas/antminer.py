@@ -262,6 +262,14 @@ class MinerConfig(MinerConfigModel):
     def _empty_to_none(cls, field_value: Any) -> Any | None:
         return None if field_value == "" else field_value
 
+    # FIXME: seems to be miner model specific where these fields can return as real values instead of strings
+    # i.e. bitmain-voltage: 14.2 (float), bitmain-user-ip-cat: false (bool)
+    # wrap as str to avoid validation errors
+    @field_validator("voltage", "user_ip_cat", "hashrate_per", mode="before")
+    @classmethod
+    def _wrap_as_str(cls, field_value: Any) -> str | None:
+        return None if field_value == "" else str(field_value)
+
 
 class MinerPasswdConfig(BaseModel):
     curr_passwd: str = Field(default="", serialization_alias="curPwd")
