@@ -25,6 +25,7 @@ from PySide6.QtGui import (
     QAction,
     QCursor,
     QDesktopServices,
+    QHideEvent,
     QIcon,
     QPixmap,
     QShowEvent,
@@ -45,6 +46,7 @@ from qasync import asyncSlot
 import ui.resources  # noqa F401
 from config import IPRConfig
 from iprabout import IPRAbout
+from iprconfigurator import IPRConfigurator
 from iprconfirmation import IPRConfirmation
 from mod.ipr_asic import ASICClient
 from mod.ipr_asic import settings as api_settings
@@ -456,19 +458,19 @@ class IPR(QMainWindow, Ui_MainWindow):
         _ = self.toolIPRDSocketStatus.pressed.connect(self.show_iprd_socket_status)
 
         # configurator
-        self.configurator.hide()
+        self.configurator = dialog = IPRConfigurator(self)
         # pool configurator
         self.actionTogglePoolPasswd: QAction = self.create_passwd_toggle_action(
-            self.linePoolPasswd
+            dialog.linePoolPasswd
         )
         self.actionTogglePoolPasswd2: QAction = self.create_passwd_toggle_action(
-            self.linePoolPasswd_2
+            dialog.linePoolPasswd_2
         )
         self.actionTogglePoolPasswd3: QAction = self.create_passwd_toggle_action(
-            self.linePoolPasswd_3
+            dialog.linePoolPasswd_3
         )
         self.pool_selector: IPRPresetSelector = IPRPresetSelector(combo_max_width=280)
-        pool_preset_layout = self.poolSelector.layout()
+        pool_preset_layout = dialog.poolSelector.layout()
         if pool_preset_layout:
             pool_preset_layout.addWidget(self.pool_selector)
         self.comboPoolPreset: QComboBox = self.pool_selector.combo
@@ -477,64 +479,64 @@ class IPR(QMainWindow, Ui_MainWindow):
             config=self.config,
             widgets=PoolPresetWidgets(
                 selector=self.pool_selector,
-                urls=(self.linePoolURL, self.linePoolURL_2, self.linePoolURL_3),
-                users=(self.linePoolUser, self.linePoolUser_2, self.linePoolUser_3),
+                urls=(dialog.linePoolURL, dialog.linePoolURL_2, dialog.linePoolURL_3),
+                users=(dialog.linePoolUser, dialog.linePoolUser_2, dialog.linePoolUser_3),
                 passwords=(
-                    self.linePoolPasswd,
-                    self.linePoolPasswd_2,
-                    self.linePoolPasswd_3,
+                    dialog.linePoolPasswd,
+                    dialog.linePoolPasswd_2,
+                    dialog.linePoolPasswd_3,
                 ),
             ),
         )
         _ = self.pool_preset_controller.notification_requested.connect(self.notify)
-        _ = self.actionIPRSavePreset.clicked.connect(self.pool_preset_controller.save)
-        _ = self.actionIPRClearPreset.clicked.connect(
+        _ = dialog.actionIPRSavePreset.clicked.connect(self.pool_preset_controller.save)
+        _ = dialog.actionIPRClearPreset.clicked.connect(
             self.pool_preset_controller.clear_fields
         )
         # password configurator
         self.actionToggleConfigCurrentPasswd: QAction = (
-            self.create_passwd_toggle_action(self.linePasswdCurrent)
+            self.create_passwd_toggle_action(dialog.linePasswdCurrent)
         )
         self.actionToggleConfigNewPasswd: QAction = self.create_passwd_toggle_action(
-            self.linePasswdNew
+            dialog.linePasswdNew
         )
         self.actionToggleConfigConfirmPasswd: QAction = (
-            self.create_passwd_toggle_action(self.linePasswdConfirm)
+            self.create_passwd_toggle_action(dialog.linePasswdConfirm)
         )
-        _ = self.checkUseNonDefaultPasswd.toggled.connect(
-            lambda: self.linePasswdCurrent.setEnabled(
-                self.checkUseNonDefaultPasswd.isChecked()
+        _ = dialog.checkUseNonDefaultPasswd.toggled.connect(
+            lambda: dialog.linePasswdCurrent.setEnabled(
+                dialog.checkUseNonDefaultPasswd.isChecked()
             )
         )
         self.configurator_controller: MinerConfiguratorController = (
             MinerConfiguratorController(
                 parent=self,
                 widgets=MinerConfiguratorWidgets(
-                    panel=self.configurator,
-                    tabs=self.tabConfigurator,
+                    dialog=dialog,
+                    tabs=dialog.tabConfigurator,
                     show_action=self.menu_bar.actionShowConfigurator,
                     get_pool_action=self.menu_bar.actionConfiguratorGetPoolConfig,
                     set_pool_action=self.menu_bar.actionConfiguratorSetPoolFromPreset,
                     pools=PoolConfiguratorWidgets(
                         preset=self.comboPoolPreset,
-                        urls=(self.linePoolURL, self.linePoolURL_2, self.linePoolURL_3),
+                        urls=(dialog.linePoolURL, dialog.linePoolURL_2, dialog.linePoolURL_3),
                         users=(
-                            self.linePoolUser,
-                            self.linePoolUser_2,
-                            self.linePoolUser_3,
+                            dialog.linePoolUser,
+                            dialog.linePoolUser_2,
+                            dialog.linePoolUser_3,
                         ),
                         passwords=(
-                            self.linePoolPasswd,
-                            self.linePoolPasswd_2,
-                            self.linePoolPasswd_3,
+                            dialog.linePoolPasswd,
+                            dialog.linePoolPasswd_2,
+                            dialog.linePoolPasswd_3,
                         ),
-                        automatic_worker_names=self.checkAutomaticWorkerNames,
+                        automatic_worker_names=dialog.checkAutomaticWorkerNames,
                     ),
                     passwords=PasswordConfiguratorWidgets(
-                        current=self.linePasswdCurrent,
-                        new=self.linePasswdNew,
-                        confirm=self.linePasswdConfirm,
-                        use_non_default=self.checkUseNonDefaultPasswd,
+                        current=dialog.linePasswdCurrent,
+                        new=dialog.linePasswdNew,
+                        confirm=dialog.linePasswdConfirm,
+                        use_non_default=dialog.checkUseNonDefaultPasswd,
                         use_antminer_login=self.checkUseAntminerLogin,
                         alternatives={
                             MinerType.ANTMINER: self.lineAntminerPasswd,
@@ -551,9 +553,9 @@ class IPR(QMainWindow, Ui_MainWindow):
                         },
                     ),
                     firmware=FirmwareConfiguratorWidgets(
-                        firmware_path=self.lineSelectedFirmwarePath,
-                        enforce_compatibility=self.checkEnforceFirmwareCompatibility,
-                        keep_settings=self.checkFirmwareUpgradeKeepSettings,
+                        firmware_path=dialog.lineSelectedFirmwarePath,
+                        enforce_compatibility=dialog.checkEnforceFirmwareCompatibility,
+                        keep_settings=dialog.checkFirmwareUpgradeKeepSettings,
                     ),
                 ),
                 dependencies=MinerConfiguratorDependencies(
@@ -573,24 +575,23 @@ class IPR(QMainWindow, Ui_MainWindow):
             self.configurator_controller.update_miner_pools
         )
         _ = self.table_controller.configurator_visibility_requested.connect(
-            self.configurator_controller.set_enabled
+            self.configurator_controller.set_visible
         )
-        _ = self.btnConfiguratorCancel.clicked.connect(
-            self.configurator_controller.set_enabled
-        )
-        _ = self.btnConfiguratorApply.clicked.connect(
+        _ = dialog.btnConfiguratorCancel.clicked.connect(dialog.reject)
+        _ = dialog.finished.connect(lambda _: self.configurator_controller.set_visible(False))
+        _ = dialog.btnConfiguratorApply.clicked.connect(
             self.configurator_controller.apply_configuration
         )
-        _ = self.actionIPRStoreAsAlternative.clicked.connect(
+        _ = dialog.actionIPRStoreAsAlternative.clicked.connect(
             self.configurator_controller.update_alternative_passwords
         )
-        _ = self.actionSelectLocalFirmware.clicked.connect(
+        _ = dialog.actionSelectLocalFirmware.clicked.connect(
             self.configurator_controller.update_firmware_path
         )
-        _ = self.actionResetFirmware.clicked.connect(
+        _ = dialog.actionResetFirmware.clicked.connect(
             self.action_controller.reset_miner_firmware
         )
-        _ = self.actionRollbackFirmware.clicked.connect(
+        _ = dialog.actionRollbackFirmware.clicked.connect(
             self.action_controller.rollback_miner_firmware
         )
 
@@ -612,7 +613,7 @@ class IPR(QMainWindow, Ui_MainWindow):
         )
         self.btnBulkConfig.setIcon(QIcon(":theme/icons/rc/edit.png"))
         _ = self.btnBulkConfig.clicked.connect(
-            lambda: self.configurator_controller.set_enabled(True)
+            lambda: self.configurator_controller.set_visible(True)
         )
 
         # configuration control signals
@@ -647,9 +648,6 @@ class IPR(QMainWindow, Ui_MainWindow):
 
         if self.menu_bar.actionEnableIDTable.isChecked():
             self.toggle_table_settings(True)
-
-        if self.menu_bar.actionShowConfigurator.isChecked():
-            self.configurator_controller.set_enabled(True)
 
         if self.menu_bar.actionAutoStartOnLaunch.isChecked():
             self.start_listen()
@@ -786,6 +784,13 @@ class IPR(QMainWindow, Ui_MainWindow):
         if not self._snapping_enabled and CURR_PLATFORM.startswith("win"):
             self._enable_windows_snapping()
             self._snapping_enabled = True
+        if self.menu_bar.actionShowConfigurator.isChecked():
+            self.configurator_controller.set_visible(True)
+
+    @override
+    def hideEvent(self, event: QHideEvent) -> None:
+        self.configurator.hide()
+        super().hideEvent(event)
 
     @override
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:
@@ -943,8 +948,6 @@ class IPR(QMainWindow, Ui_MainWindow):
 
     def update_stacked_widget(self, view_index: int | None = None, *_: Any):
         if not view_index:
-            if self.menu_bar.actionShowConfigurator.isChecked():
-                self.configurator.setVisible(True)
             if self.menu_bar.actionEnableIDTable.isChecked():
                 self.stackedWidget.setCurrentIndex(1)
             else:
@@ -952,8 +955,6 @@ class IPR(QMainWindow, Ui_MainWindow):
         elif view_index < self.stackedWidget.count():
             if self.is_minimized_to_tray():
                 self.toggle_visibility()
-            if self.menu_bar.actionShowConfigurator.isChecked() and view_index == 2:
-                self.configurator.setVisible(False)
             self.stackedWidget.setCurrentIndex(view_index)
 
     # configuration
@@ -1018,17 +1019,17 @@ class IPR(QMainWindow, Ui_MainWindow):
         self.checkFlushOnClose.setChecked(self.config.logs.flush_on_close)
 
         # presets
-        self.checkAutomaticWorkerNames.setChecked(
+        self.configurator.checkAutomaticWorkerNames.setChecked(
             self.config.pool_config.auto_set_workers
         )
         self.pool_preset_controller.reload()
         self.socket_preset_controller.reload()
 
-        self.lineSelectedFirmwarePath.setText(self.config.fw_config.firmware_path)
-        self.checkEnforceFirmwareCompatibility.setChecked(
+        self.configurator.lineSelectedFirmwarePath.setText(self.config.fw_config.firmware_path)
+        self.configurator.checkEnforceFirmwareCompatibility.setChecked(
             self.config.fw_config.enforce_compatibility
         )
-        self.checkFirmwareUpgradeKeepSettings.setChecked(
+        self.configurator.checkFirmwareUpgradeKeepSettings.setChecked(
             self.config.fw_config.keep_settings
         )
 
@@ -1062,7 +1063,7 @@ class IPR(QMainWindow, Ui_MainWindow):
             self.config.table.table_live_capture
         )
         self.menu_bar.actionShowConfigurator.setChecked(
-            self.config.instance.views.show_configurator
+            self.config.instance.views.show_table and self.config.instance.views.show_configurator
         )
         self.table_preset_controller.reload()
 
@@ -1149,14 +1150,14 @@ class IPR(QMainWindow, Ui_MainWindow):
         }
         settings["configurator"] = {
             "poolConfig": {
-                "autoSetWorkers": self.checkAutomaticWorkerNames.isChecked(),
+                "autoSetWorkers": self.configurator.checkAutomaticWorkerNames.isChecked(),
                 "selectedPoolPreset": self.pool_preset_controller.index,
                 "poolPresets": self.pool_preset_controller.snapshot(),
             },
             "firmwareConfig": {
-                "firmwarePath": self.lineSelectedFirmwarePath.text(),
-                "enforceCompatibility": self.checkEnforceFirmwareCompatibility.isChecked(),
-                "keepSettings": self.checkFirmwareUpgradeKeepSettings.isChecked(),
+                "firmwarePath": self.configurator.lineSelectedFirmwarePath.text(),
+                "enforceCompatibility": self.configurator.checkEnforceFirmwareCompatibility.isChecked(),
+                "keepSettings": self.configurator.checkFirmwareUpgradeKeepSettings.isChecked(),
             },
         }
         settings["logs"] = {
