@@ -480,7 +480,11 @@ class IPR(QMainWindow, Ui_MainWindow):
             widgets=PoolPresetWidgets(
                 selector=self.pool_selector,
                 urls=(dialog.linePoolURL, dialog.linePoolURL_2, dialog.linePoolURL_3),
-                users=(dialog.linePoolUser, dialog.linePoolUser_2, dialog.linePoolUser_3),
+                users=(
+                    dialog.linePoolUser,
+                    dialog.linePoolUser_2,
+                    dialog.linePoolUser_3,
+                ),
                 passwords=(
                     dialog.linePoolPasswd,
                     dialog.linePoolPasswd_2,
@@ -519,7 +523,11 @@ class IPR(QMainWindow, Ui_MainWindow):
                     set_pool_action=self.menu_bar.actionConfiguratorSetPoolFromPreset,
                     pools=PoolConfiguratorWidgets(
                         preset=self.comboPoolPreset,
-                        urls=(dialog.linePoolURL, dialog.linePoolURL_2, dialog.linePoolURL_3),
+                        urls=(
+                            dialog.linePoolURL,
+                            dialog.linePoolURL_2,
+                            dialog.linePoolURL_3,
+                        ),
                         users=(
                             dialog.linePoolUser,
                             dialog.linePoolUser_2,
@@ -578,7 +586,9 @@ class IPR(QMainWindow, Ui_MainWindow):
             self.configurator_controller.set_visible
         )
         _ = dialog.btnConfiguratorCancel.clicked.connect(dialog.reject)
-        _ = dialog.finished.connect(lambda _: self.configurator_controller.set_visible(False))
+        _ = dialog.finished.connect(
+            lambda _: self.configurator_controller.set_visible(False)
+        )
         _ = dialog.btnConfiguratorApply.clicked.connect(
             self.configurator_controller.apply_configuration
         )
@@ -1025,7 +1035,9 @@ class IPR(QMainWindow, Ui_MainWindow):
         self.pool_preset_controller.reload()
         self.socket_preset_controller.reload()
 
-        self.configurator.lineSelectedFirmwarePath.setText(self.config.fw_config.firmware_path)
+        self.configurator.lineSelectedFirmwarePath.setText(
+            self.config.fw_config.firmware_path
+        )
         self.configurator.checkEnforceFirmwareCompatibility.setChecked(
             self.config.fw_config.enforce_compatibility
         )
@@ -1062,9 +1074,6 @@ class IPR(QMainWindow, Ui_MainWindow):
         self.menu_bar.actionEnableLiveCapture.setChecked(
             self.config.table.table_live_capture
         )
-        self.menu_bar.actionShowConfigurator.setChecked(
-            self.config.instance.views.show_table and self.config.instance.views.show_configurator
-        )
         self.table_preset_controller.reload()
 
     def update_settings(self):
@@ -1090,7 +1099,6 @@ class IPR(QMainWindow, Ui_MainWindow):
             "showMaximized": self.isMaximized(),
             "views": {
                 "showIDTable": self.menu_bar.actionEnableIDTable.isChecked(),
-                "showConfigurator": self.menu_bar.actionShowConfigurator.isChecked(),
                 "selectedTablePreset": self.table_preset_controller.index,
                 "tablePresets": self.table_preset_controller.snapshot(),
             },

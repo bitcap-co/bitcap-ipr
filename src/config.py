@@ -164,7 +164,6 @@ class IDTableInstanceSettings(BaseModel):
 
 class InstanceViews(BaseModel):
     show_table: Annotated[bool, Field(alias="showIDTable")] = False
-    show_configurator: Annotated[bool, Field(alias="showConfigurator")] = False
     selected_table_preset: Annotated[int, Field(alias="selectedTablePreset")] = 0
     table_presets: Annotated[list[IDTablePreset], Field(alias="tablePresets")] = [
         IDTablePreset(preset_name="Default")
