@@ -104,12 +104,14 @@ class Ui_Configurator(object):
         self.actionIPRSavePreset = QPushButton(self.presetButtons)
         self.actionIPRSavePreset.setObjectName(u"actionIPRSavePreset")
         self.actionIPRSavePreset.setMaximumSize(QSize(180, 25))
+        self.actionIPRSavePreset.setAutoDefault(False)
 
         self.horizontalLayout_6.addWidget(self.actionIPRSavePreset)
 
         self.actionIPRClearPreset = QPushButton(self.presetButtons)
         self.actionIPRClearPreset.setObjectName(u"actionIPRClearPreset")
         self.actionIPRClearPreset.setMaximumSize(QSize(180, 25))
+        self.actionIPRClearPreset.setAutoDefault(False)
 
         self.horizontalLayout_6.addWidget(self.actionIPRClearPreset)
 
@@ -293,6 +295,7 @@ class Ui_Configurator(object):
 
         self.actionIPRStoreAsAlternative = QPushButton(self.passwdOptions)
         self.actionIPRStoreAsAlternative.setObjectName(u"actionIPRStoreAsAlternative")
+        self.actionIPRStoreAsAlternative.setAutoDefault(False)
 
         self.horizontalLayout_9.addWidget(self.actionIPRStoreAsAlternative)
 
@@ -378,6 +381,7 @@ class Ui_Configurator(object):
         self.actionSelectLocalFirmware = QPushButton(self.groupUpdateFirmware)
         self.actionSelectLocalFirmware.setObjectName(u"actionSelectLocalFirmware")
         self.actionSelectLocalFirmware.setMaximumSize(QSize(400, 25))
+        self.actionSelectLocalFirmware.setAutoDefault(False)
 
         self.firmwareUpdateConfig.addWidget(self.actionSelectLocalFirmware, 0, 1, 1, 1)
 
@@ -407,6 +411,7 @@ class Ui_Configurator(object):
         self.gridLayout.setObjectName(u"gridLayout")
         self.actionResetFirmware = QPushButton(self.groupRestoreFirmware)
         self.actionResetFirmware.setObjectName(u"actionResetFirmware")
+        self.actionResetFirmware.setAutoDefault(False)
 
         self.gridLayout.addWidget(self.actionResetFirmware, 0, 2, 1, 1)
 
@@ -427,6 +432,7 @@ class Ui_Configurator(object):
 
         self.actionRollbackFirmware = QPushButton(self.groupRestoreFirmware)
         self.actionRollbackFirmware.setObjectName(u"actionRollbackFirmware")
+        self.actionRollbackFirmware.setAutoDefault(False)
 
         self.gridLayout_22.addWidget(self.actionRollbackFirmware, 0, 1, 1, 1)
 
@@ -447,11 +453,13 @@ class Ui_Configurator(object):
         self.gridLayout_20.setContentsMargins(0, 0, 0, 0)
         self.btnConfiguratorCancel = QPushButton(self.configuratorControls)
         self.btnConfiguratorCancel.setObjectName(u"btnConfiguratorCancel")
+        self.btnConfiguratorCancel.setAutoDefault(False)
 
         self.gridLayout_20.addWidget(self.btnConfiguratorCancel, 0, 3, 1, 1)
 
         self.btnConfiguratorApply = QPushButton(self.configuratorControls)
         self.btnConfiguratorApply.setObjectName(u"btnConfiguratorApply")
+        self.btnConfiguratorApply.setAutoDefault(False)
 
         self.gridLayout_20.addWidget(self.btnConfiguratorApply, 0, 4, 1, 1)
 
@@ -476,7 +484,13 @@ class Ui_Configurator(object):
 "Uses last 5 of SN or MAC address.", None))
 #endif // QT_CONFIG(tooltip)
         self.checkAutomaticWorkerNames.setText(QCoreApplication.translate("Configurator", u"Set Worker", None))
+#if QT_CONFIG(tooltip)
+        self.actionIPRSavePreset.setToolTip(QCoreApplication.translate("Configurator", u"Save the current configuration as selected preset.", None))
+#endif // QT_CONFIG(tooltip)
         self.actionIPRSavePreset.setText(QCoreApplication.translate("Configurator", u"Save Preset", None))
+#if QT_CONFIG(tooltip)
+        self.actionIPRClearPreset.setToolTip(QCoreApplication.translate("Configurator", u"Clear the current preset.", None))
+#endif // QT_CONFIG(tooltip)
         self.actionIPRClearPreset.setText(QCoreApplication.translate("Configurator", u"Clear Preset", None))
         self.label_19.setText(QCoreApplication.translate("Configurator", u"Pool 1:", None))
         self.label_19.setProperty(u"StyleClass", QCoreApplication.translate("Configurator", u"setText", None))

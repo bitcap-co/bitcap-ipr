@@ -215,8 +215,14 @@ Uses last 5 of SN or MAC address.</string>
                  <height>25</height>
                 </size>
                </property>
+               <property name="toolTip">
+                <string>Save the current configuration as selected preset.</string>
+               </property>
                <property name="text">
                 <string>Save Preset</string>
+               </property>
+               <property name="autoDefault">
+                <bool>false</bool>
                </property>
               </widget>
              </item>
@@ -228,8 +234,14 @@ Uses last 5 of SN or MAC address.</string>
                  <height>25</height>
                 </size>
                </property>
+               <property name="toolTip">
+                <string>Clear the current preset.</string>
+               </property>
                <property name="text">
                 <string>Clear Preset</string>
+               </property>
+               <property name="autoDefault">
+                <bool>false</bool>
                </property>
               </widget>
              </item>
@@ -625,6 +637,9 @@ Uses last 5 of SN or MAC address.</string>
             <property name="text">
              <string>Store as alternative</string>
             </property>
+            <property name="autoDefault">
+             <bool>false</bool>
+            </property>
            </widget>
           </item>
           <item>
@@ -820,6 +835,9 @@ Uses last 5 of SN or MAC address.</string>
               <property name="text">
                <string>Select Firmware</string>
               </property>
+              <property name="autoDefault">
+               <bool>false</bool>
+              </property>
              </widget>
             </item>
            </layout>
@@ -869,6 +887,9 @@ Uses last 5 of SN or MAC address.</string>
               <property name="text">
                <string>Reset Firmware</string>
               </property>
+              <property name="autoDefault">
+               <bool>false</bool>
+              </property>
              </widget>
             </item>
             <item row="0" column="1">
@@ -902,6 +923,9 @@ Uses last 5 of SN or MAC address.</string>
               </property>
               <property name="text">
                <string>Rollback Firmware</string>
+              </property>
+              <property name="autoDefault">
+               <bool>false</bool>
               </property>
              </widget>
             </item>
@@ -937,6 +961,9 @@ Uses last 5 of SN or MAC address.</string>
         <property name="text">
          <string>Cancel</string>
         </property>
+        <property name="autoDefault">
+         <bool>false</bool>
+        </property>
        </widget>
       </item>
       <item row="0" column="4">
@@ -946,6 +973,9 @@ Uses last 5 of SN or MAC address.</string>
         </property>
         <property name="text">
          <string>Apply</string>
+        </property>
+        <property name="autoDefault">
+         <bool>false</bool>
         </property>
        </widget>
       </item>
