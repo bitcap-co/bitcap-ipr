@@ -4,7 +4,7 @@
 # Licensed under the GNU General Public License v3.0; see LICENSE
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QDialog, QPushButton, QWidget
+from PySide6.QtWidgets import QDialog, QWidget
 
 from ui.Configurator import Ui_Configurator
 from ui.widgets import IPRTitlebar
@@ -21,10 +21,8 @@ class IPRConfigurator(QDialog, Ui_Configurator):
         self.title_bar: IPRTitlebar = IPRTitlebar(
             self, self._title_str, button_hints=["min", "close"]
         )
+        _ = self.title_bar.minimize_button.clicked.connect(self.window().showMinimized)
         _ = self.title_bar.close_button.clicked.connect(self.window().close)
         title_bar_widget = self.titleBarWidget.layout()
         if title_bar_widget:
             title_bar_widget.addWidget(self.title_bar)
-        # Enter in a text field must not implicitly apply a miner action.
-        for button in self.findChildren(QPushButton):
-            button.setAutoDefault(False)
