@@ -114,6 +114,7 @@ class IPR(QMainWindow, Ui_MainWindow):
     def __init__(self, stored: IPRConfig):
         logger.info(" start IPR() init.")
         super().__init__(flags=Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint)
+        self._quitting = False
         self.setupUi(self)
         self._app_instance: QCoreApplication | None = QApplication.instance()
         self._central_widget: QWidget | None = self.centralWidget()
@@ -1801,6 +1802,12 @@ class IPR(QMainWindow, Ui_MainWindow):
         self.notify("Status :: Killed all confirmations.", 3000)
 
     def quit(self):
+        if self._quitting:
+            return
+        self._quitting = True
+        if self._app_instance is not None:
+            self._app_instance.removeEventFilter(self)
+            self._apply_resize_cursor(None)
         if self.is_minimized_to_tray():
             self.toggle_visibility()
         self.sys_tray.hide()
