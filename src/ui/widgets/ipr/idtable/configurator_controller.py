@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDialog,
+    QDockWidget,
     QFileDialog,
     QLineEdit,
     QTabWidget,
@@ -84,7 +85,7 @@ class MinerConfiguratorWidgets(BaseModel):
         frozen=True, extra="forbid", arbitrary_types_allowed=True
     )
 
-    dialog: QDialog
+    dock: QDockWidget
     tabs: QTabWidget
     show_action: QAction
     get_pool_action: QAction
@@ -133,13 +134,22 @@ class MinerConfiguratorController(QObject):
         self._widgets.set_pool_action.setEnabled(visible)
         self._table_controller.set_configurator_visible(visible)
 
-        dialog = self._widgets.dialog
-        if visible and self._window.isVisible():
-            dialog.show()
-            dialog.raise_()
-            dialog.activateWindow()
-        else:
-            dialog.hide()
+        self.sync_visibility()
+        dock = self._widgets.dock
+        if visible and dock.isVisible() and dock.isFloating():
+            dock.raise_()
+            dock.activateWindow()
+
+    def sync_visibility(self) -> None:
+        """Follow the reporter without changing the user's choice or taking focus."""
+        visible = (
+            self._widgets.show_action.isChecked()
+            and self._window.isVisible()
+            and not self._window.isMinimized()
+        )
+        dock = self._widgets.dock
+        if dock.isHidden() == visible:
+            dock.setVisible(visible)
 
     def apply_configuration(self) -> None:
         match self._widgets.tabs.currentIndex():
@@ -192,7 +202,7 @@ class MinerConfiguratorController(QObject):
         type_names = sorted(miner_type.value for miner_type in selected_types)
         if len(selected_types) > 1:
             confirm = IPRMessage(
-                self._widgets.dialog,
+                self._widgets.dock,
                 "Confirm Alternative Password Update",
                 "Update alternative password for selected "
                 f"{', '.join(type_names)} miner types?",
@@ -357,7 +367,7 @@ class MinerConfiguratorController(QObject):
 
     def update_firmware_path(self) -> None:
         fd, _ = QFileDialog.getOpenFileName(
-            self._widgets.dialog,
+            self._widgets.dock,
             "Select firmware file",
             str(self._widgets.firmware.firmware_path.text()),
             "Firmware Files (*.bmu *.tar.gz)",
@@ -399,7 +409,7 @@ class MinerConfiguratorController(QObject):
                 + "image checksums passed, but authenticity cannot be verified."
             )
         confirm = IPRMessage(
-            self._widgets.dialog,
+            self._widgets.dock,
             "Confirm Miner Firmware Update",
             f"Update firmware for selected {len(rows)} miner(s) using "
             + f"{firmware_path.name!r}?{warning}",

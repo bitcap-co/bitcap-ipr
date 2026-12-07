@@ -15,51 +15,31 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QGridLayout,
-    QGroupBox, QHBoxLayout, QLabel, QLineEdit,
-    QPushButton, QSizePolicy, QSpacerItem, QTabWidget,
-    QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QCheckBox, QGridLayout, QGroupBox,
+    QHBoxLayout, QLabel, QLineEdit, QPushButton,
+    QSizePolicy, QSpacerItem, QTabWidget, QVBoxLayout,
+    QWidget)
 
 class Ui_Configurator(object):
     def setupUi(self, Configurator):
         if not Configurator.objectName():
             Configurator.setObjectName(u"Configurator")
-        Configurator.resize(600, 375)
-        sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        Configurator.resize(650, 350)
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(Configurator.sizePolicy().hasHeightForWidth())
         Configurator.setSizePolicy(sizePolicy)
-        Configurator.setMinimumSize(QSize(600, 375))
-        Configurator.setMaximumSize(QSize(850, 375))
-        Configurator.setBaseSize(QSize(600, 375))
-        Configurator.setSizeGripEnabled(True)
-        Configurator.setModal(False)
         self.verticalLayout = QVBoxLayout(Configurator)
         self.verticalLayout.setObjectName(u"verticalLayout")
-        self.verticalLayout.setContentsMargins(9, 0, 9, 9)
-        self.titleBarWidget = QWidget(Configurator)
-        self.titleBarWidget.setObjectName(u"titleBarWidget")
-        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
-        sizePolicy1.setHorizontalStretch(0)
-        sizePolicy1.setVerticalStretch(0)
-        sizePolicy1.setHeightForWidth(self.titleBarWidget.sizePolicy().hasHeightForWidth())
-        self.titleBarWidget.setSizePolicy(sizePolicy1)
-        self.titleBarWidget.setMinimumSize(QSize(0, 30))
-        self.titleBarWidget.setMaximumSize(QSize(16777215, 30))
-        self.horizontalLayout = QHBoxLayout(self.titleBarWidget)
-        self.horizontalLayout.setObjectName(u"horizontalLayout")
-        self.horizontalLayout.setContentsMargins(-1, -1, -1, 0)
-
-        self.verticalLayout.addWidget(self.titleBarWidget)
-
+        self.verticalLayout.setContentsMargins(9, 9, 9, 9)
         self.tabConfigurator = QTabWidget(Configurator)
         self.tabConfigurator.setObjectName(u"tabConfigurator")
-        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        sizePolicy2.setHorizontalStretch(0)
-        sizePolicy2.setVerticalStretch(0)
-        sizePolicy2.setHeightForWidth(self.tabConfigurator.sizePolicy().hasHeightForWidth())
-        self.tabConfigurator.setSizePolicy(sizePolicy2)
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        sizePolicy1.setHorizontalStretch(0)
+        sizePolicy1.setVerticalStretch(0)
+        sizePolicy1.setHeightForWidth(self.tabConfigurator.sizePolicy().hasHeightForWidth())
+        self.tabConfigurator.setSizePolicy(sizePolicy1)
         self.poolConfigurator = QWidget()
         self.poolConfigurator.setObjectName(u"poolConfigurator")
         self.verticalLayout_17 = QVBoxLayout(self.poolConfigurator)
@@ -138,11 +118,11 @@ class Ui_Configurator(object):
 
         self.linePoolURL = QLineEdit(self.pool1Config)
         self.linePoolURL.setObjectName(u"linePoolURL")
-        sizePolicy3 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        sizePolicy3.setHorizontalStretch(0)
-        sizePolicy3.setVerticalStretch(0)
-        sizePolicy3.setHeightForWidth(self.linePoolURL.sizePolicy().hasHeightForWidth())
-        self.linePoolURL.setSizePolicy(sizePolicy3)
+        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        sizePolicy2.setHorizontalStretch(0)
+        sizePolicy2.setVerticalStretch(0)
+        sizePolicy2.setHeightForWidth(self.linePoolURL.sizePolicy().hasHeightForWidth())
+        self.linePoolURL.setSizePolicy(sizePolicy2)
         self.linePoolURL.setMinimumSize(QSize(130, 25))
         self.linePoolURL.setMaximumSize(QSize(415, 25))
 
@@ -174,6 +154,10 @@ class Ui_Configurator(object):
         self.linePoolPasswd.setEchoMode(QLineEdit.EchoMode.Password)
 
         self.horizontalLayout_22.addWidget(self.linePoolPasswd)
+
+        self.horizontalSpacer = QSpacerItem(0, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_22.addItem(self.horizontalSpacer)
 
 
         self.verticalLayout_17.addWidget(self.pool1Config)
@@ -223,6 +207,10 @@ class Ui_Configurator(object):
 
         self.horizontalLayout_29.addWidget(self.linePoolPasswd_2)
 
+        self.horizontalSpacer_3 = QSpacerItem(0, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_29.addItem(self.horizontalSpacer_3)
+
 
         self.verticalLayout_17.addWidget(self.pool2Config)
 
@@ -271,6 +259,10 @@ class Ui_Configurator(object):
 
         self.horizontalLayout_19.addWidget(self.linePoolPasswd_3)
 
+        self.horizontalSpacer_4 = QSpacerItem(0, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_19.addItem(self.horizontalSpacer_4)
+
 
         self.verticalLayout_17.addWidget(self.pool3Config)
 
@@ -281,8 +273,11 @@ class Ui_Configurator(object):
         self.verticalLayout_14.setObjectName(u"verticalLayout_14")
         self.passwdOptions = QWidget(self.passwdConfigurator)
         self.passwdOptions.setObjectName(u"passwdOptions")
-        sizePolicy1.setHeightForWidth(self.passwdOptions.sizePolicy().hasHeightForWidth())
-        self.passwdOptions.setSizePolicy(sizePolicy1)
+        sizePolicy3 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        sizePolicy3.setHorizontalStretch(0)
+        sizePolicy3.setVerticalStretch(0)
+        sizePolicy3.setHeightForWidth(self.passwdOptions.sizePolicy().hasHeightForWidth())
+        self.passwdOptions.setSizePolicy(sizePolicy3)
         self.passwdOptions.setMinimumSize(QSize(0, 50))
         self.horizontalLayout_9 = QHBoxLayout(self.passwdOptions)
         self.horizontalLayout_9.setSpacing(6)
@@ -314,8 +309,8 @@ class Ui_Configurator(object):
         self.gridLayout_21.setContentsMargins(9, 9, 9, 9)
         self.linePasswdNew = QLineEdit(self.passwdConfig)
         self.linePasswdNew.setObjectName(u"linePasswdNew")
-        sizePolicy1.setHeightForWidth(self.linePasswdNew.sizePolicy().hasHeightForWidth())
-        self.linePasswdNew.setSizePolicy(sizePolicy1)
+        sizePolicy3.setHeightForWidth(self.linePasswdNew.sizePolicy().hasHeightForWidth())
+        self.linePasswdNew.setSizePolicy(sizePolicy3)
         self.linePasswdNew.setMinimumSize(QSize(180, 25))
         self.linePasswdNew.setEchoMode(QLineEdit.EchoMode.Password)
 
@@ -324,8 +319,8 @@ class Ui_Configurator(object):
         self.linePasswdCurrent = QLineEdit(self.passwdConfig)
         self.linePasswdCurrent.setObjectName(u"linePasswdCurrent")
         self.linePasswdCurrent.setEnabled(False)
-        sizePolicy1.setHeightForWidth(self.linePasswdCurrent.sizePolicy().hasHeightForWidth())
-        self.linePasswdCurrent.setSizePolicy(sizePolicy1)
+        sizePolicy3.setHeightForWidth(self.linePasswdCurrent.sizePolicy().hasHeightForWidth())
+        self.linePasswdCurrent.setSizePolicy(sizePolicy3)
         self.linePasswdCurrent.setMinimumSize(QSize(180, 25))
         self.linePasswdCurrent.setEchoMode(QLineEdit.EchoMode.Password)
 
@@ -348,8 +343,8 @@ class Ui_Configurator(object):
 
         self.linePasswdConfirm = QLineEdit(self.passwdConfig)
         self.linePasswdConfirm.setObjectName(u"linePasswdConfirm")
-        sizePolicy1.setHeightForWidth(self.linePasswdConfirm.sizePolicy().hasHeightForWidth())
-        self.linePasswdConfirm.setSizePolicy(sizePolicy1)
+        sizePolicy3.setHeightForWidth(self.linePasswdConfirm.sizePolicy().hasHeightForWidth())
+        self.linePasswdConfirm.setSizePolicy(sizePolicy3)
         self.linePasswdConfirm.setMinimumSize(QSize(180, 25))
         self.linePasswdConfirm.setEchoMode(QLineEdit.EchoMode.Password)
 
@@ -372,8 +367,8 @@ class Ui_Configurator(object):
         self.firmwareUpdateConfig.setObjectName(u"firmwareUpdateConfig")
         self.lineSelectedFirmwarePath = QLineEdit(self.groupUpdateFirmware)
         self.lineSelectedFirmwarePath.setObjectName(u"lineSelectedFirmwarePath")
-        sizePolicy1.setHeightForWidth(self.lineSelectedFirmwarePath.sizePolicy().hasHeightForWidth())
-        self.lineSelectedFirmwarePath.setSizePolicy(sizePolicy1)
+        sizePolicy3.setHeightForWidth(self.lineSelectedFirmwarePath.sizePolicy().hasHeightForWidth())
+        self.lineSelectedFirmwarePath.setSizePolicy(sizePolicy3)
         self.lineSelectedFirmwarePath.setReadOnly(True)
 
         self.firmwareUpdateConfig.addWidget(self.lineSelectedFirmwarePath, 0, 0, 1, 1)
@@ -455,13 +450,13 @@ class Ui_Configurator(object):
         self.btnConfiguratorCancel.setObjectName(u"btnConfiguratorCancel")
         self.btnConfiguratorCancel.setAutoDefault(False)
 
-        self.gridLayout_20.addWidget(self.btnConfiguratorCancel, 0, 3, 1, 1)
+        self.gridLayout_20.addWidget(self.btnConfiguratorCancel, 0, 0, 1, 1)
 
         self.btnConfiguratorApply = QPushButton(self.configuratorControls)
         self.btnConfiguratorApply.setObjectName(u"btnConfiguratorApply")
         self.btnConfiguratorApply.setAutoDefault(False)
 
-        self.gridLayout_20.addWidget(self.btnConfiguratorApply, 0, 4, 1, 1)
+        self.gridLayout_20.addWidget(self.btnConfiguratorApply, 0, 3, 1, 1)
 
 
         self.verticalLayout.addWidget(self.configuratorControls)
@@ -476,7 +471,6 @@ class Ui_Configurator(object):
     # setupUi
 
     def retranslateUi(self, Configurator):
-        Configurator.setWindowTitle(QCoreApplication.translate("Configurator", u"Dialog", None))
         self.label_25.setText(QCoreApplication.translate("Configurator", u"Preset:", None))
         self.label_25.setProperty(u"StyleClass", QCoreApplication.translate("Configurator", u"setText", None))
 #if QT_CONFIG(tooltip)
@@ -580,5 +574,6 @@ class Ui_Configurator(object):
         self.btnConfiguratorApply.setToolTip(QCoreApplication.translate("Configurator", u"Apply current configuration", None))
 #endif // QT_CONFIG(tooltip)
         self.btnConfiguratorApply.setText(QCoreApplication.translate("Configurator", u"Apply", None))
+        pass
     # retranslateUi
 
