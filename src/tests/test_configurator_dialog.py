@@ -301,20 +301,35 @@ class TestConfiguratorDock(unittest.TestCase):
                     self.assertTrue(window.isMaximized())
                     self.assertEqual(dock.isFloating(), floating)
 
-    def test_close_to_tray_turns_off_table_and_configurator(self) -> None:
+    def test_tray_restore_preserves_selected_views(self) -> None:
         window = self.window
+        table_action = window.menu_bar.actionEnableIDTable
+        dock = window.configurator
         window.checkEnableSysTray.setChecked(True)
         window.comboOnWindowClose.setCurrentIndex(0)
-        self.show_action.trigger()
-        self.assert_configurator_visible(True)
-        with patch.object(window.sys_tray, "showMessage"):
-            window.close_to_tray_or_exit()
-        self.assertTrue(window.isHidden())
-        window.toggle_visibility()
-        self.assert_configurator_visible(False)
-        self.assertFalse(self.show_action.isEnabled())
-        self.assertFalse(window.menu_bar.actionEnableIDTable.isChecked())
-        self.assertEqual(window.stackedWidget.currentIndex(), 0)
+        window.showMaximized()
+        for table, configurator, docked in (
+            (False, False, False),
+            (True, False, False),
+            (True, True, False),
+            (True, True, True),
+        ):
+            with self.subTest(table=table, configurator=configurator, docked=docked):
+                if table_action.isChecked() != table:
+                    table_action.trigger()
+                self.show_action.setChecked(configurator)
+                self.assert_configurator_visible(configurator)
+                if docked:
+                    dock._dock_above_table()
+                with patch.object(window.sys_tray, "showMessage"):
+                    window.close_to_tray_or_exit()
+                self.assertTrue(window.isHidden())
+                self.assertFalse(dock.isVisible())
+                window.toggle_visibility()
+                self.assert_configurator_visible(configurator)
+                self.assertEqual(table_action.isChecked(), table)
+                self.assertEqual(window.stackedWidget.currentIndex(), int(table))
+                self.assertEqual(dock.isFloating(), not docked)
 
     def test_dock_dismissal_unchecks_menu(self) -> None:
         for method in ("close", "title bar", "Escape", "Cancel"):

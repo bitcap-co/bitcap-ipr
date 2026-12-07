@@ -9,11 +9,8 @@ QWidget[StyleClass="setText"] {
   color: #FFFFFF;
 }
 
-QWidget#topBar
-{
-    background: #06101F
-}
-
+QDialog,
+QWidget#topBar,
 QWidget#centralwidget,
 QDockWidget#minerConfiguratorDock,
 QWidget#Configurator,
@@ -22,12 +19,9 @@ QWidget#Configurator QScrollArea,
 QWidget#poolConfigurator,
 QWidget#passwdConfigurator,
 QWidget#firmwareConfigurator
-QWidget#IPRConfirmation {
-  background: #151d28;
-}
-
-QDialog {
-  background: #151d28;
+QWidget#IPRConfirmation
+{
+    background: #06101F
 }
 
 QDockWidget#minerConfiguratorDock QLabel#dockGrip,

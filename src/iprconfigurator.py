@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from ui.Configurator import Ui_Configurator
-from ui.widgets.ipr.titlebar import IPRTitlebar
+from ui.widgets import IPRTitlebar
 
 DOCK_MIME = "application/x-bitcap-configurator-dock"
 
@@ -68,14 +68,14 @@ class DockGrip(QLabel):
 
 
 class DockDropTarget(QLabel):
-    def __init__(self, header: QWidget, grip: DockGrip) -> None:
+    def __init__(self, header: QWidget | None, grip: DockGrip) -> None:
         super().__init__("Drop here to dock above the table", header)
         self.setObjectName("configuratorDropTarget")
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.setAcceptDrops(True)
         self.hide()
-        self.grip = grip
-        self.dropped = False
+        self.grip: DockGrip = grip
+        self.dropped: bool = False
 
     def _accept_grip(self, event: QDropEvent) -> bool:
         if event.source() is self.grip and event.mimeData().hasFormat(DOCK_MIME):
@@ -87,7 +87,7 @@ class DockDropTarget(QLabel):
 
     @override
     def dragEnterEvent(self, event: QDragEnterEvent) -> None:
-        self._accept_grip(event)
+        _ = self._accept_grip(event)
 
     @override
     def dropEvent(self, event: QDropEvent) -> None:
@@ -97,8 +97,8 @@ class DockDropTarget(QLabel):
 class ConfiguratorTitlebar(IPRTitlebar):
     def __init__(self, dock: QDockWidget) -> None:
         super().__init__(dock, dock.windowTitle(), ["min", "close"])
-        self._dock = dock
-        self.grip = DockGrip(self)
+        self._dock: QDockWidget = dock
+        self.grip: DockGrip = DockGrip(self)
         layout = self.layout()
         if isinstance(layout, QHBoxLayout):
             layout.insertWidget(layout.indexOf(self.title_label) + 1, self.grip)
@@ -141,8 +141,8 @@ class IPRConfigurator(QDockWidget, Ui_Configurator):
         super().__init__("Miner Configuration", parent)
         self.setObjectName("minerConfiguratorDock")
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
-        self._main_window = parent
-        self._first_show = True
+        self._main_window: QMainWindow = parent
+        self._first_show: bool = True
         self.setFeatures(
             QDockWidget.DockWidgetFeature.DockWidgetClosable
             | QDockWidget.DockWidgetFeature.DockWidgetFloatable
@@ -157,9 +157,11 @@ class IPRConfigurator(QDockWidget, Ui_Configurator):
         _ = self._title_bar.close_button.clicked.connect(self.close)
         _ = self._title_bar.minimize_button.clicked.connect(self._minimize_or_float)
         self.setTitleBarWidget(self._title_bar)
-        self._grip = self._title_bar.grip
-        self._drop_target = DockDropTarget(parent.menuWidget(), self._grip)
-        self._grip.drag_requested.connect(self._drag_to_dock)
+        self._grip: DockGrip = self._title_bar.grip
+        self._drop_target: DockDropTarget = DockDropTarget(
+            parent.menuWidget(), self._grip
+        )
+        _ = self._grip.drag_requested.connect(self._drag_to_dock)
         content = QWidget()
         self.setupUi(content)
         # The miner table has a minimum height. On short displays, let the
@@ -174,8 +176,8 @@ class IPRConfigurator(QDockWidget, Ui_Configurator):
         self.hide()
         parent.addDockWidget(Qt.DockWidgetArea.TopDockWidgetArea, self)
         self.setFloating(True)
-        self.btnConfiguratorCancel.clicked.connect(self.close)
-        self.topLevelChanged.connect(self.sync_docking_policy)
+        _ = self.btnConfiguratorCancel.clicked.connect(self.close)
+        _ = self.topLevelChanged.connect(self.sync_docking_policy)
         self.sync_docking_policy()
 
     def sync_docking_policy(self) -> None:
@@ -198,7 +200,9 @@ class IPRConfigurator(QDockWidget, Ui_Configurator):
             return
         target = self._drop_target
         target.dropped = False
-        target.setGeometry(self._main_window.menuWidget().rect())
+        menuWidget = self._main_window.menuWidget()
+        if menuWidget is not None:
+            target.setGeometry(menuWidget.rect())
         target.show()
         target.raise_()
         try:
@@ -264,7 +268,7 @@ class IPRConfigurator(QDockWidget, Ui_Configurator):
     @override
     def keyPressEvent(self, event: QKeyEvent) -> None:
         if event.key() == Qt.Key.Key_Escape:
-            self.close()
+            _ = self.close()
             event.accept()
         else:
             super().keyPressEvent(event)

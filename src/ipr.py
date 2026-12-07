@@ -1813,8 +1813,6 @@ class IPR(QMainWindow, Ui_MainWindow):
             self.checkEnableSysTray.isChecked()
             and self.comboOnWindowClose.currentIndex() == 0
         ):
-            self.menu_bar.actionEnableIDTable.setChecked(False)
-            self.update_stacked_widget()
             self.hide()
             self.sys_tray.show()
             self.sys_tray.showMessage(

@@ -24,12 +24,14 @@ class Ui_Configurator(object):
     def setupUi(self, Configurator):
         if not Configurator.objectName():
             Configurator.setObjectName(u"Configurator")
-        Configurator.resize(650, 350)
+        Configurator.resize(600, 337)
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(Configurator.sizePolicy().hasHeightForWidth())
         Configurator.setSizePolicy(sizePolicy)
+        Configurator.setMinimumSize(QSize(600, 0))
+        Configurator.setMaximumSize(QSize(16777215, 500))
         self.verticalLayout = QVBoxLayout(Configurator)
         self.verticalLayout.setObjectName(u"verticalLayout")
         self.verticalLayout.setContentsMargins(9, 9, 9, 9)
