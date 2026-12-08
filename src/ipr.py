@@ -633,6 +633,7 @@ class IPR(QMainWindow, Ui_MainWindow):
         _ = self.btnBulkConfig.clicked.connect(
             lambda: self.configurator_controller.set_visible(True)
         )
+        self.btnClearMinerSelection.setIcon(QIcon(":theme/icons/rc/clear.png"))
 
         # configuration control signals
         _ = self.pushIPRCancelConfig.clicked.connect(self.update_stacked_widget)
@@ -1339,7 +1340,7 @@ class IPR(QMainWindow, Ui_MainWindow):
             scope = f"All {visible} visible" if visible > 1 else "1 visible miner"
         else:
             scope = "No visible miners"
-        self.labelActionScope.setText(f"Action Center: {scope}")
+        self.labelActionScope.setText(scope)
         self.btnClearMinerSelection.setEnabled(bool(checked))
         for button in (self.btnBulkRefresh, self.btnBulkLocate, self.btnBulkControl):
             button.setEnabled(bool(checked or visible))
