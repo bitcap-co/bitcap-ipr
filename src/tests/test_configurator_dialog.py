@@ -74,6 +74,19 @@ class TestConfiguratorDock(unittest.TestCase):
         self.assert_configurator_visible(False)
         self.assertEqual(self.window.geometry(), geometry)
 
+    def test_content_stays_below_title_bar_across_placement_changes(self) -> None:
+        self.window.showMaximized()
+        self.show_action.trigger()
+        self.assert_configurator_visible(True)
+        dock = self.window.configurator
+        bar = dock.titleBarWidget()
+        for floating in (True, False, True):
+            if dock.isFloating() != floating:
+                dock._toggle_placement()
+                self.app.processEvents()
+            self.assertEqual(dock.isFloating(), floating)
+            self.assertLess(bar.geometry().bottom(), dock.widget().geometry().top())
+
     def test_dragging_floating_title_moves_only_the_configurator(self) -> None:
         self.show_action.trigger()
         self.assert_configurator_visible(True)

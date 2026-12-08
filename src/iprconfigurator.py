@@ -5,7 +5,7 @@
 
 from typing import override
 
-from PySide6.QtCore import QMimeData, QPoint, Qt, Signal
+from PySide6.QtCore import QMimeData, QPoint, QSize, Qt, Signal
 from PySide6.QtGui import (
     QCloseEvent,
     QDrag,
@@ -103,6 +103,16 @@ class ConfiguratorTitlebar(IPRTitlebar):
         if isinstance(layout, QHBoxLayout):
             layout.insertWidget(layout.indexOf(self.title_label) + 1, self.grip)
         self._drag_offset: QPoint | None = None
+
+    # QDockWidget positions its content using the title bar's size hints,
+    # even when the bar itself is constrained to a larger minimum height.
+    @override
+    def sizeHint(self) -> QSize:
+        return super().sizeHint().expandedTo(self.minimumSize())
+
+    @override
+    def minimumSizeHint(self) -> QSize:
+        return super().minimumSizeHint().expandedTo(self.minimumSize())
 
     @override
     def mousePressEvent(self, event: QMouseEvent) -> None:
