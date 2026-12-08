@@ -7,8 +7,25 @@ from .antminer import AntminerHTTPClient, AntminerOldHTTPClient
 from .auradine import AuradineHTTPClient
 from .elphapex import ElphapexHTTPClient
 from .goldshell import GoldshellHTTPClient
+from .ibelink import IBeLinkHTTPClient
 from .iceriver import IceriverHTTPClient
+from .ipollo import IPolloHTTPClient
 from .sealminer import SealminerHTTPClient
 from .srbminer import SRBMinerHTTPClient
 from .vnish import VnishHTTPClient
 from .volcminer import VolcminerHTTPClient
+
+__all__ = [
+    "AntminerHTTPClient",
+    "AntminerOldHTTPClient",
+    "AuradineHTTPClient",
+    "ElphapexHTTPClient",
+    "GoldshellHTTPClient",
+    "IBeLinkHTTPClient",
+    "IPolloHTTPClient",
+    "IceriverHTTPClient",
+    "SRBMinerHTTPClient",
+    "SealminerHTTPClient",
+    "VnishHTTPClient",
+    "VolcminerHTTPClient",
+]

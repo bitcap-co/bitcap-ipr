@@ -13,17 +13,36 @@ httpx.MockTransport to exercise the parser dispatch end-to-end.
 
 import json
 import unittest
+from collections.abc import Sequence
 from pathlib import Path
+from unittest.mock import AsyncMock
 
 import httpx
 
 from mod.ipr_asic import ASICClient, MinerType
-from mod.ipr_asic.errors import APIError, UnknownClientError
-from mod.ipr_asic.http import SRBMinerHTTPClient
+from mod.ipr_asic.errors import (
+    APIError,
+    UnknownClientError,
+    UnsupportedOperationError,
+)
+from mod.ipr_asic.http import (
+    AntminerHTTPClient,
+    AntminerOldHTTPClient,
+    SRBMinerHTTPClient,
+)
+from mod.ipr_asic.schemas.antminer import MinerTypeInfo
+from mod.ipr_asic.schemas.models import (
+    APIObject,
+    MinerPoolConfig,
+    MinerPoolModel,
+    PoolConfig,
+    SummaryModel,
+    SystemInfoModel,
+)
 from mod.lm.ipreport import MinerTypeHint
 
 
-def read_payload(filename: str) -> dict:
+def read_payload(filename: str) -> APIObject:
     with open(Path(filename).resolve(), "r") as f:
         return json.load(f)
 
@@ -31,39 +50,60 @@ def read_payload(filename: str) -> dict:
 class _FakeClient:
     """Stand-in client for facade operations that don't need a real transport."""
 
-    def __init__(self, **behaviours):
-        self._behaviours = behaviours
-        self.closed = False
+    def __init__(self, **behaviours: object) -> None:
+        self._behaviours: dict[str, object] = behaviours
+        self.closed: bool = False
         self.blinks: list[bool] = []
         self.controls: list[str] = []
-        self._ex = None
+        self.passwd_updates: list[tuple[str, str]] = []
+        self.firmware_updates: list[tuple[bytes, str, bool]] = []
+        self._ex: Exception | None = None
 
-    def error(self):
+    def error(self) -> Exception | None:
         return self._ex
 
-    def _close(self, ex=None):
+    def set_error(self, ex: Exception) -> None:
+        self._ex = ex
+
+    def close(self, ex: Exception | None = None) -> None:
         self.closed = True
         if ex:
             self._ex = ex
 
-    async def get_pool_conf(self):
-        if "pool_conf" in self._behaviours:
-            return self._behaviours["pool_conf"]
-        raise self._behaviours.get("error", APIError("boom"))
+    async def get_system_info(self) -> SystemInfoModel:
+        raise APIError("not used by this fake")
 
-    async def update_pool_conf(self, urls, users, passwds):
-        if "update_error" in self._behaviours:
-            raise self._behaviours["update_error"]
+    async def summary(self) -> SummaryModel:
+        raise APIError("not used by this fake")
+
+    async def pools(self) -> Sequence[MinerPoolModel]:
+        raise APIError("not used by this fake")
+
+    async def get_pool_conf(self) -> PoolConfig:
+        pool_conf = self._behaviours.get("pool_conf")
+        if isinstance(pool_conf, PoolConfig):
+            return pool_conf
+        error = self._behaviours.get("error", APIError("boom"))
+        if isinstance(error, Exception):
+            raise error
+        raise APIError("invalid fake error")
+
+    async def update_pool_conf(
+        self, urls: list[str], users: list[str], passwds: list[str]
+    ) -> APIObject:
+        error = self._behaviours.get("update_error")
+        if isinstance(error, Exception):
+            raise error
         return {"success": True}
 
-    async def blink(self, enabled: bool, *a, **k):
+    async def blink(self, enabled: bool) -> APIObject:
         self.blinks.append(enabled)
         return {}
 
-    async def _control(self, action: str):
+    async def _control(self, action: str) -> APIObject:
         self.controls.append(action)
         error = self._behaviours.get(f"{action}_error")
-        if error is not None:
+        if isinstance(error, Exception):
             raise error
         return {"action": action}
 
@@ -78,6 +118,31 @@ class _FakeClient:
 
     async def reboot(self):
         return await self._control("reboot")
+
+    async def update_passwd(self, old_passwd: str, new_passwd: str) -> APIObject:
+        self.passwd_updates.append((old_passwd, new_passwd))
+        error = self._behaviours.get("update_passwd_error")
+        if isinstance(error, Exception):
+            raise error
+        return {"success": True}
+
+    async def get_miner_type_info(self) -> MinerTypeInfo:
+        return MinerTypeInfo(
+            miner_type="Antminer S19j Pro",
+            subtype="AMLOGIC",
+        )
+
+    async def update_firmware(
+        self,
+        firmware: bytes,
+        filename: str,
+        keep_settings: bool,
+    ) -> APIObject:
+        self.firmware_updates.append((firmware, filename, keep_settings))
+        error = self._behaviours.get("update_firmware_error")
+        if isinstance(error, Exception):
+            raise error
+        return {"stats": "success"}
 
 
 class TestIdentify(unittest.IsolatedAsyncioTestCase):
@@ -94,7 +159,7 @@ class TestIdentify(unittest.IsolatedAsyncioTestCase):
         async def fake_probe(ip):
             return MinerType.ANTMINER
 
-        asic._parse_http_type = fake_probe
+        asic.identify_http = fake_probe
         self.assertEqual(
             await asic.identify(MinerTypeHint.COMMON, "1.2.3.4"), MinerType.ANTMINER
         )
@@ -108,8 +173,8 @@ class TestIdentify(unittest.IsolatedAsyncioTestCase):
         async def fake_model(ip):
             return "VolcMiner D1"
 
-        asic._parse_http_type = fake_probe
-        asic._get_volcminer_model = fake_model
+        asic.identify_http = fake_probe
+        asic._get_blackminer_model = fake_model
         self.assertEqual(
             await asic.identify(MinerTypeHint.COMMON, "1.2.3.4"), MinerType.VOLCMINER
         )
@@ -133,23 +198,70 @@ class TestGetMinerData(unittest.IsolatedAsyncioTestCase):
         asic._make_client = fake_make
         result = await asic.get_miner_data(MinerType.HIVEGPU, "10.0.0.1")
         self.assertTrue(result.ok)
-        self.assertEqual(result.data["type"], str(MinerType.HIVEGPU))
-        self.assertEqual(result.data["hostname"], "SRBMiner-Multi-Rig")
-        self.assertEqual(result.data["subtype"], "4x RTX 3070")
+        self.assertEqual(result.miner_data.type, MinerType.HIVEGPU)
+        self.assertEqual(result.miner_data.hostname, "SRBMiner-Multi-Rig")
+        self.assertEqual(result.miner_data.subtype, "4x RTX 3070")
+
+    async def test_partial_data_is_returned_when_one_endpoint_fails(self):
+        payload = read_payload("tests/payloads/srbminer.json")
+        request_count = 0
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            nonlocal request_count
+            request_count += 1
+            if request_count == 1:
+                return httpx.Response(200, json=payload)
+            return httpx.Response(
+                200, content=b"Socket connect failed: Connection refused"
+            )
+
+        transport = httpx.MockTransport(handler)
+        asic = ASICClient()
+
+        async def fake_make(miner_type, ip, alt_pwd=None):
+            return SRBMinerHTTPClient(ip, transport=transport)
+
+        asic._make_client = fake_make
+        result = await asic.get_miner_data(MinerType.HIVEGPU, "10.0.0.1")
+
+        self.assertFalse(result.ok)
+        self.assertIsInstance(result.error, APIError)
+        self.assertEqual(result.miner_data.type, MinerType.HIVEGPU)
+        self.assertEqual(result.miner_data.hostname, "SRBMiner-Multi-Rig")
+        self.assertIsNone(result.miner_data.stratum_url)
+
+    async def test_http_api_error_returns_error_result(self):
+        transport = httpx.MockTransport(
+            lambda r: httpx.Response(
+                200, content=b"Socket connect failed: Connection refused"
+            )
+        )
+        asic = ASICClient()
+
+        async def fake_make(miner_type, ip, alt_pwd=None):
+            return SRBMinerHTTPClient(ip, transport=transport)
+
+        asic._make_client = fake_make
+        result = await asic.get_miner_data(MinerType.HIVEGPU, "10.0.0.1")
+        self.assertFalse(result.ok)
+        self.assertIsInstance(result.error, APIError)
+        self.assertEqual(str(result.error), "API not available: connection refused")
 
     async def test_unknown_client_returns_error_result(self):
         asic = ASICClient()
-        result = await asic.get_miner_data(MinerType.IPOLLO, "10.0.0.1")
+        result = await asic.get_miner_data(MinerType.UNKNOWN, "10.0.0.1")
         self.assertFalse(result.ok)
         self.assertIsInstance(result.error, UnknownClientError)
-        # still returns a filled MinerData dict
-        self.assertEqual(result.data["type"], "N/A")
 
 
 class TestPoolConf(unittest.IsolatedAsyncioTestCase):
     async def test_get_pool_conf_padded_to_three(self):
         asic = ASICClient()
-        client = _FakeClient(pool_conf=[{"url": "u1", "user": "acct", "pass": "x"}])
+        client = _FakeClient(
+            pool_conf=PoolConfig(
+                [MinerPoolConfig(url="u1", user="acct", **{"pass": "x"})]
+            )
+        )
 
         async def fake_make(miner_type, ip, alt_pwd=None):
             return client
@@ -189,6 +301,76 @@ class TestPoolConf(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(client.closed)
 
 
+class TestFirmwareUpdate(unittest.IsolatedAsyncioTestCase):
+    async def test_legacy_antminer_uses_old_http_client(self):
+        asic = ASICClient()
+        client = AntminerHTTPClient("10.0.0.1")
+        client.get_version_info = AsyncMock(
+            return_value=("Thu Apr 27 06:49:04 CST 2017", object())
+        )
+
+        upgraded = await asic._upgrade_client(client, "10.0.0.1")
+
+        self.assertIsInstance(upgraded, AntminerOldHTTPClient)
+
+    async def test_update_firmware_uploads_raw_payload(self):
+        asic = ASICClient()
+        client = _FakeClient()
+
+        async def fake_make(miner_type, ip, alt_pwd=None):
+            return client
+
+        asic._make_client = fake_make
+        result = await asic.update_miner_firmware(
+            MinerType.ANTMINER,
+            "10.0.0.1",
+            b"selected firmware payload",
+            "firmware.img",
+            keep_settings=False,
+        )
+
+        self.assertTrue(result.ok)
+        self.assertEqual(result.data, {"stats": "success"})
+        self.assertEqual(
+            client.firmware_updates,
+            [(b"selected firmware payload", "firmware.img", False)],
+        )
+        self.assertTrue(client.closed)
+
+    async def test_update_error_is_returned_and_client_is_closed(self):
+        asic = ASICClient()
+        error = APIError("firmware update failed")
+        client = _FakeClient(update_firmware_error=error)
+
+        async def fake_make(miner_type, ip, alt_pwd=None):
+            return client
+
+        asic._make_client = fake_make
+        result = await asic.update_miner_firmware(
+            MinerType.ANTMINER,
+            "10.0.0.1",
+            b"selected firmware payload",
+            "firmware.img",
+        )
+
+        self.assertFalse(result.ok)
+        self.assertIs(result.error, error)
+        self.assertTrue(client.closed)
+
+    async def test_non_antminer_is_rejected_without_creating_client(self):
+        asic = ASICClient()
+
+        result = await asic.update_miner_firmware(
+            MinerType.WHATSMINER,
+            "10.0.0.1",
+            b"selected firmware payload",
+            "firmware.img",
+        )
+
+        self.assertFalse(result.ok)
+        self.assertIsInstance(result.error, UnsupportedOperationError)
+
+
 class TestMinerControl(unittest.IsolatedAsyncioTestCase):
     async def test_control_methods_dispatch_and_close_client(self):
         asic = ASICClient()
@@ -226,8 +408,9 @@ class TestMinerControl(unittest.IsolatedAsyncioTestCase):
 
     async def test_unsupported_control_returns_error_and_closes_client(self):
         asic = ASICClient()
-        client = _FakeClient()
-        client.start = None
+        client = _FakeClient(
+            start_error=UnsupportedOperationError("start is not supported")
+        )
 
         async def fake_make(miner_type, ip, alt_pwd=None):
             return client
@@ -236,12 +419,71 @@ class TestMinerControl(unittest.IsolatedAsyncioTestCase):
         result = await asic.start_miner(MinerType.LUX_OS, "10.0.0.1")
 
         self.assertFalse(result.ok)
-        self.assertIsInstance(result.error, NotImplementedError)
+        self.assertIsInstance(result.error, UnsupportedOperationError)
         self.assertTrue(client.closed)
 
     async def test_unknown_client_returns_error_result(self):
         asic = ASICClient()
-        result = await asic.start_miner(MinerType.IPOLLO, "10.0.0.1")
+        result = await asic.start_miner(MinerType.UNKNOWN, "10.0.0.1")
+
+        self.assertFalse(result.ok)
+        self.assertIsInstance(result.error, UnknownClientError)
+
+
+class TestUpdatePasswd(unittest.IsolatedAsyncioTestCase):
+    async def test_update_passwd_dispatches_credentials_and_closes_client(self):
+        asic = ASICClient()
+        client = _FakeClient()
+
+        async def fake_make(miner_type, ip, alt_pwd=None):
+            self.assertEqual(miner_type, MinerType.ANTMINER)
+            self.assertEqual(ip, "10.0.0.1")
+            self.assertEqual(alt_pwd, "alternate")
+            return client
+
+        asic._make_client = fake_make
+        result = await asic.update_miner_passwd(
+            MinerType.ANTMINER,
+            "10.0.0.1",
+            alt_pwd="alternate",
+            old_passwd="old-secret",
+            new_passwd="new-secret",
+        )
+
+        self.assertTrue(result.ok)
+        self.assertEqual(result.data, {"success": True})
+        self.assertEqual(client.passwd_updates, [("old-secret", "new-secret")])
+        self.assertTrue(client.closed)
+
+    async def test_update_passwd_error_is_returned_and_client_is_closed(self):
+        asic = ASICClient()
+        error = APIError("password update failed")
+        client = _FakeClient(update_passwd_error=error)
+
+        async def fake_make(miner_type, ip, alt_pwd=None):
+            return client
+
+        asic._make_client = fake_make
+        result = await asic.update_miner_passwd(
+            MinerType.ANTMINER,
+            "10.0.0.1",
+            old_passwd="old-secret",
+            new_passwd="new-secret",
+        )
+
+        self.assertFalse(result.ok)
+        self.assertIs(result.error, error)
+        self.assertTrue(client.closed)
+
+    async def test_update_passwd_unknown_client_returns_error_result(self):
+        asic = ASICClient()
+
+        result = await asic.update_miner_passwd(
+            MinerType.UNKNOWN,
+            "10.0.0.1",
+            old_passwd="old-secret",
+            new_passwd="new-secret",
+        )
 
         self.assertFalse(result.ok)
         self.assertIsInstance(result.error, UnknownClientError)

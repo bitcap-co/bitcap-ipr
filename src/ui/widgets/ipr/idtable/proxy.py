@@ -10,24 +10,37 @@ Sorting uses the model's ``SortRole`` so columns sort by their real type
 passes *both* filters that may be active: the free-text needle (matched against
 any backing field) and the per-column value filters set from the Excel-style
 header dropdowns. Column filters are ``AND``-ed together; values are compared
-via ``normalize_value`` (case- and space-insensitive) so near-duplicates share
-one filter entry.
+via each column's filter key so near-duplicates share one filter entry.
 """
 
-from PySide6.QtCore import QModelIndex, QPersistentModelIndex, QSortFilterProxyModel, Qt
+from typing import override
 
-from .model import ACTION_COLUMN_COUNT, COLUMN_COUNT, IPR_SORT_ROLE, normalize_value
+from PySide6.QtCore import (
+    QModelIndex,
+    QObject,
+    QPersistentModelIndex,
+    QSortFilterProxyModel,
+    Qt,
+)
+
+from .model import (
+    ACTION_COLUMN_COUNT,
+    COLUMN_COUNT,
+    IPR_SORT_ROLE,
+    filter_key_for_column,
+)
 
 
 class IPRFilterProxyModel(QSortFilterProxyModel):
-    def __init__(self, parent=None) -> None:
+    def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.setSortRole(IPR_SORT_ROLE)
         self.setFilterCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-        self._needle = ""
+        self._needle: str = ""
         # view column index -> set of casefolded allowed display values
         self._column_filters: dict[int, set[str]] = {}
 
+    @override
     def headerData(
         self,
         section: int,
@@ -57,7 +70,8 @@ class IPRFilterProxyModel(QSortFilterProxyModel):
         if not labels:
             self._column_filters.pop(col, None)
         else:
-            self._column_filters[col] = {normalize_value(label) for label in labels}
+            filter_key = filter_key_for_column(col)
+            self._column_filters[col] = {filter_key(label) for label in labels}
         self.invalidateFilter()
 
     def clear_column_filters(self) -> None:
@@ -74,6 +88,7 @@ class IPRFilterProxyModel(QSortFilterProxyModel):
         """Normalized allowed values for ``col``, or ``None`` if unfiltered."""
         return self._column_filters.get(col)
 
+    @override
     def filterAcceptsRow(
         self, source_row: int, source_parent: QModelIndex | QPersistentModelIndex
     ) -> bool:
@@ -82,7 +97,7 @@ class IPRFilterProxyModel(QSortFilterProxyModel):
         for col, allowed in self._column_filters.items():
             index = model.index(source_row, col, source_parent)
             value = model.data(index, Qt.ItemDataRole.DisplayRole)
-            if normalize_value(str(value)) not in allowed:
+            if filter_key_for_column(col)(str(value)) not in allowed:
                 return False
         # free-text needle: match against any data column (OR)
         if self._needle:

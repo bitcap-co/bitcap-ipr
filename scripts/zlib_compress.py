@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (C) 2024-2026 Matthew Wertman <matt@bitcap.co>
 #
 # This file is part of bitcap-ipr
@@ -21,7 +22,7 @@ def parse_arguments():
 if __name__ == "__main__":
     args = parse_arguments()
 
-    data = bytes()
+    data = b""
     if args.file:
         with open(Path(args.file).resolve(), "rb") as f:
             data = f.read()

@@ -13,13 +13,12 @@ end-to-end (the exact shape of ipr.process_result).
 import asyncio
 import unittest
 
+import httpx
 from PySide6.QtCore import QCoreApplication, QObject, Signal
 from qasync import QEventLoop, asyncSlot
 
 from mod.ipr_asic import ASICClient, MinerType
 from mod.ipr_asic.http import SRBMinerHTTPClient
-
-import httpx
 
 
 class _Emitter(QObject):
@@ -81,8 +80,8 @@ class TestQasyncBridge(unittest.TestCase):
 
         self.assertIsNotNone(receiver.result)
         self.assertTrue(receiver.result.ok)
-        self.assertEqual(receiver.result.data["hostname"], "rig-1")
-        self.assertEqual(receiver.result.data["type"], str(MinerType.HIVEGPU))
+        self.assertEqual(receiver.result.miner_data.hostname, "rig-1")
+        self.assertEqual(receiver.result.miner_data.type, MinerType.HIVEGPU)
 
 
 if __name__ == "__main__":

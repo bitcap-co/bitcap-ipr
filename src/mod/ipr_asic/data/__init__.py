@@ -3,11 +3,15 @@
 # This file is part of bitcap-ipr
 # Licensed under the GNU General Public License v3.0; see LICENSE
 
+import re
+import unicodedata
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Any, Self
+from typing import Self, override
 
 from pydantic import BaseModel, Field
+
+from mod.lm.ipreport import IPReport
 
 
 class MinerType(str, Enum):
@@ -25,7 +29,9 @@ class MinerType(str, Enum):
     LUX_OS = "luxor"
     VNISH = "vnish"
     HIVEGPU = "hivegpu"
+    IBELINK = "ibelink"
 
+    @override
     def __str__(self) -> str:
         return self.value
 
@@ -43,6 +49,7 @@ class MinerFirmware(str, Enum):
     VNISH = "Vnish"
     LUX_OS = "LuxOS"
 
+    @override
     def __str__(self) -> str:
         return self.value
 
@@ -68,21 +75,27 @@ class MinerAlgorithm(str, Enum):
     EQUIHASH = "Equihash"
     RANDOMX = "RandomX"
     PEARLHASH = "Pearlhash"
+    CUCKATOO = "Cuckatoo"
+    AUTOLYKOS = "Autolykos"
+    BLAKE2B = "Blake2b (Sia)"
+    BLAKE2S = "Blake2s"
 
+    @override
     def __str__(self) -> str:
         return self.value
 
     @classmethod
-    def from_value(cls, algo: str) -> Self | None:
+    def from_value(cls, algo: str | None) -> Self | None:
+        if algo is None:
+            return None
         try:
             return cls(algo)
         except ValueError:
-            if algo is not None:
-                for enum in list(cls):
-                    if algo.lower() == enum.name.lower() or algo.lower().__contains__(
-                        enum.name.lower()
-                    ):
-                        return enum
+            for enum in list(cls):
+                if algo.lower() == enum.name.lower() or algo.lower().__contains__(
+                    enum.name.lower()
+                ):
+                    return enum
             return None
 
 
@@ -93,6 +106,7 @@ class MinerPlatform(str, Enum):
     CVITEK = "CVITEK"
     STM = "STM"
 
+    @override
     def __str__(self) -> str:
         return self.value
 
@@ -107,16 +121,39 @@ class MinerPlatform(str, Enum):
             return None
 
 
+def clean_model_name(value: str | None, vendor: str | None = None) -> str | None:
+    """Clean a reported model name without maintaining a model catalog."""
+    if value is None:
+        return None
+    cleaned = " ".join(unicodedata.normalize("NFKC", value).split())
+    if vendor:
+        cleaned = re.sub(
+            rf"^{re.escape(vendor)}(?:[\s_-]+)",
+            "",
+            cleaned,
+            count=1,
+            flags=re.IGNORECASE,
+        )
+    return cleaned or None
+
+
+def model_identity(value: str) -> str:
+    """Return a stable grouping key while preserving meaningful model suffixes."""
+    normalized = unicodedata.normalize("NFKC", value).casefold()
+    return re.sub(r"[\s_-]+", "", normalized)
+
+
 class MinerData(BaseModel):
+    ip_report: IPReport | None = Field(default=None, exclude=True, repr=False)
     ip: str | None = None
     created_at: datetime = Field(
         exclude=True, default_factory=datetime.now(timezone.utc).astimezone, repr=False
     )
     recv_at: int | None = None
-    type: MinerType | None = None
+    type: MinerType = MinerType.UNKNOWN
     subtype: str | None = None
-    firmware: MinerFirmware | None = None
-    algorithm: MinerAlgorithm | None = None
+    firmware: MinerFirmware | str | None = None
+    algorithm: MinerAlgorithm | str | None = None
     platform: MinerPlatform | str | None = None
     serial: str | None = None
     mac: str | None = None
@@ -127,18 +164,3 @@ class MinerData(BaseModel):
     stratum_url: str | None = None
     username: str | None = None
     worker_name: str | None = None
-
-    def as_dict(self) -> dict[str, Any]:
-        miner_data = self.model_dump()
-        for key in miner_data.keys():
-            # fill missing keys
-            if miner_data[key] is None or miner_data[key] == "":
-                miner_data[key] = "N/A"
-            # serialize enums
-            if isinstance(miner_data[key], Enum):
-                miner_data[key] = miner_data[key].__str__()
-        return miner_data
-
-
-from .base import BaseParser
-from .models import ActionResponse, BlinkStatus, MinerConfPool

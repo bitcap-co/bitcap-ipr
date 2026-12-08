@@ -9,6 +9,11 @@ Licensed under the GNU General Public License v3.0; see LICENSE
         <file>rc/titlebar/macos/close.png</file>
         <file>rc/titlebar/macos/min.png</file>
         <file>rc/titlebar/macos/max.png</file>
+        <file>rc/titlebar/macos/restore.png</file>
+        <file>rc/titlebar/close.png</file>
+        <file>rc/titlebar/min.png</file>
+        <file>rc/titlebar/max.png</file>
+        <file>rc/titlebar/restore.png</file>
     </qresource>
     <qresource>
         <file>rc/img/BitCapIPR_BLK-02_Square.png</file>
@@ -27,6 +32,8 @@ Licensed under the GNU General Public License v3.0; see LICENSE
         <file>rc/dashboard.png</file>
         <file>rc/time.png</file>
         <file>rc/refresh.png</file>
+        <file>rc/add2.png</file>
+        <file>rc/remove.png</file>
         <file>rc/clear.png</file>
         <file>rc/funnel.png</file>
         <file>rc/edit.png</file>
@@ -35,5 +42,10 @@ Licensed under the GNU General Public License v3.0; see LICENSE
         <file>rc/pause.png</file>
         <file>rc/restart.png</file>
         <file>rc/reboot.png</file>
+        <file>rc/info.png</file>
+        <file>rc/file.png</file>
+        <file>rc/archive.png</file>
+        <file>rc/reset.png</file>
+        <file>rc/rollback.png</file>
     </qresource>
 </RCC>

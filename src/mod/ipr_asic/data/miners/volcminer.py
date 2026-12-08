@@ -3,62 +3,72 @@
 # This file is part of bitcap-ipr
 # Licensed under the GNU General Public License v3.0; see LICENSE
 
-from typing import Any
 
-from mod.ipr_asic.data import BaseParser, MinerAlgorithm, MinerFirmware, MinerType
+import re
+from datetime import timedelta
+
+from pydantic import BaseModel
+
+from mod.ipr_asic.data import (
+    MinerAlgorithm,
+    MinerData,
+    MinerFirmware,
+    MinerType,
+    clean_model_name,
+)
+from mod.ipr_asic.schemas.volcminer import MinerPool as VolcminerPool
+from mod.ipr_asic.schemas.volcminer import MinerStatus as VolcminerSummary
+from mod.ipr_asic.schemas.volcminer import SystemInfo as VolcminerSystemInfo
 
 
-class VolcminerParser(BaseParser):
-    def __init__(self) -> None:
-        super().__init__()
-        self.data.type = MinerType.VOLCMINER
-        self.data.firmware = MinerFirmware.STOCK
-        self.data.algorithm = MinerAlgorithm.SCRYPT
+class VolcminerModels(BaseModel):
+    system_info: VolcminerSystemInfo | None = None
+    summary: VolcminerSummary | None = None
+    pools: list[VolcminerPool] | None = None
 
-    def parse_api_version(self, obj: dict[str, Any]) -> None:
-        return super().parse_api_version(obj)
 
-    def parse_uptime(self, obj: Any) -> None:
-        self.data.uptime = obj["elapsed"]
+class VolcminerParser:
+    def parse(self, models: VolcminerModels) -> MinerData:
+        data = MinerData()
+        data.type = MinerType.VOLCMINER
+        data.firmware = MinerFirmware.STOCK
+        data.algorithm = MinerAlgorithm.SCRYPT
 
-    def parse_hostname(self, obj: dict[str, Any]) -> None:
-        self.data.hostname = obj["hostname"]
+        if models.summary is not None:
+            data.uptime = self._parse_uptime(models.summary.elapsed)
+        if models.system_info is not None:
+            data.subtype = clean_model_name(
+                models.system_info.minertype, vendor="VolcMiner"
+            )
+            data.hostname = models.system_info.hostname
+            data.mac = models.system_info.macaddr.lower()
+            data.fw_version = models.system_info.system_filesystem_version
 
-    def parse_mac(self, obj: Any) -> None:
-        self.data.mac = obj["macaddr"]
-
-    def parse_serial(self, obj: dict[str, Any]) -> None:
-        return super().parse_serial(obj)
-
-    def parse_type(self, obj: Any) -> None:
-        return super().parse_type(obj)
-
-    def parse_subtype(self, obj: dict[str, Any]) -> None:
-        self.data.subtype = obj["minertype"][10:]
-
-    def parse_algorithm(self, obj: dict[str, Any]) -> None:
-        return super().parse_algorithm(obj)
-
-    def parse_firmware(self, obj: dict[str, Any]) -> None:
-        self.data.fw_version = obj["system_filesystem_version"]
-
-    def parse_platform(self, obj: dict[str, Any]) -> None:
-        return super().parse_platform(obj)
-
-    def parse_system_info(self, obj: dict[str, Any]) -> None:
-        return super().parse_system_info(obj)
-
-    def parse_summary(self, obj: Any) -> None:
-        self.parse_uptime(obj)
-
-    def parse_pools(self, obj: list[dict[str, Any]]) -> None:
-        for pool in obj:
-            if pool["status"] == "Alive":
-                self.data.stratum_url = pool["url"]
-                if "." in pool["user"]:
-                    user, worker = pool["user"].split(".", 1)
-                    self.data.username = user
-                    self.data.worker_name = worker
+        for pool in models.pools or []:
+            if pool.status == "Alive":
+                data.stratum_url = pool.url
+                if "." in pool.user:
+                    user, worker = pool.user.split(".", 1)
+                    data.username = user
+                    data.worker_name = worker
                 else:
-                    self.data.username = pool["user"]
+                    data.username = pool.user
                 break
+
+        return data
+
+    def _parse_uptime(self, uptime_str: str) -> int:
+        match = re.match(
+            r"(?:(\d+)d\s*)?(?:(\d+)h\s*)?(?:(\d+)m\s*)?(?:(\d+)s)", uptime_str.strip()
+        )
+
+        if not match:
+            return 0
+
+        days = int(match.group(1) or 0)
+        hours = int(match.group(2) or 0)
+        minutes = int(match.group(3) or 0)
+        seconds = int(match.group(4) or 0)
+        return timedelta(
+            days=days, hours=hours, minutes=minutes, seconds=seconds
+        ).seconds

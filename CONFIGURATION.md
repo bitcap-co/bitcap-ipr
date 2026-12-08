@@ -12,7 +12,8 @@ Below is the default configuration file. All of these options can be found in th
     "onWindowClose": 0, // window on close behavior (X). 0 = "Minimize to Tray", 1 = "Close".
     "useCustomTimeout": false, // Enable/Disable custom inactive timeout duration.
     "inactiveTimeoutDuration": 15, // the duration of the inactive timeout in minutes.
-    "checkForUpdatesOnStartup": false // Enable/Disable checking GitHub for a newer release on startup.
+    "checkForUpdatesOnStartup": true // Enable/Disable checking GitHub for a newer release on startup.
+    "includePreReleases": false // Enable/Disable including pre-release versions when checking for updates.
   },
   // "Listener Configuration" settings
   "listener": {
@@ -27,13 +28,19 @@ Below is the default configuration file. All of these options can be found in th
       "volcminer": true,
       "goldshell": true,
       "sealminer": true,
-      "elphapex": true
+      "elphapex": true,
+      "auradine": true,
+      "ipollo": true,
+      "ibelink": true,
+      "hivegpu": true, // IPRD backend only
     },
     // "IPR Daemon" settings
-    "IPRD": {
+    "iprd": {
       "enableIPRD": false, // Enable/Disable IPR Daemon backend listener, replaces built-in listener if enabled.
-      "socketAddress": "" // socket address for host of IPR Daemon, in the form of <HOST>:<PORT>
-    }
+      "autoDiscover": false, // Enable/Disable auto-discovery of IPR Daemon backend from the network.
+      "socketAddress": "", // socket address for host of IPR Daemon, in the form of <HOST>:<PORT>
+      "selectedSocketPreset": -1, // Selected socket preset to use for connection.
+      "socketPresets": [] // Stored socket addresses.
   },
   // "API" Settings
   "api": {
@@ -44,23 +51,35 @@ Below is the default configuration file. All of these options can be found in th
       "iceriverAltPasswd": "",
       "whatsminerAltPasswd": "",
       "goldshellAltPasswd": "",
-      "hammerAltPasswd": "",
+      "hammerAltPasswd": "", // unused
       "volcminerAltPasswd": "",
       "elphapexAltPasswd": "",
-      "sealminerAltPasswd": ""
+      "sealminerAltPasswd": "",
+      "auradineAltPasswd": "",
+      "ipolloAltPasswd": "",
+      "ibelinkAltPasswd": ""
     },
-    // set Alternative passwords for firmwares
+    // set alternative passwords for firmwares
     "firmware": {
       "useAntminerLogin": false, // Use same alternative password set in Antminer Login.
       "vnishAltPasswd": ""
     }
   },
-  // Pool Configurator store
-  "poolConfigurator": {
-    "autoSetWorkers": true,  // Enable/Disable auto append worker names derivied from serial/mac to user. (.XXXXX)
-    "selectedPoolPreset": -1,
-    // Stored pool presets
-    "poolPresets": []
+  // Configurator settings
+  "configurator":{
+    // pool configuration store
+    "poolConfig": {
+      "autoSetWorkers": true,  // Enable/Disable auto append worker names derivied from serial/mac to user. (.XXXXX)
+      "selectedPoolPreset": -1,
+      // Stored pool presets
+      "poolPresets": []
+    },
+    // firmware configuration store
+    "firmwareConfig": {
+      "firmwarePath": "", // Stored current firmware path
+      "enforceCompatibility": true, // Enable/Disable forced firmware compatibilty checks versus selected miner types/models. Only disable if you know what you're doing!
+      "keepSettings": true // Enable/Disable keeping miner configuration across firmware updates.
+    }
   },
   // "Log" Settings
   "logs": {
@@ -77,12 +96,15 @@ Below is the default configuration file. All of these options can be found in th
       "alwaysOpenIP": false, // Enable/Disable always open received IP address in default browser.
       "disableInactiveTimer": false, // Enable/Disable the inactive listening timer.
       "autoStartOnLaunch": false, // Enable/Disable auto start listeners on application launch.
-      "clearTableOnStop": false, // Enable/Disable clear ID Table data when listening is stopped.
       "confirmsStayOnTop": false // Enable/Disable IP Confirmations stay on top of desktop.
+      "idTable": {
+        "enableTableLiveCapture": false, // Enable/Disable live capture mode (always insert new entries to mimic real-time capture)
+        "clearTableOnStop": false // Enable/Disable clear ID Table data when listening is stopped.
+      }
     },
     "views": {
       "showIDTable": false, // Enable/Disable the ID Table view.
-      "showPoolConfigurator": false // Enable/Disable the Pool Configurator view.
+      "showConfigurator": false // Enable/Disable the Configurator view.
     }
   }
 }

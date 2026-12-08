@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'mainwindow.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.11.1
+## Created by: Qt User Interface Compiler version 6.12.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -51,7 +51,7 @@ class Ui_MainWindow(object):
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.titleBarWidget.sizePolicy().hasHeightForWidth())
         self.titleBarWidget.setSizePolicy(sizePolicy)
-        self.titleBarWidget.setMinimumSize(QSize(550, 30))
+        self.titleBarWidget.setMinimumSize(QSize(535, 30))
         self.horizontalLayout_2 = QHBoxLayout(self.titleBarWidget)
         self.horizontalLayout_2.setSpacing(0)
         self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
@@ -63,7 +63,7 @@ class Ui_MainWindow(object):
         self.menuBarWidget.setObjectName(u"menuBarWidget")
         sizePolicy.setHeightForWidth(self.menuBarWidget.sizePolicy().hasHeightForWidth())
         self.menuBarWidget.setSizePolicy(sizePolicy)
-        self.menuBarWidget.setMinimumSize(QSize(550, 26))
+        self.menuBarWidget.setMinimumSize(QSize(530, 26))
         self.horizontalLayout = QHBoxLayout(self.menuBarWidget)
         self.horizontalLayout.setSpacing(0)
         self.horizontalLayout.setObjectName(u"horizontalLayout")
@@ -95,14 +95,14 @@ class Ui_MainWindow(object):
         self.horizontalLayout_4.setSpacing(0)
         self.horizontalLayout_4.setObjectName(u"horizontalLayout_4")
         self.horizontalLayout_4.setContentsMargins(0, 0, 0, 0)
-        self.presetSet = QWidget(self.presetControl)
-        self.presetSet.setObjectName(u"presetSet")
-        self.presetSet.setMaximumSize(QSize(450, 16777215))
-        self.horizontalLayout_5 = QHBoxLayout(self.presetSet)
+        self.poolSelector = QWidget(self.presetControl)
+        self.poolSelector.setObjectName(u"poolSelector")
+        self.poolSelector.setMaximumSize(QSize(450, 16777215))
+        self.horizontalLayout_5 = QHBoxLayout(self.poolSelector)
         self.horizontalLayout_5.setSpacing(5)
         self.horizontalLayout_5.setObjectName(u"horizontalLayout_5")
         self.horizontalLayout_5.setContentsMargins(10, 9, 9, 9)
-        self.label_25 = QLabel(self.presetSet)
+        self.label_25 = QLabel(self.poolSelector)
         self.label_25.setObjectName(u"label_25")
         self.label_25.setMaximumSize(QSize(65, 32))
         self.label_25.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
@@ -110,7 +110,7 @@ class Ui_MainWindow(object):
         self.horizontalLayout_5.addWidget(self.label_25)
 
 
-        self.horizontalLayout_4.addWidget(self.presetSet)
+        self.horizontalLayout_4.addWidget(self.poolSelector)
 
         self.presetButtons = QWidget(self.presetControl)
         self.presetButtons.setObjectName(u"presetButtons")
@@ -309,6 +309,170 @@ class Ui_MainWindow(object):
         self.verticalLayout_17.addWidget(self.pool3Config)
 
         self.tabConfigurator.addTab(self.poolConfigurator, "")
+        self.passwdConfigurator = QWidget()
+        self.passwdConfigurator.setObjectName(u"passwdConfigurator")
+        self.verticalLayout_14 = QVBoxLayout(self.passwdConfigurator)
+        self.verticalLayout_14.setObjectName(u"verticalLayout_14")
+        self.passwdOptions = QWidget(self.passwdConfigurator)
+        self.passwdOptions.setObjectName(u"passwdOptions")
+        sizePolicy.setHeightForWidth(self.passwdOptions.sizePolicy().hasHeightForWidth())
+        self.passwdOptions.setSizePolicy(sizePolicy)
+        self.passwdOptions.setMinimumSize(QSize(0, 50))
+        self.horizontalLayout_9 = QHBoxLayout(self.passwdOptions)
+        self.horizontalLayout_9.setSpacing(6)
+        self.horizontalLayout_9.setObjectName(u"horizontalLayout_9")
+        self.horizontalLayout_9.setContentsMargins(0, 0, 0, 0)
+        self.checkUseNonDefaultPasswd = QCheckBox(self.passwdOptions)
+        self.checkUseNonDefaultPasswd.setObjectName(u"checkUseNonDefaultPasswd")
+
+        self.horizontalLayout_9.addWidget(self.checkUseNonDefaultPasswd)
+
+        self.actionIPRStoreAsAlternative = QPushButton(self.passwdOptions)
+        self.actionIPRStoreAsAlternative.setObjectName(u"actionIPRStoreAsAlternative")
+
+        self.horizontalLayout_9.addWidget(self.actionIPRStoreAsAlternative)
+
+        self.horizontalSpacer_7 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_9.addItem(self.horizontalSpacer_7)
+
+
+        self.verticalLayout_14.addWidget(self.passwdOptions)
+
+        self.passwdConfig = QWidget(self.passwdConfigurator)
+        self.passwdConfig.setObjectName(u"passwdConfig")
+        self.gridLayout_21 = QGridLayout(self.passwdConfig)
+        self.gridLayout_21.setSpacing(15)
+        self.gridLayout_21.setObjectName(u"gridLayout_21")
+        self.gridLayout_21.setContentsMargins(9, 9, 9, 9)
+        self.linePasswdNew = QLineEdit(self.passwdConfig)
+        self.linePasswdNew.setObjectName(u"linePasswdNew")
+        sizePolicy.setHeightForWidth(self.linePasswdNew.sizePolicy().hasHeightForWidth())
+        self.linePasswdNew.setSizePolicy(sizePolicy)
+        self.linePasswdNew.setMinimumSize(QSize(180, 25))
+        self.linePasswdNew.setEchoMode(QLineEdit.EchoMode.Password)
+
+        self.gridLayout_21.addWidget(self.linePasswdNew, 1, 1, 1, 1)
+
+        self.linePasswdCurrent = QLineEdit(self.passwdConfig)
+        self.linePasswdCurrent.setObjectName(u"linePasswdCurrent")
+        self.linePasswdCurrent.setEnabled(False)
+        sizePolicy.setHeightForWidth(self.linePasswdCurrent.sizePolicy().hasHeightForWidth())
+        self.linePasswdCurrent.setSizePolicy(sizePolicy)
+        self.linePasswdCurrent.setMinimumSize(QSize(180, 25))
+        self.linePasswdCurrent.setEchoMode(QLineEdit.EchoMode.Password)
+
+        self.gridLayout_21.addWidget(self.linePasswdCurrent, 0, 1, 1, 1)
+
+        self.label_32 = QLabel(self.passwdConfig)
+        self.label_32.setObjectName(u"label_32")
+
+        self.gridLayout_21.addWidget(self.label_32, 1, 0, 1, 1)
+
+        self.label_31 = QLabel(self.passwdConfig)
+        self.label_31.setObjectName(u"label_31")
+
+        self.gridLayout_21.addWidget(self.label_31, 0, 0, 1, 1)
+
+        self.label_33 = QLabel(self.passwdConfig)
+        self.label_33.setObjectName(u"label_33")
+
+        self.gridLayout_21.addWidget(self.label_33, 2, 0, 1, 1)
+
+        self.linePasswdConfirm = QLineEdit(self.passwdConfig)
+        self.linePasswdConfirm.setObjectName(u"linePasswdConfirm")
+        sizePolicy.setHeightForWidth(self.linePasswdConfirm.sizePolicy().hasHeightForWidth())
+        self.linePasswdConfirm.setSizePolicy(sizePolicy)
+        self.linePasswdConfirm.setMinimumSize(QSize(180, 25))
+        self.linePasswdConfirm.setEchoMode(QLineEdit.EchoMode.Password)
+
+        self.gridLayout_21.addWidget(self.linePasswdConfirm, 2, 1, 1, 1)
+
+
+        self.verticalLayout_14.addWidget(self.passwdConfig)
+
+        self.tabConfigurator.addTab(self.passwdConfigurator, "")
+        self.firmwareConfigurator = QWidget()
+        self.firmwareConfigurator.setObjectName(u"firmwareConfigurator")
+        self.firmwareConfigurator.setEnabled(True)
+        self.verticalLayout_16 = QVBoxLayout(self.firmwareConfigurator)
+        self.verticalLayout_16.setObjectName(u"verticalLayout_16")
+        self.groupUpdateFirmware = QGroupBox(self.firmwareConfigurator)
+        self.groupUpdateFirmware.setObjectName(u"groupUpdateFirmware")
+        self.verticalLayout_18 = QVBoxLayout(self.groupUpdateFirmware)
+        self.verticalLayout_18.setObjectName(u"verticalLayout_18")
+        self.firmwareUpdateConfig = QGridLayout()
+        self.firmwareUpdateConfig.setObjectName(u"firmwareUpdateConfig")
+        self.lineSelectedFirmwarePath = QLineEdit(self.groupUpdateFirmware)
+        self.lineSelectedFirmwarePath.setObjectName(u"lineSelectedFirmwarePath")
+        sizePolicy.setHeightForWidth(self.lineSelectedFirmwarePath.sizePolicy().hasHeightForWidth())
+        self.lineSelectedFirmwarePath.setSizePolicy(sizePolicy)
+        self.lineSelectedFirmwarePath.setReadOnly(True)
+
+        self.firmwareUpdateConfig.addWidget(self.lineSelectedFirmwarePath, 0, 0, 1, 1)
+
+        self.actionSelectLocalFirmware = QPushButton(self.groupUpdateFirmware)
+        self.actionSelectLocalFirmware.setObjectName(u"actionSelectLocalFirmware")
+        self.actionSelectLocalFirmware.setMaximumSize(QSize(400, 25))
+
+        self.firmwareUpdateConfig.addWidget(self.actionSelectLocalFirmware, 0, 1, 1, 1)
+
+
+        self.verticalLayout_18.addLayout(self.firmwareUpdateConfig)
+
+        self.checkEnforceFirmwareCompatibility = QCheckBox(self.groupUpdateFirmware)
+        self.checkEnforceFirmwareCompatibility.setObjectName(u"checkEnforceFirmwareCompatibility")
+        self.checkEnforceFirmwareCompatibility.setChecked(True)
+
+        self.verticalLayout_18.addWidget(self.checkEnforceFirmwareCompatibility)
+
+        self.checkFirmwareUpgradeKeepSettings = QCheckBox(self.groupUpdateFirmware)
+        self.checkFirmwareUpgradeKeepSettings.setObjectName(u"checkFirmwareUpgradeKeepSettings")
+        self.checkFirmwareUpgradeKeepSettings.setChecked(True)
+
+        self.verticalLayout_18.addWidget(self.checkFirmwareUpgradeKeepSettings)
+
+
+        self.verticalLayout_16.addWidget(self.groupUpdateFirmware)
+
+        self.groupRestoreFirmware = QGroupBox(self.firmwareConfigurator)
+        self.groupRestoreFirmware.setObjectName(u"groupRestoreFirmware")
+        self.verticalLayout_19 = QVBoxLayout(self.groupRestoreFirmware)
+        self.verticalLayout_19.setObjectName(u"verticalLayout_19")
+        self.gridLayout = QGridLayout()
+        self.gridLayout.setObjectName(u"gridLayout")
+        self.actionResetFirmware = QPushButton(self.groupRestoreFirmware)
+        self.actionResetFirmware.setObjectName(u"actionResetFirmware")
+
+        self.gridLayout.addWidget(self.actionResetFirmware, 0, 2, 1, 1)
+
+        self.label_34 = QLabel(self.groupRestoreFirmware)
+        self.label_34.setObjectName(u"label_34")
+
+        self.gridLayout.addWidget(self.label_34, 0, 1, 1, 1)
+
+
+        self.verticalLayout_19.addLayout(self.gridLayout)
+
+        self.gridLayout_22 = QGridLayout()
+        self.gridLayout_22.setObjectName(u"gridLayout_22")
+        self.label_35 = QLabel(self.groupRestoreFirmware)
+        self.label_35.setObjectName(u"label_35")
+
+        self.gridLayout_22.addWidget(self.label_35, 0, 0, 1, 1)
+
+        self.actionRollbackFirmware = QPushButton(self.groupRestoreFirmware)
+        self.actionRollbackFirmware.setObjectName(u"actionRollbackFirmware")
+
+        self.gridLayout_22.addWidget(self.actionRollbackFirmware, 0, 1, 1, 1)
+
+
+        self.verticalLayout_19.addLayout(self.gridLayout_22)
+
+
+        self.verticalLayout_16.addWidget(self.groupRestoreFirmware)
+
+        self.tabConfigurator.addTab(self.firmwareConfigurator, "")
 
         self.verticalLayout_13.addWidget(self.tabConfigurator)
 
@@ -439,11 +603,11 @@ class Ui_MainWindow(object):
         self.tableActionCenter.setObjectName(u"tableActionCenter")
         sizePolicy.setHeightForWidth(self.tableActionCenter.sizePolicy().hasHeightForWidth())
         self.tableActionCenter.setSizePolicy(sizePolicy)
-        self.tableActionCenter.setMinimumSize(QSize(525, 35))
-        self.tableActionCenter.setMaximumSize(QSize(16777215, 35))
+        self.tableActionCenter.setMinimumSize(QSize(525, 40))
+        self.tableActionCenter.setMaximumSize(QSize(16777215, 40))
         self.horizontalLayout_7 = QHBoxLayout(self.tableActionCenter)
         self.horizontalLayout_7.setObjectName(u"horizontalLayout_7")
-        self.horizontalLayout_7.setContentsMargins(6, 6, 6, 6)
+        self.horizontalLayout_7.setContentsMargins(6, 3, 6, 3)
         self.label_30 = QLabel(self.tableActionCenter)
         self.label_30.setObjectName(u"label_30")
         sizePolicy4.setHeightForWidth(self.label_30.sizePolicy().hasHeightForWidth())
@@ -481,18 +645,45 @@ class Ui_MainWindow(object):
 
         self.horizontalLayout_7.addWidget(self.btnBulkConfig)
 
-        self.horizontalSpacer_3 = QSpacerItem(40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.horizontalSpacer_3 = QSpacerItem(0, 20, QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Minimum)
 
         self.horizontalLayout_7.addItem(self.horizontalSpacer_3)
+
+        self.label_37 = QLabel(self.tableActionCenter)
+        self.label_37.setObjectName(u"label_37")
+        sizePolicy6 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
+        sizePolicy6.setHorizontalStretch(0)
+        sizePolicy6.setVerticalStretch(0)
+        sizePolicy6.setHeightForWidth(self.label_37.sizePolicy().hasHeightForWidth())
+        self.label_37.setSizePolicy(sizePolicy6)
+
+        self.horizontalLayout_7.addWidget(self.label_37)
+
+        self.tableSelector = QWidget(self.tableActionCenter)
+        self.tableSelector.setObjectName(u"tableSelector")
+        self.tableSelector.setMinimumSize(QSize(0, 32))
+        self.tableSelector.setMaximumSize(QSize(250, 32))
+        self.horizontalLayout_10 = QHBoxLayout(self.tableSelector)
+        self.horizontalLayout_10.setSpacing(0)
+        self.horizontalLayout_10.setObjectName(u"horizontalLayout_10")
+        self.horizontalLayout_10.setContentsMargins(0, 0, 0, 0)
+
+        self.horizontalLayout_7.addWidget(self.tableSelector)
+
+        self.btnShowHideColumns = QToolButton(self.tableActionCenter)
+        self.btnShowHideColumns.setObjectName(u"btnShowHideColumns")
+        self.btnShowHideColumns.setMinimumSize(QSize(25, 24))
+        self.btnShowHideColumns.setMaximumSize(QSize(85, 24))
+        self.btnShowHideColumns.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.btnShowHideColumns.setArrowType(Qt.ArrowType.DownArrow)
+
+        self.horizontalLayout_7.addWidget(self.btnShowHideColumns)
 
 
         self.verticalLayout_2.addWidget(self.tableActionCenter)
 
         self.tableIPRID = QTableView(self.tableView)
         self.tableIPRID.setObjectName(u"tableIPRID")
-        sizePolicy6 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
-        sizePolicy6.setHorizontalStretch(0)
-        sizePolicy6.setVerticalStretch(0)
         sizePolicy6.setHeightForWidth(self.tableIPRID.sizePolicy().hasHeightForWidth())
         self.tableIPRID.setSizePolicy(sizePolicy6)
         self.tableIPRID.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
@@ -535,7 +726,7 @@ class Ui_MainWindow(object):
         self.scrollArea.setWidgetResizable(True)
         self.scrollGeneral = QWidget()
         self.scrollGeneral.setObjectName(u"scrollGeneral")
-        self.scrollGeneral.setGeometry(QRect(0, 0, 681, 818))
+        self.scrollGeneral.setGeometry(QRect(0, 0, 469, 784))
         self.verticalLayout_5 = QVBoxLayout(self.scrollGeneral)
         self.verticalLayout_5.setSpacing(15)
         self.verticalLayout_5.setObjectName(u"verticalLayout_5")
@@ -646,6 +837,12 @@ class Ui_MainWindow(object):
         self.gridLayout_4.setHorizontalSpacing(70)
         self.gridLayout_4.setVerticalSpacing(15)
         self.gridLayout_4.setContentsMargins(9, 15, 9, 9)
+        self.checkListenSealminer = QCheckBox(self.groupListeners)
+        self.checkListenSealminer.setObjectName(u"checkListenSealminer")
+        self.checkListenSealminer.setMaximumSize(QSize(100, 30))
+
+        self.gridLayout_4.addWidget(self.checkListenSealminer, 3, 0, 1, 1)
+
         self.checkListenGoldshell = QCheckBox(self.groupListeners)
         self.checkListenGoldshell.setObjectName(u"checkListenGoldshell")
         self.checkListenGoldshell.setMaximumSize(QSize(100, 30))
@@ -664,34 +861,17 @@ class Ui_MainWindow(object):
 
         self.gridLayout_4.addWidget(self.checkListenWhatsminer, 2, 2, 1, 1)
 
-        self.checkListenVolcminer = QCheckBox(self.groupListeners)
-        self.checkListenVolcminer.setObjectName(u"checkListenVolcminer")
-        self.checkListenVolcminer.setMaximumSize(QSize(100, 30))
-
-        self.gridLayout_4.addWidget(self.checkListenVolcminer, 3, 2, 1, 1)
-
         self.checkListenAuradine = QCheckBox(self.groupListeners)
         self.checkListenAuradine.setObjectName(u"checkListenAuradine")
         self.checkListenAuradine.setMaximumSize(QSize(100, 30))
 
         self.gridLayout_4.addWidget(self.checkListenAuradine, 4, 2, 1, 1)
 
-        self.checkListenSealminer = QCheckBox(self.groupListeners)
-        self.checkListenSealminer.setObjectName(u"checkListenSealminer")
-        self.checkListenSealminer.setMaximumSize(QSize(100, 30))
+        self.checkListenVolcminer = QCheckBox(self.groupListeners)
+        self.checkListenVolcminer.setObjectName(u"checkListenVolcminer")
+        self.checkListenVolcminer.setMaximumSize(QSize(100, 30))
 
-        self.gridLayout_4.addWidget(self.checkListenSealminer, 3, 0, 1, 1)
-
-        self.checkListenElphapex = QCheckBox(self.groupListeners)
-        self.checkListenElphapex.setObjectName(u"checkListenElphapex")
-        sizePolicy7 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
-        sizePolicy7.setHorizontalStretch(0)
-        sizePolicy7.setVerticalStretch(0)
-        sizePolicy7.setHeightForWidth(self.checkListenElphapex.sizePolicy().hasHeightForWidth())
-        self.checkListenElphapex.setSizePolicy(sizePolicy7)
-        self.checkListenElphapex.setMaximumSize(QSize(100, 30))
-
-        self.gridLayout_4.addWidget(self.checkListenElphapex, 4, 0, 1, 1)
+        self.gridLayout_4.addWidget(self.checkListenVolcminer, 3, 2, 1, 1)
 
         self.checkListenHammer = QCheckBox(self.groupListeners)
         self.checkListenHammer.setObjectName(u"checkListenHammer")
@@ -705,17 +885,34 @@ class Ui_MainWindow(object):
 
         self.gridLayout_4.addWidget(self.checkListenAntminer, 2, 0, 1, 1)
 
-        self.checkListenHiveGPU = QCheckBox(self.groupListeners)
-        self.checkListenHiveGPU.setObjectName(u"checkListenHiveGPU")
-        self.checkListenHiveGPU.setMaximumSize(QSize(100, 30))
+        self.checkListenElphapex = QCheckBox(self.groupListeners)
+        self.checkListenElphapex.setObjectName(u"checkListenElphapex")
+        sizePolicy7 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
+        sizePolicy7.setHorizontalStretch(0)
+        sizePolicy7.setVerticalStretch(0)
+        sizePolicy7.setHeightForWidth(self.checkListenElphapex.sizePolicy().hasHeightForWidth())
+        self.checkListenElphapex.setSizePolicy(sizePolicy7)
+        self.checkListenElphapex.setMaximumSize(QSize(100, 30))
 
-        self.gridLayout_4.addWidget(self.checkListenHiveGPU, 5, 1, 1, 1)
+        self.gridLayout_4.addWidget(self.checkListenElphapex, 4, 0, 1, 1)
 
         self.checkListenIPollo = QCheckBox(self.groupListeners)
         self.checkListenIPollo.setObjectName(u"checkListenIPollo")
         self.checkListenIPollo.setMaximumSize(QSize(100, 30))
 
         self.gridLayout_4.addWidget(self.checkListenIPollo, 5, 0, 1, 1)
+
+        self.checkListenIBeLink = QCheckBox(self.groupListeners)
+        self.checkListenIBeLink.setObjectName(u"checkListenIBeLink")
+        self.checkListenIBeLink.setMaximumSize(QSize(100, 30))
+
+        self.gridLayout_4.addWidget(self.checkListenIBeLink, 5, 1, 1, 1)
+
+        self.checkListenHiveGPU = QCheckBox(self.groupListeners)
+        self.checkListenHiveGPU.setObjectName(u"checkListenHiveGPU")
+        self.checkListenHiveGPU.setMaximumSize(QSize(100, 30))
+
+        self.gridLayout_4.addWidget(self.checkListenHiveGPU, 5, 2, 1, 1)
 
 
         self.verticalLayout_6.addWidget(self.groupListeners)
@@ -725,33 +922,18 @@ class Ui_MainWindow(object):
         self.gridLayout_17 = QGridLayout(self.groupIPRD)
         self.gridLayout_17.setObjectName(u"gridLayout_17")
         self.gridLayout_17.setVerticalSpacing(9)
-        self.checkEnableIPRDBackend = QCheckBox(self.groupIPRD)
-        self.checkEnableIPRDBackend.setObjectName(u"checkEnableIPRDBackend")
-
-        self.gridLayout_17.addWidget(self.checkEnableIPRDBackend, 0, 0, 1, 1)
-
-        self.labelIPRDPreset = QLabel(self.groupIPRD)
-        self.labelIPRDPreset.setObjectName(u"labelIPRDPreset")
-
-        self.gridLayout_17.addWidget(self.labelIPRDPreset, 1, 0, 1, 1)
-
-        self.iprdPresetSet = QWidget(self.groupIPRD)
-        self.iprdPresetSet.setObjectName(u"iprdPresetSet")
-        sizePolicy7.setHeightForWidth(self.iprdPresetSet.sizePolicy().hasHeightForWidth())
-        self.iprdPresetSet.setSizePolicy(sizePolicy7)
-        self.iprdPresetSet.setMinimumSize(QSize(180, 35))
-        self.iprdPresetSet.setMaximumSize(QSize(250, 35))
-        self.horizontalLayout_iprd_preset = QHBoxLayout(self.iprdPresetSet)
+        self.socketSelector = QWidget(self.groupIPRD)
+        self.socketSelector.setObjectName(u"socketSelector")
+        sizePolicy7.setHeightForWidth(self.socketSelector.sizePolicy().hasHeightForWidth())
+        self.socketSelector.setSizePolicy(sizePolicy7)
+        self.socketSelector.setMinimumSize(QSize(180, 35))
+        self.socketSelector.setMaximumSize(QSize(250, 35))
+        self.horizontalLayout_iprd_preset = QHBoxLayout(self.socketSelector)
         self.horizontalLayout_iprd_preset.setSpacing(0)
         self.horizontalLayout_iprd_preset.setObjectName(u"horizontalLayout_iprd_preset")
         self.horizontalLayout_iprd_preset.setContentsMargins(0, 0, 0, 0)
 
-        self.gridLayout_17.addWidget(self.iprdPresetSet, 1, 1, 1, 1)
-
-        self.label_6 = QLabel(self.groupIPRD)
-        self.label_6.setObjectName(u"label_6")
-
-        self.gridLayout_17.addWidget(self.label_6, 2, 0, 1, 1)
+        self.gridLayout_17.addWidget(self.socketSelector, 2, 2, 1, 1)
 
         self.lineIPRDSocketAddress = QLineEdit(self.groupIPRD)
         self.lineIPRDSocketAddress.setObjectName(u"lineIPRDSocketAddress")
@@ -761,29 +943,33 @@ class Ui_MainWindow(object):
         self.lineIPRDSocketAddress.setMaximumSize(QSize(250, 25))
         self.lineIPRDSocketAddress.setClearButtonEnabled(True)
 
-        self.gridLayout_17.addWidget(self.lineIPRDSocketAddress, 2, 1, 1, 1)
+        self.gridLayout_17.addWidget(self.lineIPRDSocketAddress, 3, 2, 1, 1)
 
-        self.checkIPRDAutoReconnect = QCheckBox(self.groupIPRD)
-        self.checkIPRDAutoReconnect.setObjectName(u"checkIPRDAutoReconnect")
-        self.checkIPRDAutoReconnect.setChecked(True)
+        self.labelIPRDPreset = QLabel(self.groupIPRD)
+        self.labelIPRDPreset.setObjectName(u"labelIPRDPreset")
 
-        self.gridLayout_17.addWidget(self.checkIPRDAutoReconnect, 3, 0, 1, 1)
+        self.gridLayout_17.addWidget(self.labelIPRDPreset, 2, 0, 1, 1)
 
-        self.labelIPRDMaxRetries = QLabel(self.groupIPRD)
-        self.labelIPRDMaxRetries.setObjectName(u"labelIPRDMaxRetries")
+        self.checkEnableIPRDAutoDiscover = QCheckBox(self.groupIPRD)
+        self.checkEnableIPRDAutoDiscover.setObjectName(u"checkEnableIPRDAutoDiscover")
 
-        self.gridLayout_17.addWidget(self.labelIPRDMaxRetries, 4, 0, 1, 1)
+        self.gridLayout_17.addWidget(self.checkEnableIPRDAutoDiscover, 1, 0, 1, 1)
 
-        self.spinIPRDMaxRetries = QSpinBox(self.groupIPRD)
-        self.spinIPRDMaxRetries.setObjectName(u"spinIPRDMaxRetries")
-        self.spinIPRDMaxRetries.setMinimumSize(QSize(180, 25))
-        self.spinIPRDMaxRetries.setMaximumSize(QSize(250, 25))
-        self.spinIPRDMaxRetries.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
-        self.spinIPRDMaxRetries.setMinimum(1)
-        self.spinIPRDMaxRetries.setMaximum(10)
-        self.spinIPRDMaxRetries.setValue(3)
+        self.label_6 = QLabel(self.groupIPRD)
+        self.label_6.setObjectName(u"label_6")
 
-        self.gridLayout_17.addWidget(self.spinIPRDMaxRetries, 4, 1, 1, 1)
+        self.gridLayout_17.addWidget(self.label_6, 3, 0, 1, 1)
+
+        self.checkEnableIPRDBackend = QCheckBox(self.groupIPRD)
+        self.checkEnableIPRDBackend.setObjectName(u"checkEnableIPRDBackend")
+
+        self.gridLayout_17.addWidget(self.checkEnableIPRDBackend, 0, 0, 1, 1)
+
+        self.toolIPRDSocketStatus = QToolButton(self.groupIPRD)
+        self.toolIPRDSocketStatus.setObjectName(u"toolIPRDSocketStatus")
+        self.toolIPRDSocketStatus.setEnabled(False)
+
+        self.gridLayout_17.addWidget(self.toolIPRDSocketStatus, 3, 1, 1, 1)
 
 
         self.verticalLayout_6.addWidget(self.groupIPRD)
@@ -805,7 +991,7 @@ class Ui_MainWindow(object):
         self.scrollArea_3.setWidgetResizable(True)
         self.scrollAPI = QWidget()
         self.scrollAPI.setObjectName(u"scrollAPI")
-        self.scrollAPI.setGeometry(QRect(0, 0, 476, 986))
+        self.scrollAPI.setGeometry(QRect(0, 0, 255, 1056))
         self.verticalLayout_8 = QVBoxLayout(self.scrollAPI)
         self.verticalLayout_8.setSpacing(15)
         self.verticalLayout_8.setObjectName(u"verticalLayout_8")
@@ -1058,7 +1244,7 @@ class Ui_MainWindow(object):
 
         self.groupIPollo = QGroupBox(self.groupAPIAuth)
         self.groupIPollo.setObjectName(u"groupIPollo")
-        self.groupIPollo.setEnabled(False)
+        self.groupIPollo.setEnabled(True)
         sizePolicy.setHeightForWidth(self.groupIPollo.sizePolicy().hasHeightForWidth())
         self.groupIPollo.setSizePolicy(sizePolicy)
         self.groupIPollo.setMinimumSize(QSize(0, 64))
@@ -1072,7 +1258,7 @@ class Ui_MainWindow(object):
 
         self.lineIPolloPasswd = QLineEdit(self.groupIPollo)
         self.lineIPolloPasswd.setObjectName(u"lineIPolloPasswd")
-        self.lineIPolloPasswd.setEnabled(False)
+        self.lineIPolloPasswd.setEnabled(True)
         sizePolicy.setHeightForWidth(self.lineIPolloPasswd.sizePolicy().hasHeightForWidth())
         self.lineIPolloPasswd.setSizePolicy(sizePolicy)
         self.lineIPolloPasswd.setEchoMode(QLineEdit.EchoMode.Password)
@@ -1081,6 +1267,32 @@ class Ui_MainWindow(object):
 
 
         self.verticalLayout_10.addWidget(self.groupIPollo)
+
+        self.groupIbelink = QGroupBox(self.groupAPIAuth)
+        self.groupIbelink.setObjectName(u"groupIbelink")
+        self.groupIbelink.setEnabled(True)
+        sizePolicy.setHeightForWidth(self.groupIbelink.sizePolicy().hasHeightForWidth())
+        self.groupIbelink.setSizePolicy(sizePolicy)
+        self.groupIbelink.setMinimumSize(QSize(0, 64))
+        self.groupIbelink.setMaximumSize(QSize(16777215, 64))
+        self.gridLayout_23 = QGridLayout(self.groupIbelink)
+        self.gridLayout_23.setObjectName(u"gridLayout_23")
+        self.label_36 = QLabel(self.groupIbelink)
+        self.label_36.setObjectName(u"label_36")
+
+        self.gridLayout_23.addWidget(self.label_36, 0, 0, 1, 1)
+
+        self.lineIbelinkPasswd = QLineEdit(self.groupIbelink)
+        self.lineIbelinkPasswd.setObjectName(u"lineIbelinkPasswd")
+        self.lineIbelinkPasswd.setEnabled(True)
+        sizePolicy.setHeightForWidth(self.lineIbelinkPasswd.sizePolicy().hasHeightForWidth())
+        self.lineIbelinkPasswd.setSizePolicy(sizePolicy)
+        self.lineIbelinkPasswd.setEchoMode(QLineEdit.EchoMode.Password)
+
+        self.gridLayout_23.addWidget(self.lineIbelinkPasswd, 0, 1, 1, 1)
+
+
+        self.verticalLayout_10.addWidget(self.groupIbelink)
 
 
         self.verticalLayout_8.addWidget(self.groupAPIAuth)
@@ -1141,7 +1353,7 @@ class Ui_MainWindow(object):
         self.scrollArea_2.setWidgetResizable(True)
         self.scrollLogs = QWidget()
         self.scrollLogs.setObjectName(u"scrollLogs")
-        self.scrollLogs.setGeometry(QRect(0, 0, 478, 242))
+        self.scrollLogs.setGeometry(QRect(0, 0, 368, 246))
         self.verticalLayout_11 = QVBoxLayout(self.scrollLogs)
         self.verticalLayout_11.setSpacing(15)
         self.verticalLayout_11.setObjectName(u"verticalLayout_11")
@@ -1184,9 +1396,9 @@ class Ui_MainWindow(object):
         self.spinMaxLogSize = QSpinBox(self.groupLogFile)
         self.spinMaxLogSize.setObjectName(u"spinMaxLogSize")
         self.spinMaxLogSize.setMinimumSize(QSize(180, 0))
-        self.spinMaxLogSize.setMaximumSize(QSize(250, 16777215))
+        self.spinMaxLogSize.setMaximumSize(QSize(250, 26))
         self.spinMaxLogSize.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)
-        self.spinMaxLogSize.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        self.spinMaxLogSize.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.UpDownArrows)
         self.spinMaxLogSize.setProperty(u"showGroupSeparator", True)
         self.spinMaxLogSize.setMinimum(1)
         self.spinMaxLogSize.setMaximum(4096)
@@ -1338,6 +1550,67 @@ class Ui_MainWindow(object):
         self.label_23.setProperty(u"StyleClass", QCoreApplication.translate("MainWindow", u"setText", None))
         self.tabConfigurator.setTabText(self.tabConfigurator.indexOf(self.poolConfigurator), QCoreApplication.translate("MainWindow", u"Pool", None))
 #if QT_CONFIG(tooltip)
+        self.tabConfigurator.setTabToolTip(self.tabConfigurator.indexOf(self.poolConfigurator), QCoreApplication.translate("MainWindow", u"Miner pool configuration", None))
+#endif // QT_CONFIG(tooltip)
+#if QT_CONFIG(tooltip)
+        self.checkUseNonDefaultPasswd.setToolTip(QCoreApplication.translate("MainWindow", u"Use non-default password for current password.", None))
+#endif // QT_CONFIG(tooltip)
+        self.checkUseNonDefaultPasswd.setText(QCoreApplication.translate("MainWindow", u"Non-Default", None))
+#if QT_CONFIG(tooltip)
+        self.actionIPRStoreAsAlternative.setToolTip(QCoreApplication.translate("MainWindow", u"Store new password as alternative for selected types.", None))
+#endif // QT_CONFIG(tooltip)
+        self.actionIPRStoreAsAlternative.setText(QCoreApplication.translate("MainWindow", u"Store as alternative", None))
+#if QT_CONFIG(tooltip)
+        self.linePasswdNew.setToolTip(QCoreApplication.translate("MainWindow", u"Supply new password.", None))
+#endif // QT_CONFIG(tooltip)
+        self.linePasswdNew.setPlaceholderText("")
+#if QT_CONFIG(tooltip)
+        self.linePasswdCurrent.setToolTip(QCoreApplication.translate("MainWindow", u"Supply current non-default password. Defaults to default miner authentication", None))
+#endif // QT_CONFIG(tooltip)
+        self.linePasswdCurrent.setPlaceholderText(QCoreApplication.translate("MainWindow", u"Miner Default", None))
+        self.label_32.setText(QCoreApplication.translate("MainWindow", u"New Password", None))
+        self.label_32.setProperty(u"StyleClass", QCoreApplication.translate("MainWindow", u"setText", None))
+        self.label_31.setText(QCoreApplication.translate("MainWindow", u"Current Password", None))
+        self.label_31.setProperty(u"StyleClass", QCoreApplication.translate("MainWindow", u"setText", None))
+        self.label_33.setText(QCoreApplication.translate("MainWindow", u"Confirm Password", None))
+        self.label_33.setProperty(u"StyleClass", QCoreApplication.translate("MainWindow", u"setText", None))
+#if QT_CONFIG(tooltip)
+        self.linePasswdConfirm.setToolTip(QCoreApplication.translate("MainWindow", u"Confirm new password.", None))
+#endif // QT_CONFIG(tooltip)
+        self.linePasswdConfirm.setPlaceholderText("")
+        self.tabConfigurator.setTabText(self.tabConfigurator.indexOf(self.passwdConfigurator), QCoreApplication.translate("MainWindow", u"Password", None))
+#if QT_CONFIG(tooltip)
+        self.tabConfigurator.setTabToolTip(self.tabConfigurator.indexOf(self.passwdConfigurator), QCoreApplication.translate("MainWindow", u"Miner password configuration", None))
+#endif // QT_CONFIG(tooltip)
+        self.groupUpdateFirmware.setTitle(QCoreApplication.translate("MainWindow", u"Update", None))
+        self.lineSelectedFirmwarePath.setPlaceholderText(QCoreApplication.translate("MainWindow", u"Selected Firmware Path", None))
+#if QT_CONFIG(tooltip)
+        self.actionSelectLocalFirmware.setToolTip(QCoreApplication.translate("MainWindow", u"Select firmware file from the filesystem", None))
+#endif // QT_CONFIG(tooltip)
+        self.actionSelectLocalFirmware.setText(QCoreApplication.translate("MainWindow", u"Select Firmware", None))
+#if QT_CONFIG(tooltip)
+        self.checkEnforceFirmwareCompatibility.setToolTip(QCoreApplication.translate("MainWindow", u"<html><head/><body><p>Check firmware image to ensure it's compatible with the selected miner(s), preventing update if not. <br/><br/>WARNING: flashing non-compatible firmware can brick or cause physical damage to the miner. Only disable if you know what you are doing!</p></body></html>", None))
+#endif // QT_CONFIG(tooltip)
+        self.checkEnforceFirmwareCompatibility.setText(QCoreApplication.translate("MainWindow", u"Enforce Compatibility", None))
+#if QT_CONFIG(tooltip)
+        self.checkFirmwareUpgradeKeepSettings.setToolTip(QCoreApplication.translate("MainWindow", u"If supported, current miner configuration is kept after update", None))
+#endif // QT_CONFIG(tooltip)
+        self.checkFirmwareUpgradeKeepSettings.setText(QCoreApplication.translate("MainWindow", u"Keep Miner Configuration", None))
+        self.groupRestoreFirmware.setTitle(QCoreApplication.translate("MainWindow", u"Restoration", None))
+#if QT_CONFIG(tooltip)
+        self.actionResetFirmware.setToolTip(QCoreApplication.translate("MainWindow", u"Reset miner back to factory settings", None))
+#endif // QT_CONFIG(tooltip)
+        self.actionResetFirmware.setText(QCoreApplication.translate("MainWindow", u"Reset Firmware", None))
+        self.label_34.setText(QCoreApplication.translate("MainWindow", u"Reset/Restore to factory settings", None))
+        self.label_34.setProperty(u"StyleClass", QCoreApplication.translate("MainWindow", u"setText", None))
+        self.label_35.setText(QCoreApplication.translate("MainWindow", u"Rollback to stock firmware (Custom)", None))
+        self.label_35.setProperty(u"StyleClass", QCoreApplication.translate("MainWindow", u"setText", None))
+#if QT_CONFIG(tooltip)
+        self.actionRollbackFirmware.setToolTip(QCoreApplication.translate("MainWindow", u"Rollback installed custom firmware to stock", None))
+#endif // QT_CONFIG(tooltip)
+        self.actionRollbackFirmware.setText(QCoreApplication.translate("MainWindow", u"Rollback Firmware", None))
+        self.tabConfigurator.setTabText(self.tabConfigurator.indexOf(self.firmwareConfigurator), QCoreApplication.translate("MainWindow", u"Firmware", None))
+#if QT_CONFIG(tooltip)
         self.btnConfiguratorCancel.setToolTip(QCoreApplication.translate("MainWindow", u"Cancel configuration", None))
 #endif // QT_CONFIG(tooltip)
         self.btnConfiguratorCancel.setText(QCoreApplication.translate("MainWindow", u"Cancel", None))
@@ -1359,7 +1632,7 @@ class Ui_MainWindow(object):
         self.btnResetView.setToolTip(QCoreApplication.translate("MainWindow", u"Clear the filter and reset the sort order", None))
 #endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
-        self.tableActionCenter.setToolTip(QCoreApplication.translate("MainWindow", u"Execute bulk actions for selected miners/all visible miners.", None))
+        self.label_30.setToolTip(QCoreApplication.translate("MainWindow", u"Execute bulk actions on selected/all miners", None))
 #endif // QT_CONFIG(tooltip)
         self.label_30.setText(QCoreApplication.translate("MainWindow", u"Action Center:", None))
         self.label_30.setProperty(u"StyleClass", QCoreApplication.translate("MainWindow", u"setText", None))
@@ -1368,7 +1641,7 @@ class Ui_MainWindow(object):
 #endif // QT_CONFIG(tooltip)
         self.btnBulkLocate.setText("")
 #if QT_CONFIG(tooltip)
-        self.btnBulkRefresh.setToolTip(QCoreApplication.translate("MainWindow", u"Refresh data for selected/all visible miners", None))
+        self.btnBulkRefresh.setToolTip(QCoreApplication.translate("MainWindow", u"Refresh data for selected/all visible miners.", None))
 #endif // QT_CONFIG(tooltip)
         self.btnBulkRefresh.setText("")
 #if QT_CONFIG(tooltip)
@@ -1376,9 +1649,12 @@ class Ui_MainWindow(object):
 #endif // QT_CONFIG(tooltip)
         self.btnBulkControl.setText("")
 #if QT_CONFIG(tooltip)
-        self.btnBulkConfig.setToolTip(QCoreApplication.translate("MainWindow", u"Set a configuration for selected/all visible miners.", None))
+        self.btnBulkConfig.setToolTip(QCoreApplication.translate("MainWindow", u"Set a configuration for selected miners only.", None))
 #endif // QT_CONFIG(tooltip)
         self.btnBulkConfig.setText("")
+        self.label_37.setText(QCoreApplication.translate("MainWindow", u"Preset:", None))
+        self.label_37.setProperty(u"StyleClass", QCoreApplication.translate("MainWindow", u"setText", None))
+        self.btnShowHideColumns.setText(QCoreApplication.translate("MainWindow", u"Columns", None))
         self.label.setText(QCoreApplication.translate("MainWindow", u"Configuration", None))
         self.label.setProperty(u"StyleClass", QCoreApplication.translate("MainWindow", u"setText", None))
         self.groupSystemTray.setTitle(QCoreApplication.translate("MainWindow", u"System Tray", None))
@@ -1400,7 +1676,7 @@ class Ui_MainWindow(object):
 #endif // QT_CONFIG(tooltip)
         self.checkCheckUpdatesOnStartup.setText(QCoreApplication.translate("MainWindow", u"Check for Updates on Startup", None))
 #if QT_CONFIG(tooltip)
-        self.checkIncludePreReleases.setToolTip(QCoreApplication.translate("MainWindow", u"Also offer pre-release (vX.Y.Z-rp-N) versions when checking for updates", None))
+        self.checkIncludePreReleases.setToolTip(QCoreApplication.translate("MainWindow", u"Also offer release preview (vX.Y.Z-rpN[-feature]) versions when checking for updates", None))
 #endif // QT_CONFIG(tooltip)
         self.checkIncludePreReleases.setText(QCoreApplication.translate("MainWindow", u"Include Pre-Releases", None))
         self.groupInactiveTimer.setTitle(QCoreApplication.translate("MainWindow", u"Inactive Timer", None))
@@ -1421,6 +1697,10 @@ class Ui_MainWindow(object):
 #endif // QT_CONFIG(tooltip)
         self.groupListeners.setTitle(QCoreApplication.translate("MainWindow", u"Listeners", None))
 #if QT_CONFIG(tooltip)
+        self.checkListenSealminer.setToolTip(QCoreApplication.translate("MainWindow", u"Enable listening for Sealminers", None))
+#endif // QT_CONFIG(tooltip)
+        self.checkListenSealminer.setText(QCoreApplication.translate("MainWindow", u"Sealminer", None))
+#if QT_CONFIG(tooltip)
         self.checkListenGoldshell.setToolTip(QCoreApplication.translate("MainWindow", u"Enable listening for Goldshells", None))
 #endif // QT_CONFIG(tooltip)
         self.checkListenGoldshell.setText(QCoreApplication.translate("MainWindow", u"Goldshell", None))
@@ -1433,21 +1713,13 @@ class Ui_MainWindow(object):
 #endif // QT_CONFIG(tooltip)
         self.checkListenWhatsminer.setText(QCoreApplication.translate("MainWindow", u"Whatsminer", None))
 #if QT_CONFIG(tooltip)
-        self.checkListenVolcminer.setToolTip(QCoreApplication.translate("MainWindow", u"Enable listening for Volcminers", None))
-#endif // QT_CONFIG(tooltip)
-        self.checkListenVolcminer.setText(QCoreApplication.translate("MainWindow", u"Volcminer", None))
-#if QT_CONFIG(tooltip)
         self.checkListenAuradine.setToolTip(QCoreApplication.translate("MainWindow", u"Enable listening for Auradine miners", None))
 #endif // QT_CONFIG(tooltip)
         self.checkListenAuradine.setText(QCoreApplication.translate("MainWindow", u"Auradine", None))
 #if QT_CONFIG(tooltip)
-        self.checkListenSealminer.setToolTip(QCoreApplication.translate("MainWindow", u"Enable listening for Sealminers", None))
+        self.checkListenVolcminer.setToolTip(QCoreApplication.translate("MainWindow", u"Enable listening for Volcminers", None))
 #endif // QT_CONFIG(tooltip)
-        self.checkListenSealminer.setText(QCoreApplication.translate("MainWindow", u"Sealminer", None))
-#if QT_CONFIG(tooltip)
-        self.checkListenElphapex.setToolTip(QCoreApplication.translate("MainWindow", u"Enable listening for Elphapex miners", None))
-#endif // QT_CONFIG(tooltip)
-        self.checkListenElphapex.setText(QCoreApplication.translate("MainWindow", u"Elphapex", None))
+        self.checkListenVolcminer.setText(QCoreApplication.translate("MainWindow", u"Volcminer", None))
 #if QT_CONFIG(tooltip)
         self.checkListenHammer.setToolTip(QCoreApplication.translate("MainWindow", u"Enable listening for Hammer miners", None))
 #endif // QT_CONFIG(tooltip)
@@ -1457,35 +1729,42 @@ class Ui_MainWindow(object):
 #endif // QT_CONFIG(tooltip)
         self.checkListenAntminer.setText(QCoreApplication.translate("MainWindow", u"Antminer", None))
 #if QT_CONFIG(tooltip)
-        self.checkListenHiveGPU.setToolTip(QCoreApplication.translate("MainWindow", u"Enable listening for HiveOS GPU rigs (IPR Daemon only)", None))
+        self.checkListenElphapex.setToolTip(QCoreApplication.translate("MainWindow", u"Enable listening for Elphapex miners", None))
 #endif // QT_CONFIG(tooltip)
-        self.checkListenHiveGPU.setText(QCoreApplication.translate("MainWindow", u"HiveGPU", None))
+        self.checkListenElphapex.setText(QCoreApplication.translate("MainWindow", u"Elphapex", None))
 #if QT_CONFIG(tooltip)
         self.checkListenIPollo.setToolTip(QCoreApplication.translate("MainWindow", u"Enable Listening for iPollo miners", None))
 #endif // QT_CONFIG(tooltip)
         self.checkListenIPollo.setText(QCoreApplication.translate("MainWindow", u"iPollo", None))
+#if QT_CONFIG(tooltip)
+        self.checkListenIBeLink.setToolTip(QCoreApplication.translate("MainWindow", u"Enable listening for iBeLink miners", None))
+#endif // QT_CONFIG(tooltip)
+        self.checkListenIBeLink.setText(QCoreApplication.translate("MainWindow", u"iBeLink", None))
+#if QT_CONFIG(tooltip)
+        self.checkListenHiveGPU.setToolTip(QCoreApplication.translate("MainWindow", u"Enable listening for HiveOS GPU rigs (IPR Daemon only)", None))
+#endif // QT_CONFIG(tooltip)
+        self.checkListenHiveGPU.setText(QCoreApplication.translate("MainWindow", u"HiveGPU", None))
         self.groupIPRD.setTitle(QCoreApplication.translate("MainWindow", u"IPR Daemon", None))
+#if QT_CONFIG(tooltip)
+        self.lineIPRDSocketAddress.setToolTip(QCoreApplication.translate("MainWindow", u"Socket address pointing to IPRD instance in the format of <IP>:<PORT>", None))
+#endif // QT_CONFIG(tooltip)
+        self.lineIPRDSocketAddress.setPlaceholderText(QCoreApplication.translate("MainWindow", u"IP:PORT", None))
+        self.labelIPRDPreset.setText(QCoreApplication.translate("MainWindow", u"Instance:", None))
+        self.labelIPRDPreset.setProperty(u"StyleClass", QCoreApplication.translate("MainWindow", u"setText", None))
+#if QT_CONFIG(tooltip)
+        self.checkEnableIPRDAutoDiscover.setToolTip(QCoreApplication.translate("MainWindow", u"Listen for active IPR Daemon instances on the network", None))
+#endif // QT_CONFIG(tooltip)
+        self.checkEnableIPRDAutoDiscover.setText(QCoreApplication.translate("MainWindow", u"Auto-Discover", None))
+        self.label_6.setText(QCoreApplication.translate("MainWindow", u"Socket Address:", None))
+        self.label_6.setProperty(u"StyleClass", QCoreApplication.translate("MainWindow", u"setText", None))
 #if QT_CONFIG(tooltip)
         self.checkEnableIPRDBackend.setToolTip(QCoreApplication.translate("MainWindow", u"Use the IPR Daemon backend instead of the built-in listener", None))
 #endif // QT_CONFIG(tooltip)
         self.checkEnableIPRDBackend.setText(QCoreApplication.translate("MainWindow", u"Enable IPR Daemon backend", None))
-        self.labelIPRDPreset.setText(QCoreApplication.translate("MainWindow", u"Instance:", None))
-        self.labelIPRDPreset.setProperty(u"StyleClass", QCoreApplication.translate("MainWindow", u"setText", None))
-        self.label_6.setText(QCoreApplication.translate("MainWindow", u"Socket Address:", None))
-        self.label_6.setProperty(u"StyleClass", QCoreApplication.translate("MainWindow", u"setText", None))
 #if QT_CONFIG(tooltip)
-        self.lineIPRDSocketAddress.setToolTip(QCoreApplication.translate("MainWindow", u"Socket address pointing to IPRD instance in the format of <HOST>:<PORT>", None))
+        self.toolIPRDSocketStatus.setToolTip(QCoreApplication.translate("MainWindow", u"Check IPRD socket health/status", None))
 #endif // QT_CONFIG(tooltip)
-        self.lineIPRDSocketAddress.setPlaceholderText(QCoreApplication.translate("MainWindow", u"HOST:PORT", None))
-#if QT_CONFIG(tooltip)
-        self.checkIPRDAutoReconnect.setToolTip(QCoreApplication.translate("MainWindow", u"Automatically try to reconnect when the IPR Daemon connection drops", None))
-#endif // QT_CONFIG(tooltip)
-        self.checkIPRDAutoReconnect.setText(QCoreApplication.translate("MainWindow", u"Auto-reconnect", None))
-        self.labelIPRDMaxRetries.setText(QCoreApplication.translate("MainWindow", u"Max Retries:", None))
-        self.labelIPRDMaxRetries.setProperty(u"StyleClass", QCoreApplication.translate("MainWindow", u"setText", None))
-#if QT_CONFIG(tooltip)
-        self.spinIPRDMaxRetries.setToolTip(QCoreApplication.translate("MainWindow", u"Number of reconnect attempts before giving up", None))
-#endif // QT_CONFIG(tooltip)
+        self.toolIPRDSocketStatus.setText(QCoreApplication.translate("MainWindow", u"...", None))
         self.tabSettings.setTabText(self.tabSettings.indexOf(self.tabGeneral), QCoreApplication.translate("MainWindow", u"General", None))
 #if QT_CONFIG(tooltip)
         self.tabSettings.setTabToolTip(self.tabSettings.indexOf(self.tabGeneral), QCoreApplication.translate("MainWindow", u"General Settings", None))
@@ -1560,6 +1839,12 @@ class Ui_MainWindow(object):
         self.label_29.setProperty(u"StyleClass", QCoreApplication.translate("MainWindow", u"setText", None))
 #if QT_CONFIG(tooltip)
         self.lineIPolloPasswd.setToolTip(QCoreApplication.translate("MainWindow", u"Set alternative login password for iPollo miners. Default \"admin\"", None))
+#endif // QT_CONFIG(tooltip)
+        self.groupIbelink.setTitle(QCoreApplication.translate("MainWindow", u"iBeLink", None))
+        self.label_36.setText(QCoreApplication.translate("MainWindow", u"Set Alternative Password:", None))
+        self.label_36.setProperty(u"StyleClass", QCoreApplication.translate("MainWindow", u"setText", None))
+#if QT_CONFIG(tooltip)
+        self.lineIbelinkPasswd.setToolTip(QCoreApplication.translate("MainWindow", u"Set alternative login password for iBeLink miners. Default \"admin\"", None))
 #endif // QT_CONFIG(tooltip)
         self.groupAPIAuthFirmwares.setTitle(QCoreApplication.translate("MainWindow", u"Firmwares", None))
 #if QT_CONFIG(tooltip)

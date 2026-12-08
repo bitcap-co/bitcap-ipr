@@ -16,21 +16,27 @@
  * [ ] Standarized `MinerData` model to retrieve identifing information & current status/stats
  >- [ ] Standardized Model
  >- [ ] CGminer/RPC API runtime status/stats
+ >- [ ] Miner errors 
  - [x] Asyncronous clients to execute tasks in parellel (bulk actions)
+ - [ ] Network scanning
  - Client support:
     * Backends
     >- [ ] cgminer/RPC API in parellel to retrieve runtime stats/status
+    >- [ ] SSH client for GPU miners
     * Alternative authentacation
     >- [x] Try set alternative password first for authentication with API, falling back to hardcoded default password on fail
 
     * Miner control
     >- [x] Locate by blinking LEDs for set duration
     >- [x] Start/Stop, Restart, Reboot methods
+    >- [x] Get miner logs 
     >- [ ] Update firmware
 
     * Miner configuration
     >- [x] Set/Update pool configuration
-    >- [ ] Set password authentication
+    >- [x] Set password authentication
+    >- [ ] Network configuration
+    >- [x] Reset configuration
     >- [ ] Set Fan & Power modes
     >- [ ] Ability to set power/tune presets if supported (i.e. Vnish firmware)
 
@@ -43,6 +49,8 @@
    - [x] Volcminer (Stock)
    - [x] Elphapex (Stock)
    - [x] Auradine (Stock)
+   - [ ] Hammer (Stock)
+   - [x] iPollo (Stock)
    - [x] Vnish firmware
    - [x] LuxOS firmware
    - [ ] HiveOS (GPU)
