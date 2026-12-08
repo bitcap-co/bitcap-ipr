@@ -16,7 +16,7 @@ from PySide6.QtWidgets import QApplication, QTableView, QToolButton, QWidget
 
 from config import IDTablePreset, IPRConfig
 from ui.widgets import (
-    COL_ACTION,
+    COL_SELECT,
     IDTablePresetController,
     IDTablePresetWidgets,
     IPRPresetSelector,
@@ -62,11 +62,11 @@ class TestIDTablePresetController(unittest.TestCase):
             ),
         )
 
-    def test_column_helpers_use_stable_fields_and_exclude_action_column(self) -> None:
+    def test_column_helpers_use_stable_fields_and_exclude_select_column(self) -> None:
         columns = configurable_columns()
 
         self.assertTrue(columns)
-        self.assertNotIn(COL_ACTION, [index for index, _ in columns])
+        self.assertNotIn(COL_SELECT, [index for index, _ in columns])
         self.assertEqual(column_for_field("ip"), 2)
         self.assertIsNone(column_for_field("removed_column"))
 
@@ -196,7 +196,7 @@ class TestIDTablePresetController(unittest.TestCase):
         self.assertEqual(controller.index, 0)
         self.assertTrue(self.table.isColumnHidden(serial))
         self.assertFalse(self.table.isColumnHidden(ip))
-        self.assertFalse(self.table.isColumnHidden(COL_ACTION))
+        self.assertFalse(self.table.isColumnHidden(COL_SELECT))
         self.write.assert_not_called()
 
     def test_select_applies_and_persists_preset(self) -> None:

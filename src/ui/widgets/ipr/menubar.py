@@ -108,7 +108,9 @@ class IPRMenubar(QMenuBar):
             "Open Selected IPs"
         )
         self.actionOpenSelectedIPs.setEnabled(False)
-        self.actionOpenSelectedIPs.setToolTip("Open selected IPs in browser.")
+        self.actionOpenSelectedIPs.setToolTip(
+            "Open the highlighted IP cells in the browser."
+        )
         self.actionCopySelectedElements: QAction = self.menuTable.addAction(
             "Copy Selected Elements"
         )
@@ -150,14 +152,14 @@ class IPRMenubar(QMenuBar):
         )
         self.actionConfiguratorGetPoolConfig.setEnabled(False)
         self.actionConfiguratorGetPoolConfig.setToolTip(
-            "Retrieve miner pool configuration."
+            "Retrieve pool configuration from selected miner."
         )
         self.actionConfiguratorSetPoolFromPreset: QAction = (
             self.menuConfigurator.addAction("Set Pool From Current Preset")
         )
         self.actionConfiguratorSetPoolFromPreset.setEnabled(False)
         self.actionConfiguratorSetPoolFromPreset.setToolTip(
-            "Set pool from current preset to selected miners."
+            "Apply the current pool preset to selected miners."
         )
 
         # settings

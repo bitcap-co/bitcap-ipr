@@ -405,7 +405,7 @@
               <number>3</number>
              </property>
              <item>
-              <widget class="QLabel" name="label_30">
+              <widget class="QLabel" name="labelActionScope">
                <property name="sizePolicy">
                 <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
                  <horstretch>0</horstretch>
@@ -418,10 +418,10 @@
                 </font>
                </property>
                <property name="toolTip">
-                <string>Execute bulk actions on selected/all miners</string>
+                <string>Manually select miners to target them. With none checked, targets all visible miners.</string>
                </property>
                <property name="text">
-                <string>Action Center:</string>
+                <string>Action Center: No visible miners</string>
                </property>
                <property name="StyleClass" stdset="0">
                 <string>setText</string>
@@ -437,7 +437,7 @@
                 </size>
                </property>
                <property name="toolTip">
-                <string>Blink miner LEDs for selected/all visible miners.</string>
+                <string>Blink LEDs for the current scope.</string>
                </property>
                <property name="text">
                 <string/>
@@ -459,7 +459,7 @@
                 </size>
                </property>
                <property name="toolTip">
-                <string>Refresh data for selected/all visible miners.</string>
+                <string>Refresh miner data for the current scope.</string>
                </property>
                <property name="text">
                 <string/>
@@ -481,7 +481,7 @@
                 </size>
                </property>
                <property name="toolTip">
-                <string>Control selected/all visible miners.</string>
+                <string>Run various miner control actions for the current scope.</string>
                </property>
                <property name="text">
                 <string/>
@@ -497,7 +497,7 @@
                 </size>
                </property>
                <property name="toolTip">
-                <string>Set a configuration for selected miners only.</string>
+                <string>Set a configuration for manually selected miners only.</string>
                </property>
                <property name="text">
                 <string/>

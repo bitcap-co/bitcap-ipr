@@ -24,7 +24,8 @@ from PySide6.QtCore import (
 )
 
 from .model import (
-    ACTION_COLUMN_COUNT,
+    COL_RECV_AT,
+    COL_SELECT,
     COLUMN_COUNT,
     IPR_SORT_ROLE,
     filter_key_for_column,
@@ -67,6 +68,8 @@ class IPRFilterProxyModel(QSortFilterProxyModel):
         ``labels`` are display strings; matching is case-insensitive. Passing
         ``None`` or an empty list clears the filter for that column (show all).
         """
+        if col == COL_SELECT:
+            return
         if not labels:
             self._column_filters.pop(col, None)
         else:
@@ -101,7 +104,7 @@ class IPRFilterProxyModel(QSortFilterProxyModel):
                 return False
         # free-text needle: match against any data column (OR)
         if self._needle:
-            for col in range(ACTION_COLUMN_COUNT, COLUMN_COUNT):
+            for col in range(COL_RECV_AT, COLUMN_COUNT):
                 index = model.index(source_row, col, source_parent)
                 value = model.data(index, Qt.ItemDataRole.DisplayRole)
                 if value and self._needle in str(value).lower():

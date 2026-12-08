@@ -19,7 +19,7 @@ from PySide6.QtWidgets import QApplication, QDockWidget
 from config import IPRConfig
 from ipr import IPR
 from mod.ipr_asic.data import MinerData
-from ui.widgets import COL_IP
+from ui.widgets import COL_IP, COL_SELECT
 
 
 class TestConfiguratorDock(unittest.TestCase):
@@ -360,15 +360,16 @@ class TestConfiguratorDock(unittest.TestCase):
                     dialog.btnConfiguratorCancel.click()
                 self.assert_configurator_visible(False)
 
-    def test_bulk_reopen_preserves_draft_tab_and_selected_ip(self) -> None:
+    def test_bulk_reopen_preserves_draft_tab_and_checked_miner(self) -> None:
         table = self.window.table_controller
         table.append_miner(MinerData(ip="192.0.2.1"))
         row = table.append_miner(MinerData(ip="192.0.2.2"))
-        index = table.proxy.mapFromSource(table.model.index(row, COL_IP))
-        self.window.tableIPRID.selectionModel().select(
-            index, QItemSelectionModel.SelectionFlag.ClearAndSelect
+        table.model.setData(
+            table.model.index(row, COL_SELECT),
+            Qt.CheckState.Checked,
+            Qt.ItemDataRole.CheckStateRole,
         )
-        self.assertEqual(table.selected_source_rows(COL_IP), [row])
+        self.assertEqual(table.checked_source_rows(), [row])
 
         self.show_action.trigger()
         self.assert_configurator_visible(True)
@@ -387,7 +388,35 @@ class TestConfiguratorDock(unittest.TestCase):
         reopened = self.window.configurator
         self.assertEqual(reopened.linePoolURL.text(), "stratum+tcp://pool.example:3333")
         self.assertEqual(reopened.tabConfigurator.currentIndex(), 1)
-        self.assertEqual(table.selected_source_rows(COL_IP), [row])
+        self.assertEqual(table.checked_source_rows(), [row])
+
+    def test_configurator_requires_checks_even_with_an_ip_cell_selected(self) -> None:
+        table = self.window.table_controller
+        configurator = self.window.configurator_controller
+        row = table.append_miner(MinerData(ip="192.0.2.1"))
+        self.window.tableIPRID.selectionModel().select(
+            table.proxy.mapFromSource(table.model.index(row, COL_IP)),
+            QItemSelectionModel.SelectionFlag.ClearAndSelect,
+        )
+        for controller, action in (
+            (table, table.request_pool_retrieval),
+            (table, table.request_pool_update),
+            (configurator, configurator.update_miner_passwords),
+            (configurator, configurator.update_alternative_passwords),
+            (configurator, configurator.update_miner_firmware),
+        ):
+            with self.subTest(action=action.__name__):
+                notices = []
+                connection = controller.notification_requested.connect(
+                    lambda text, duration: notices.append((text, duration))
+                )
+                try:
+                    action()
+                finally:
+                    controller.notification_requested.disconnect(connection)
+                self.assertEqual(
+                    notices, [("Status :: Failed action: no checked miners.", 5000)]
+                )
 
     def test_disabling_table_hides_dock_and_disables_menu_action(self) -> None:
         self.window.btnBulkConfig.click()

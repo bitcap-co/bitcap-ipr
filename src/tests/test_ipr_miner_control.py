@@ -14,7 +14,8 @@ from typing import Any
 from unittest.mock import AsyncMock, Mock, call, patch
 
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QApplication, QDialog
+from PySide6.QtGui import QStandardItemModel
+from PySide6.QtWidgets import QApplication, QDialog, QPushButton, QToolButton, QWidget
 
 import config  # noqa: F401  # initialize Pydantic before importing PySide-backed IPR
 from mod.ipr_asic import MinerDataResult, MinerResult
@@ -31,18 +32,19 @@ from ui.widgets.ipr.idtable.controlpopup import MinerControlPopup
 
 
 class TestMinerControlPopup(unittest.TestCase):
-    def test_popup_dismissed_before_modal_action(self):
+    def setUp(self):
         with patch.dict(os.environ, QT_QPA_PLATFORM="offscreen"):
-            app = QApplication.instance() or QApplication([])
-        if not isinstance(app, QApplication):
+            self.app = QApplication.instance() or QApplication([])
+        if not isinstance(self.app, QApplication):
             self.skipTest("a QCoreApplication already owns the Qt process")
 
+    def test_popup_dismissed_before_modal_action(self):
         for key, result in (
             ("reset_firmware", QDialog.DialogCode.Accepted),
             ("rollback_firmware", QDialog.DialogCode.Rejected),
         ):
             with self.subTest(key=key):
-                popup = MinerControlPopup()
+                popup = MinerControlPopup(enabled_actions={key})
                 dialog = QDialog()
                 observed = []
 
@@ -55,6 +57,122 @@ class TestMinerControlPopup(unittest.TestCase):
                 popup.show()
                 popup._on_action(key)
                 self.assertEqual(observed, [(key, False, result)])
+
+    def test_toolbar_eligibility_and_click_dispatch(self):
+        window = QWidget()
+        table = Mock()
+
+        deps = Mock(table_controller=table, bulk_control_button=QToolButton(window))
+        controller = MinerActionController(window, deps)
+        self.addCleanup(controller.stop)
+
+        for checked, visible, download, bulk_enabled in (
+            ([], [], False, False),
+            ([], [2], False, True),
+            ([7], [], True, True),  # checked miner hidden by the current filter
+            ([7, 2], [2], False, True),
+        ):
+            with self.subTest(checked=checked, visible=visible):
+                table.checked_source_rows.return_value = checked
+                table.action_scope_counts.return_value = (
+                    len(checked),
+                    len(set(checked) - set(visible)),
+                    len(visible),
+                )
+                table.request_bulk_action.reset_mock()
+                self.assertEqual(
+                    bool(controller.enabled_actions(selected_only=True)), bool(checked)
+                )
+                controller.open_bulk_control()
+                popup = controller._control_popup
+                self.assertIsNotNone(popup)
+                buttons = {b.text(): b for b in popup.findChildren(QPushButton)}
+                self.assertNotIn("Refresh Miner", buttons)
+                self.assertEqual(buttons["Locate Miner"].isEnabled(), bulk_enabled)
+                self.assertEqual(buttons["Download Logs..."].isEnabled(), download)
+                self.assertEqual(buttons["Rollback Firmware"].isEnabled(), bulk_enabled)
+                self.assertIn(
+                    "exactly one miner", buttons["Download Logs..."].toolTip()
+                )
+                with (
+                    patch.object(controller, "select_miner_logs", new=Mock()) as select,
+                    patch.object(controller, "schedule") as schedule,
+                ):
+                    buttons["Download Logs..."].click()
+                    if download:
+                        select.assert_called_once_with(checked[0])
+                        schedule.assert_called_once_with(select.return_value)
+                    else:
+                        select.assert_not_called()
+                        schedule.assert_not_called()
+                if not download:
+                    table.request_bulk_action.assert_not_called()
+                    if bulk_enabled:
+                        buttons["Locate Miner"].click()
+                        table.request_bulk_action.assert_called_once_with("locate")
+                    else:
+                        popup.close()
+
+        table.action_target_rows.assert_not_called()  # preview is side-effect free
+        table.miner_target.assert_not_called()
+
+    def test_open_popup_disables_download_when_last_check_is_cleared(self):
+        window = QWidget()
+        model = QStandardItemModel(1, 1)
+        table = Mock(action_scope_changed=model.modelReset)
+        table.action_scope_counts.return_value = (1, 0, 1)
+        deps = Mock(table_controller=table, bulk_control_button=QToolButton(window))
+        controller = MinerActionController(window, deps)
+        self.addCleanup(controller.stop)
+        controller.open_bulk_control()
+        popup = controller._control_popup
+        buttons = {b.text(): b for b in popup.findChildren(QPushButton)}
+        self.assertTrue(buttons["Download Logs..."].isEnabled())
+        table.action_scope_counts.return_value = (0, 0, 1)
+        table.action_scope_changed.emit()
+        self.assertFalse(buttons["Download Logs..."].isEnabled())
+        self.assertTrue(buttons["Locate Miner"].isEnabled())
+
+    def test_model_reset_while_confirming_does_not_authorize_replacement_rows(self):
+        for reset in (False, True):
+            with self.subTest(reset=reset):
+                model = QStandardItemModel(3, 1)
+                subject: Any = SimpleNamespace(
+                    _window=None,
+                    _table_controller=SimpleNamespace(model=model),
+                    schedule=Mock(),
+                    notification_requested=Mock(),
+                )
+                dialog = QDialog()
+                operation = Mock()
+
+                def accept():
+                    if reset:
+                        model.clear()
+                        model.setColumnCount(1)
+                        model.setRowCount(3)  # same row numbers, different targets
+                    dialog.accept()
+
+                with patch(
+                    "ui.widgets.ipr.idtable.action_controller.IPRMessage",
+                    return_value=dialog,
+                ):
+                    QTimer.singleShot(0, accept)
+                    MinerActionController._confirm_action(
+                        subject,
+                        [2, 0],
+                        title="Reset",
+                        message="Reset?",
+                        action_text="Reset",
+                        operation=operation,
+                    )
+                if reset:
+                    operation.assert_not_called()
+                    subject.schedule.assert_not_called()
+                    subject.notification_requested.emit.assert_called_once()
+                else:
+                    operation.assert_called_once_with([2, 0])
+                    subject.schedule.assert_called_once_with(operation.return_value)
 
 
 class _ControlFacade:
@@ -158,26 +276,58 @@ class TestMinerActionController(unittest.IsolatedAsyncioTestCase):
             [("reboot", MinerType.ANTMINER, "10.0.0.3", "secret")],
         )
 
-    def test_firmware_actions_dispatch_single_and_bulk_rows(self):
-        subject: Any = SimpleNamespace(
-            confirm_action=Mock(),
-        )
-
-        MinerActionController.dispatch_miner_control(subject, 4, "reset_firmware")
-        MinerActionController.dispatch_miner_control(subject, 7, "rollback_firmware")
-        MinerActionController.dispatch_bulk_control(subject, "reset_firmware", [2, 5])
+    def test_firmware_dispatch_confirms_all_requested_rows(self):
+        subject: Any = SimpleNamespace(confirm_action=Mock())
         MinerActionController.dispatch_bulk_control(
-            subject, "rollback_firmware", [3, 6]
+            subject, "rollback_firmware", [4, 7]
+        )
+        subject.confirm_action.assert_called_once_with("rollback_firmware", [4, 7])
+
+    def test_selected_only_commands_never_fall_back_to_visible(self):
+        subject: Any = SimpleNamespace(
+            _table_controller=Mock(),
+            dispatch_bulk_control=Mock(),
+            notification_requested=Mock(),
+        )
+        for key in ("reset_firmware", "rollback_firmware"):
+            with self.subTest(key=key):
+                subject._table_controller.checked_source_rows.return_value = []
+                MinerActionController.request_control(subject, key, selected_only=True)
+                subject.dispatch_bulk_control.assert_not_called()
+                subject._table_controller.checked_source_rows.return_value = [8, 1]
+                MinerActionController.request_control(subject, key, selected_only=True)
+                subject.dispatch_bulk_control.assert_called_once_with(key, [8, 1])
+                subject.dispatch_bulk_control.reset_mock()
+        subject._table_controller.request_bulk_action.assert_not_called()
+        subject._table_controller.action_target_rows.assert_not_called()
+
+    def test_single_download_preserves_log_selection_request(self):
+        subject: Any = SimpleNamespace(
+            _table_controller=Mock(),
+            select_miner_logs=Mock(),
+            schedule=Mock(),
         )
 
-        subject.confirm_action.assert_has_calls(
-            [
-                call("reset_firmware", [4]),
-                call("rollback_firmware", [7]),
-                call("reset_firmware", [2, 5]),
-                call("rollback_firmware", [3, 6]),
-            ]
-        )
+        subject._table_controller.checked_source_rows.return_value = [7]
+        MinerActionController.dispatch_bulk_control(subject, "download_logs", [7])
+        subject.select_miner_logs.assert_called_once_with(7)
+        subject.schedule.assert_called_once_with(subject.select_miner_logs.return_value)
+
+    def test_download_dispatch_requires_the_requested_row_to_be_the_only_check(self):
+        for checked, requested in (([], [3]), ([3, 6], [3]), ([6], [3]), ([3], [3, 6])):
+            with self.subTest(checked=checked, requested=requested):
+                table = Mock()
+                table.checked_source_rows.return_value = checked
+                subject: Any = SimpleNamespace(
+                    _table_controller=table,
+                    notification_requested=Mock(),
+                    schedule=Mock(),
+                )
+                MinerActionController.dispatch_bulk_control(
+                    subject, "download_logs", requested
+                )
+                subject.notification_requested.emit.assert_called_once()
+                subject.schedule.assert_not_called()
 
     async def test_reset_firmware_filters_unsupported_miners(self):
         asic = SimpleNamespace(reset_miner_firmware=Mock())

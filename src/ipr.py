@@ -301,9 +301,10 @@ class IPR(QMainWindow, Ui_MainWindow):
             ),
         )
         _ = self.action_controller.notification_requested.connect(self.notify)
-        _ = self.table_controller.miner_action_requested.connect(
-            self.action_controller.open_miner_control
+        _ = self.table_controller.action_scope_changed.connect(
+            self._update_action_scope
         )
+        self._update_action_scope()
         _ = self.table_controller.bulk_miner_action_requested.connect(
             self.action_controller.dispatch_bulk_control
         )
@@ -1324,6 +1325,20 @@ class IPR(QMainWindow, Ui_MainWindow):
         else:
             self.comboOnWindowClose.setCurrentIndex(0)
             self.comboOnWindowClose.setEnabled(False)
+
+    def _update_action_scope(self) -> None:
+        checked, hidden, visible = self.table_controller.action_scope_counts()
+        if checked:
+            scope = f"{checked} checked"
+            if hidden:
+                scope += f" ({hidden} hidden)"
+        elif visible:
+            scope = f"All {visible} visible" if visible > 1 else "1 visible miner"
+        else:
+            scope = "No visible miners"
+        self.labelActionScope.setText(f"Action Center: {scope}")
+        for button in (self.btnBulkRefresh, self.btnBulkLocate, self.btnBulkControl):
+            button.setEnabled(bool(checked or visible))
 
     def toggle_table_settings(self, enabled: bool):
         self.menu_bar.actionEnableLiveCapture.setEnabled(enabled)

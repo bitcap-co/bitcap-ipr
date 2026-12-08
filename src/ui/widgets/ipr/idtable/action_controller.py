@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, ClassVar
 
 from pydantic import BaseModel, ConfigDict
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, QPersistentModelIndex, Signal
 from PySide6.QtWidgets import QDialog, QToolButton, QWidget
 
 from mod.ipr_asic import ASICClient, MinerDataResult, MinerResult
@@ -28,9 +28,8 @@ from utils import get_miner_log_dir
 
 from ..message import IPRMessage
 from .controller import IPRTableController
-from .controlpopup import MinerControlPopup
+from .controlpopup import ACTIONS, DOWNLOAD_LOGS_HINT, MinerControlPopup
 from .logdownload import MinerLogDownloadDialog
-from .model import COL_IP
 
 logger = logging.getLogger(__name__)
 
@@ -79,59 +78,90 @@ class MinerActionController(QObject):
         self._control_popup: MinerControlPopup | None = None
         self._log_dialog: MinerLogDownloadDialog | None = None
         self._stopping: bool = False
+        self._table_controller.action_scope_changed.connect(self._update_popup_actions)
 
     def set_locate_duration_ms(self, duration_ms: int) -> None:
         self._locate_duration_ms = duration_ms
 
-    def open_miner_control(self, source_row: int) -> None:
-        popup = MinerControlPopup(self._window)
-        popup.action_selected.connect(
-            lambda key, row=source_row: self.dispatch_miner_control(row, key)
-        )
-        popup.destroyed.connect(self._clear_control_popup)
-        self._control_popup = popup
-        popup.show_at(self._table_controller.action_anchor(source_row))
+    def enabled_actions(self, *, selected_only: bool = False) -> set[str]:
+        """Preview actions without announcing a request via action_target_rows()."""
+        checked, _, visible = self._table_controller.action_scope_counts()
+        if not checked and (selected_only or not visible):
+            return set()
+        return {key for key, _, _ in ACTIONS if key != "download_logs" or checked == 1}
 
     def open_bulk_control(self, *_args: object) -> None:
-        popup = MinerControlPopup(self._window, allow_log_download=False)
-        popup.action_selected.connect(self._table_controller.request_bulk_action)
-        popup.destroyed.connect(self._clear_control_popup)
+        if self._control_popup is not None:
+            self._control_popup.close()
+        popup = MinerControlPopup(self._window, enabled_actions=self.enabled_actions())
+        popup.action_selected.connect(self.request_control)
+        popup.destroyed.connect(lambda: self._clear_control_popup(popup))
         self._control_popup = popup
         button = self._bulk_control_button
         popup.show_at(button.mapToGlobal(button.rect().bottomLeft()))
 
-    def _clear_control_popup(self, *_args: object) -> None:
-        self._control_popup = None
+    def _update_popup_actions(self) -> None:
+        if self._control_popup is not None and self._control_popup.isVisible():
+            self._control_popup.set_enabled_actions(self.enabled_actions())
 
-    def dispatch_miner_control(self, source_row: int, key: str) -> None:
-        if key == "refresh":
-            self.schedule(self.refresh_miner(source_row))
-        elif key == "locate":
-            self.schedule(self.locate_miner(source_row))
-        elif key in _CONTROL_ACTIONS:
-            self.schedule(self.control_miner(source_row, key))
-        elif key == "get_miner_log":
-            self.schedule(self.save_miner_logs(source_row))
-        elif key == "download_logs":
-            self.schedule(self.select_miner_logs(source_row))
-        elif key in ("reset_firmware", "rollback_firmware"):
-            self.confirm_action(key, [source_row])
+    def _clear_control_popup(self, popup: MinerControlPopup) -> None:
+        if self._control_popup is popup:
+            self._control_popup = None
+
+    def request_control(self, key: str, *, selected_only: bool = False) -> None:
+        """Request a toolbar action, or a checked-only command from a menu."""
+        if selected_only or key == "download_logs":
+            rows = self._table_controller.checked_source_rows()
+            if not rows and key != "download_logs":
+                self.notification_requested.emit("Status :: No miners checked.", 5000)
+                return
+            self.dispatch_bulk_control(key, rows)
         else:
-            logger.warning(f"dispatch_miner_control : unknown action '{key}'.")
+            self._table_controller.request_bulk_action(key)
 
     def dispatch_bulk_control(self, key: str, rows: list[int]) -> None:
-        if key == "refresh":
-            self.schedule(self.bulk_refresh_miners(rows))
-        elif key == "locate":
-            self.schedule(self.bulk_locate_miners(rows))
-        elif key in _CONTROL_ACTIONS:
-            self.schedule(self.bulk_control_miners(key, rows))
-        elif key == "get_miner_log":
-            self.schedule(self.bulk_save_miner_logs(rows))
-        elif key in ("reset_firmware", "rollback_firmware"):
+        if key == "download_logs":
+            if len(rows) == 1 and rows == self._table_controller.checked_source_rows():
+                self.schedule(self.select_miner_logs(rows[0]))
+            else:
+                self.notification_requested.emit(
+                    f"Status :: {DOWNLOAD_LOGS_HINT}", 5000
+                )
+            return
+        if not rows:
+            return
+        single = rows[0] if len(rows) == 1 else None
+        if key in ("reset_firmware", "rollback_firmware"):
             self.confirm_action(key, rows)
+            return
+        if key == "refresh":
+            operation = (
+                self.refresh_miner(single)
+                if single is not None
+                else self.bulk_refresh_miners(rows)
+            )
+        elif key == "locate":
+            operation = (
+                self.locate_miner(single)
+                if single is not None
+                else self.bulk_locate_miners(rows)
+            )
+        elif key == "get_miner_log":
+            operation = (
+                self.save_miner_logs(single)
+                if single is not None
+                else self.bulk_save_miner_logs(rows)
+            )
+        elif key in _CONTROL_ACTIONS:
+            operation = (
+                self.control_miner(single, key)
+                if single is not None
+                else self.bulk_control_miners(key, rows)
+            )
         else:
             logger.warning(f"dispatch_bulk_control : unknown action '{key}'.")
+            return
+        self.schedule(operation)
 
     def schedule(self, coroutine: Coroutine[Any, Any, None]) -> None:
         if self._stopping:
@@ -191,26 +221,10 @@ class MinerActionController(QObject):
         await self.run_bulk_action(key.capitalize(), rows, make_coro)
 
     def reset_miner_firmware(self, *_args: object) -> None:
-        rows = self._table_controller.selected_source_rows_for_action(
-            "reset_miner_firmware", column=COL_IP
-        )
-        if not rows:
-            self.notification_requested.emit(
-                "Status :: Failed action: no selected IPs.", 5000
-            )
-            return
-        self.confirm_action("reset_firmware", rows)
+        self.request_control("reset_firmware", selected_only=True)
 
     def rollback_miner_firmware(self, *_args: object) -> None:
-        rows = self._table_controller.selected_source_rows_for_action(
-            "rollback_miner_firmware", column=COL_IP
-        )
-        if not rows:
-            self.notification_requested.emit(
-                "Status :: Failed action: no selected IPs.", 5000
-            )
-            return
-        self.confirm_action("rollback_firmware", rows)
+        self.request_control("rollback_firmware", selected_only=True)
 
     async def _reset_miner_firmware(self, rows: list[int]) -> None:
         def make_coro(
@@ -288,6 +302,10 @@ class MinerActionController(QObject):
         action_text: str,
         operation: ConfirmedAction,
     ) -> None:
+        # A modal dialog runs a nested event loop. A reset can reuse every row
+        # number for different miners, but invalidates these source indices.
+        model = self._table_controller.model
+        targets = [QPersistentModelIndex(model.index(row, 0)) for row in rows]
         confirm = IPRMessage(
             self._window,
             title,
@@ -296,7 +314,13 @@ class MinerActionController(QObject):
         )
         if confirm.exec() != QDialog.DialogCode.Accepted:
             return
-        self.schedule(operation(rows))
+        if not all(target.isValid() for target in targets):
+            self.notification_requested.emit(
+                "Status :: Miner targets changed; action cancelled. Select the targets again.",
+                5000,
+            )
+            return
+        self.schedule(operation([target.row() for target in targets]))
 
     async def run_bulk_action(
         self,

@@ -4,10 +4,10 @@
 # Licensed under the GNU General Public License v3.0; see LICENSE
 
 from .ipr import (
-    COL_ACTION,
     COL_FWVERSION,
     COL_IP,
     COL_RECV_AT,
+    COL_SELECT,
     COL_SERIAL,
     COL_URL,
     COL_USER,
@@ -20,7 +20,6 @@ from .ipr import (
     IDTableExportDialog,
     IDTablePresetController,
     IDTablePresetWidgets,
-    IPRActionDelegate,
     IPRFilterProxyModel,
     IPRMenubar,
     IPRMessage,
@@ -50,10 +49,10 @@ from .ipr import (
 from .svglabel import SvgLabel
 
 __all__ = [
-    "COL_ACTION",
     "COL_FWVERSION",
     "COL_IP",
     "COL_RECV_AT",
+    "COL_SELECT",
     "COL_SERIAL",
     "COL_URL",
     "COL_USER",
@@ -66,7 +65,6 @@ __all__ = [
     "IDTableExportDialog",
     "IDTablePresetController",
     "IDTablePresetWidgets",
-    "IPRActionDelegate",
     "IPRFilterProxyModel",
     "IPRMenubar",
     "IPRMessage",

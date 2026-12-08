@@ -37,7 +37,6 @@ from mod.ipr_asic.schemas.antminer import VersionInfo as AntminerVersionInfo
 from ..message import IPRMessage
 from .action_controller import MinerActionController
 from .controller import IPRTableController
-from .model import COL_IP
 
 logger = logging.getLogger(__name__)
 
@@ -189,10 +188,10 @@ class MinerConfiguratorController(QObject):
         return True
 
     def update_alternative_passwords(self) -> None:
-        rows = self._table_controller.selected_source_rows(COL_IP)
+        rows = self._table_controller.checked_source_rows()
         if not rows:
             self.notification_requested.emit(
-                "Status :: Failed action: no selected IPs.", 5000
+                "Status :: Failed action: no checked miners.", 5000
             )
             return
         if not self.validate_password_fields():
@@ -309,11 +308,11 @@ class MinerConfiguratorController(QObject):
 
     def update_miner_passwords(self) -> None:
         rows = self._table_controller.selected_source_rows_for_action(
-            "update_miner_passwds", column=COL_IP
+            "update_miner_passwds"
         )
         if not rows:
             self.notification_requested.emit(
-                "Status :: Failed action: no selected IPs.", 5000
+                "Status :: Failed action: no checked miners.", 5000
             )
             return
         self._action_controller.schedule(self._update_miner_passwords(rows))
@@ -381,11 +380,11 @@ class MinerConfiguratorController(QObject):
 
     def update_miner_firmware(self) -> None:
         rows = self._table_controller.selected_source_rows_for_action(
-            "update_miner_firmware", column=COL_IP
+            "update_miner_firmware"
         )
         if not rows:
             self.notification_requested.emit(
-                "Status :: Failed action: no selected IPs.", 5000
+                "Status :: Failed action: no checked miners.", 5000
             )
             return
 
@@ -411,7 +410,7 @@ class MinerConfiguratorController(QObject):
         confirm = IPRMessage(
             self._widgets.dock,
             "Confirm Miner Firmware Update",
-            f"Update firmware for selected {len(rows)} miner(s) using "
+            f"Update firmware for {len(rows)} checked miner(s) using "
             + f"{firmware_path.name!r}?{warning}",
             action_text="Update Firmware",
         )

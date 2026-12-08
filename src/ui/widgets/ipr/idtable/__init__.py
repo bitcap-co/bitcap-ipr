@@ -15,7 +15,6 @@ from .configurator_controller import (
 from .contextmenu import IPRTableContextMenu
 from .controller import IPRTableController, IPRTableWidgets
 from .controlpopup import MinerControlPopup
-from .delegate import IPRActionDelegate
 from .export_dialog import (
     ExportColumnScope,
     ExportRowScope,
@@ -25,10 +24,10 @@ from .export_dialog import (
 from .filterpopup import ColumnFilterPopup
 from .header import FilterHeaderView
 from .model import (
-    COL_ACTION,
     COL_FWVERSION,
     COL_IP,
     COL_RECV_AT,
+    COL_SELECT,
     COL_SERIAL,
     COL_URL,
     COL_USER,
@@ -41,10 +40,10 @@ from .preset_controller import IDTablePresetController, IDTablePresetWidgets
 from .proxy import IPRFilterProxyModel
 
 __all__ = [
-    "COL_ACTION",
     "COL_FWVERSION",
     "COL_IP",
     "COL_RECV_AT",
+    "COL_SELECT",
     "COL_SERIAL",
     "COL_URL",
     "COL_USER",
@@ -57,7 +56,6 @@ __all__ = [
     "IDTableExportDialog",
     "IDTablePresetController",
     "IDTablePresetWidgets",
-    "IPRActionDelegate",
     "IPRFilterProxyModel",
     "IPRTableContextMenu",
     "IPRTableController",

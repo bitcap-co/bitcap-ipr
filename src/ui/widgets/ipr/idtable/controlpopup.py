@@ -3,16 +3,7 @@
 # This file is part of bitcap-ipr
 # Licensed under the GNU General Public License v3.0; see LICENSE
 
-"""Single-miner control popup for the ID-table action column.
-
-Opened from the action-column wrench glyph. Lists the per-miner control
-actions as a vertical button stack; clicking one emits ``action_selected``
-with the action key and dismisses the popup. The window uses ``Qt.Popup`` so
-it closes on an outside click like a native menu.
-
-An icon sits beside a label when its ``ACTIONS`` entry carries an icon path
-(icons are optional for now — leave the path ``None`` to render text only).
-"""
+"""Toolbar popup for actions on the current set of target miners."""
 
 from typing import override
 
@@ -22,7 +13,6 @@ from PySide6.QtWidgets import QFrame, QPushButton, QVBoxLayout, QWidget
 
 # (key, label, icon resource path | None) — the order here is the display order
 ACTIONS: list[tuple[str, str, str | None]] = [
-    ("refresh", "Refresh Miner", ":theme/icons/rc/refresh.png"),
     ("locate", "Locate Miner", ":theme/icons/rc/flash.png"),
     ("start", "Start Miner", ":theme/icons/rc/start.png"),
     ("stop", "Stop Miner", ":theme/icons/rc/pause.png"),
@@ -34,6 +24,8 @@ ACTIONS: list[tuple[str, str, str | None]] = [
     ("rollback_firmware", "Rollback Firmware", ":theme/icons/rc/rollback.png"),
 ]
 
+DOWNLOAD_LOGS_HINT = "Check exactly one miner to download logs."
+
 _ICON_SIZE = QSize(15, 15)
 
 
@@ -44,7 +36,7 @@ class MinerControlPopup(QFrame):
         self,
         parent: QWidget | None = None,
         *,
-        allow_log_download: bool = True,
+        enabled_actions: set[str],
     ) -> None:
         super().__init__(parent, Qt.WindowType.Popup)
         self.setObjectName("minerControlPopup")
@@ -54,11 +46,13 @@ class MinerControlPopup(QFrame):
         layout.setContentsMargins(4, 4, 4, 4)
         layout.setSpacing(2)
 
+        self._buttons: dict[str, QPushButton] = {}
         for key, label, icon_path in ACTIONS:
-            if key == "download_logs" and not allow_log_download:
-                continue
             # flat QPushButtons fill the popup width and left-align like a menu
             button = QPushButton(label, self)
+            self._buttons[key] = button
+            if key == "download_logs":
+                button.setToolTip(DOWNLOAD_LOGS_HINT)
             button.setFlat(True)
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             if icon_path:
@@ -66,6 +60,12 @@ class MinerControlPopup(QFrame):
                 button.setIconSize(_ICON_SIZE)
             button.clicked.connect(lambda _checked=False, k=key: self._on_action(k))
             layout.addWidget(button)
+
+        self.set_enabled_actions(enabled_actions)
+
+    def set_enabled_actions(self, enabled: set[str]) -> None:
+        for key, button in self._buttons.items():
+            button.setEnabled(key in enabled)
 
     def _on_action(self, key: str) -> None:
         # A slot may open a modal dialog and process the popup's deferred deletion.
@@ -80,8 +80,7 @@ class MinerControlPopup(QFrame):
     def _clamp_to_bounds(self, global_pos: QPoint) -> QPoint:
         """Keep the popup inside the parent window (and the screen).
 
-        The action cell anchors the popup at its bottom-left; for rows near the
-        bottom edge it would otherwise spill off-screen, so shift it back in.
+        The toolbar button anchors the popup at its bottom-left.
         """
         size = self.sizeHint()
         x, y = global_pos.x(), global_pos.y()
