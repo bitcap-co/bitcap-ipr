@@ -1329,7 +1329,7 @@ class IPR(QMainWindow, Ui_MainWindow):
     def _update_action_scope(self) -> None:
         checked, hidden, visible = self.table_controller.action_scope_counts()
         if checked:
-            scope = f"{checked} checked"
+            scope = f"{checked} selected"
             if hidden:
                 scope += f" ({hidden} hidden)"
         elif visible:
