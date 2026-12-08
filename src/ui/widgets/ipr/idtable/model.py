@@ -336,6 +336,15 @@ class IPRTableModel(QAbstractTableModel):
         """Return checked row indexes in ascending source order, including hidden rows."""
         return sorted(self._checked_rows)
 
+    def clear_checks(self) -> None:
+        if not self._checked_rows:
+            return
+        first = self.index(min(self._checked_rows), COL_SELECT)
+        last = self.index(max(self._checked_rows), COL_SELECT)
+        self._checked_rows.clear()
+        self.dataChanged.emit(first, last, [Qt.ItemDataRole.CheckStateRole])
+        self.checks_changed.emit()
+
     def miner_at(self, row: int) -> MinerData:
         """Return the MinerData for a *source* row (caller maps proxy->source)."""
         return self._rows[row]

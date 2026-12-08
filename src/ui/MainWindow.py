@@ -219,6 +219,11 @@ class Ui_MainWindow(object):
 
         self.horizontalLayout_7.addWidget(self.btnBulkConfig)
 
+        self.btnClearMinerSelection = QToolButton(self.tableActionCenter)
+        self.btnClearMinerSelection.setObjectName(u"btnClearMinerSelection")
+
+        self.horizontalLayout_7.addWidget(self.btnClearMinerSelection)
+
         self.horizontalSpacer_3 = QSpacerItem(0, 20, QSizePolicy.Policy.MinimumExpanding, QSizePolicy.Policy.Minimum)
 
         self.horizontalLayout_7.addItem(self.horizontalSpacer_3)
@@ -1128,6 +1133,10 @@ class Ui_MainWindow(object):
         self.btnBulkConfig.setToolTip(QCoreApplication.translate("MainWindow", u"Set a configuration for manually selected miners only.", None))
 #endif // QT_CONFIG(tooltip)
         self.btnBulkConfig.setText("")
+        self.btnClearMinerSelection.setText(QCoreApplication.translate("MainWindow", u"Clear selection", None))
+#if QT_CONFIG(tooltip)
+        self.btnClearMinerSelection.setToolTip(QCoreApplication.translate("MainWindow", u"Uncheck all miners, including hidden ones. Bulk actions will target all visible miners.", None))
+#endif // QT_CONFIG(tooltip)
         self.label_37.setText(QCoreApplication.translate("MainWindow", u"Preset:", None))
         self.label_37.setProperty(u"StyleClass", QCoreApplication.translate("MainWindow", u"setText", None))
         self.btnShowHideColumns.setText(QCoreApplication.translate("MainWindow", u"Columns", None))

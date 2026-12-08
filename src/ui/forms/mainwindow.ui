@@ -511,6 +511,16 @@
               </widget>
              </item>
              <item>
+              <widget class="QToolButton" name="btnClearMinerSelection">
+               <property name="text">
+                <string>Clear selection</string>
+               </property>
+               <property name="toolTip">
+                <string>Uncheck all miners, including hidden ones. Bulk actions will target all visible miners.</string>
+               </property>
+              </widget>
+             </item>
+             <item>
               <spacer name="horizontalSpacer_3">
                <property name="orientation">
                 <enum>Qt::Orientation::Horizontal</enum>

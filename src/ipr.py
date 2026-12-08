@@ -614,6 +614,9 @@ class IPR(QMainWindow, Ui_MainWindow):
         self.labelIPRLogo.setPixmap(QPixmap(":rc/img/scalable/BitCapIPRCenterLogo.svg"))
 
         # action center
+        _ = self.btnClearMinerSelection.clicked.connect(
+            self.table_controller.model.clear_checks
+        )
         self.btnBulkRefresh.setIcon(QIcon(":theme/icons/rc/refresh.png"))
         _ = self.btnBulkRefresh.clicked.connect(
             self.table_controller.request_bulk_refresh
@@ -1337,6 +1340,7 @@ class IPR(QMainWindow, Ui_MainWindow):
         else:
             scope = "No visible miners"
         self.labelActionScope.setText(f"Action Center: {scope}")
+        self.btnClearMinerSelection.setEnabled(bool(checked))
         for button in (self.btnBulkRefresh, self.btnBulkLocate, self.btnBulkControl):
             button.setEnabled(bool(checked or visible))
 

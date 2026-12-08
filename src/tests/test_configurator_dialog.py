@@ -390,6 +390,31 @@ class TestConfiguratorDock(unittest.TestCase):
         self.assertEqual(reopened.tabConfigurator.currentIndex(), 1)
         self.assertEqual(table.checked_source_rows(), [row])
 
+    def test_clear_selection_clears_hidden_checks_and_preserves_view(self) -> None:
+        table = self.window.table_controller
+        button = self.window.btnClearMinerSelection
+        self.assertFalse(button.isEnabled())
+        for ip in ("192.0.2.1", "192.0.2.2"):
+            row = table.append_miner(MinerData(ip=ip))
+            table.model.setData(
+                table.model.index(row, COL_SELECT),
+                Qt.CheckState.Checked,
+                Qt.ItemDataRole.CheckStateRole,
+            )
+        table.proxy.set_filter_text("192.0.2.2")
+        selection = self.window.tableIPRID.selectionModel()
+        ip_cell = table.proxy.index(0, COL_IP)
+        selection.select(ip_cell, QItemSelectionModel.SelectionFlag.ClearAndSelect)
+        self.assertEqual(table.action_scope_counts(), (2, 1, 1))
+        self.assertTrue(button.isEnabled())
+
+        button.click()
+
+        self.assertFalse(button.isEnabled())
+        self.assertEqual(table.action_scope_counts(), (0, 0, 1))
+        self.assertEqual(table.action_target_rows("Refresh"), [1])
+        self.assertTrue(selection.isSelected(ip_cell))
+
     def test_configurator_requires_checks_even_with_an_ip_cell_selected(self) -> None:
         table = self.window.table_controller
         configurator = self.window.configurator_controller
