@@ -9,21 +9,52 @@ QWidget[StyleClass="setText"] {
   color: #FFFFFF;
 }
 
+QDialog,
+QWidget#topBar,
 QWidget#centralwidget,
-QWidget#IPRConfirmation {
-  background: #151d28;
+QDockWidget#minerConfiguratorDock,
+QWidget#Configurator,
+QWidget#configuratorTitleBar,
+QWidget#Configurator QScrollArea,
+QWidget#poolConfigurator,
+QWidget#passwdConfigurator,
+QWidget#firmwareConfigurator
+QWidget#IPRConfirmation
+{
+    background: #06101F
 }
 
-QDialog {
-  background: #151d28;
-}
-
-QDialog QLabel {
+QDockWidget#minerConfiguratorDock QLabel#dockGrip,
+QDialog QLabel,
+QWidget#Configurator QLabel:enabled,
+QWidget#topBar QLabel:enabled {
   color: #FFFFFF;
 }
 
 QLabel:disabled {
   color: #828282;
+}
+
+
+/* Fixed-height docks expose the window background instead of a resize handle. */
+QMainWindow#MainWindow,
+QMainWindow#MainWindow::separator {
+  background: #383e46;
+}
+
+QMainWindow#MainWindow::separator {
+  width: 6px;
+  height: 6px;
+}
+
+QMainWindow#MainWindow::separator:hover {
+  background: #92beff;
+}
+
+QLabel#configuratorDropTarget {
+  background: #92beff;
+  color: palette(highlighted-text);
+  font-weight: bold;
 }
 
 QStatusBar {
@@ -384,7 +415,10 @@ QTableView::item:!selected:hover {
   background-color: #5c9dff;
 }
 
-QScrollArea QWidget QWidget#scrollAPI,QWidget#scrollGeneral,QWidget#scrollLogs {
+QScrollArea QWidget QWidget#scrollAPI,
+QWidget#scrollGeneral,
+QWidget#scrollLogs
+{
   background-color: qlineargradient(spread:pad, x1:0.500, y1:0, x2:0.500, y2:1, stop:0.5 rgba(6, 16, 31, 255), stop:1 rgba(2, 6, 12, 255));
   color: #FFFFFF;
 }

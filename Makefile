@@ -40,6 +40,7 @@ package: metadata-check
 
 gen-uic:
 	cd src/ui && $(PYSIDE_UIC) forms/mainwindow.ui -o MainWindow.py && \
+	$(PYSIDE_UIC) forms/configurator.ui -o Configurator.py && \
 	$(PYSIDE_UIC) forms/about.ui -o About.py && \
 	$(PYSIDE_UIC) forms/confirmation.ui -o Confirmation.py
 
