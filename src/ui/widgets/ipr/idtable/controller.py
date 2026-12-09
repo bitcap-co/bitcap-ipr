@@ -440,7 +440,7 @@ class IPRTableController(QObject):
         rows = self.checked_source_rows()
         if not rows:
             self.notification_requested.emit(
-                "Status :: Failed action: no checked miners.", 5000
+                "Status :: Failed action: no selected miners.", 5000
             )
             return
         self.pool_retrieval_requested.emit(rows[0])
@@ -449,7 +449,7 @@ class IPRTableController(QObject):
         rows = self.selected_source_rows_for_action("update_miner_pools")
         if not rows:
             self.notification_requested.emit(
-                "Status :: Failed action: no checked miners.", 5000
+                "Status :: Failed action: no selected miners.", 5000
             )
             return
         self.pool_update_requested.emit(rows)

@@ -199,7 +199,7 @@ def filter_key_for_column(section: int) -> Callable[[str], str]:
 
 
 class IPRTableModel(QAbstractTableModel):
-    checks_changed = Signal()
+    checks_changed: Signal = Signal()
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)

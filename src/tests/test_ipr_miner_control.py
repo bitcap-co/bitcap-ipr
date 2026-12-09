@@ -1034,24 +1034,25 @@ class TestMinerConfiguratorController(unittest.IsolatedAsyncioTestCase):
             "Status :: Failed action: Password fields do not match", 5000
         )
 
-    def test_update_pools_is_scheduled_by_action_controller(self):
-        scheduled = []
-
-        def schedule(coroutine):
-            scheduled.append(coroutine)
-
-        async def update(rows):
-            return None
-
-        subject: Any = SimpleNamespace(
-            _action_controller=SimpleNamespace(schedule=schedule),
-            _update_miner_pools=update,
-        )
-
-        MinerConfiguratorController.update_miner_pools(subject, [1, 4])
-
-        self.assertEqual(len(scheduled), 1)
-        scheduled[0].close()
+    async def test_update_pools_schedules_only_first_ten_checked_miners(self):
+        with patch.dict(os.environ, QT_QPA_PLATFORM="offscreen"):
+            app = QApplication.instance() or QApplication([])
+        if not isinstance(app, QApplication):
+            self.skipTest("a QCoreApplication already owns the Qt process")
+        deps = Mock()
+        controller = MinerConfiguratorController(QWidget(), Mock(), deps)
+        notify = Mock()
+        controller.notification_requested.connect(notify)
+        for count in (2, 10, 12):
+            with self.subTest(count=count):
+                rows = list(range(1, count * 2, 2))
+                with patch.object(
+                    controller, "_update_miner_pools", new_callable=AsyncMock
+                ) as update:
+                    controller.update_miner_pools(rows)
+                    await deps.action_controller.schedule.call_args.args[0]
+                    update.assert_awaited_once_with(rows[:10])
+                self.assertEqual(notify.call_count, int(count > 10))
 
 
 if __name__ == "__main__":
