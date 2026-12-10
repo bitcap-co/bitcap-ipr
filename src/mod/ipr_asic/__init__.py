@@ -3,10 +3,16 @@
 # This file is part of bitcap-ipr
 # Licensed under the GNU General Public License v3.0; see LICENSE
 
-from .client import ASICClient, MinerDataResult, MinerResult, PoolConf
-from .data import MinerData, MinerFirmware, MinerType
-from .data.miners import *
-from .http import *
+from .client import ASICClient, MinerDataResult, MinerResult
+from .data import MinerAlgorithm, MinerData, MinerFirmware, MinerPlatform, MinerType
+from .errors import (
+    APIError,
+    APIInvalidResponse,
+    AuthenticationError,
+    FailedConnectionError,
+    UnknownClientError,
+    UnsupportedOperationError,
+)
 from .protocol import (
     BaseClient,
     BaseHTTPClient,
@@ -14,24 +20,25 @@ from .protocol import (
     BaseTCPClient,
     MinerClient,
 )
-from .rpc import *
-from .schemas.models import *
 
 __all__ = [
+    "APIError",
+    "APIInvalidResponse",
     "ASICClient",
+    "AuthenticationError",
     "BaseClient",
     "BaseHTTPClient",
     "BaseRPCClient",
     "BaseTCPClient",
-    "CGMinerRPCClient",
-    "LuxminerRPCClient",
+    "FailedConnectionError",
+    "MinerAlgorithm",
     "MinerClient",
     "MinerData",
     "MinerDataResult",
     "MinerFirmware",
+    "MinerPlatform",
     "MinerResult",
     "MinerType",
-    "PoolConf",
-    "WhatsminerRPCClient",
-    "WhatsminerTCPClient",
+    "UnknownClientError",
+    "UnsupportedOperationError",
 ]

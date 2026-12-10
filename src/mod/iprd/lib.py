@@ -49,31 +49,31 @@ class MinerTypeHint(str, Enum):
 class IPRBroadcastMessage(BaseModel):
     """Represents a broadcasted IP report from the IPRD's TCP endpoint."""
 
-    timestamp: int = Field(default=0, description="Unix timestamp in milliseconds")
+    timestamp: int = Field(default=0, description="Unix timestamp in milliseconds.")
     packet_id: str = Field(
         default="",
         validation_alias="packetID",
-        description="Generated UUID (v7) of report",
+        description="Generated UUID (v7) of IP report.",
     )
     dst_port: int = Field(
         default=0,
         validation_alias="dstPort",
-        description="UDP destination port of report",
+        description="UDP destination port of IP report.",
     )
     src_ip: str = Field(
         default="",
         validation_alias="srcIP",
-        description="Source IP of report",
+        description="Source IP address of IP report.",
     )
     src_mac: str = Field(
         default="",
         validation_alias="srcMAC",
-        description="Source MAC of report",
+        description="Source MAC address of IP report.",
     )
     miner_hint: MinerTypeHint = Field(
         default=MinerTypeHint.UNKNOWN,
         validation_alias="minerHint",
-        description="Resolved miner type of report",
+        description="Resolved miner type of IP report.",
     )
 
 
@@ -109,18 +109,18 @@ class ManagerState(str, Enum):
 class DaemonInfo(BaseModel):
     """Represents the running daemon build."""
 
-    version: str = Field(default="", description="Daemon version string")
-    tag: str = Field(default="", description="Git tag")
+    version: str = Field(default="", description="Daemon version string.")
+    tag: str = Field(default="", description="Git tag, if available.")
     commit_hash: str = Field(
         validation_alias="commitHash",
         default="",
-        description="Git commit hash",
+        description="Git commit hash, if available.",
     )
-    delta: str = Field(default="", description="Git diff in number of lines")
+    delta: str = Field(default="", description="Git diff in number of lines.")
     build_time: str = Field(
         validation_alias="buildTime",
         default="",
-        description="Date string of when the binary was built. (date +FT%T%z)",
+        description="Datetime string of when the binary was built. (date +FT%T%z)",
     )
 
     def pretty_print(self) -> str:
@@ -155,11 +155,13 @@ Build Time: {build_time}
 class PacketCounters(BaseModel):
     """Represents the cumulative packet outcomes for the lifetime of a ListenerManager."""
 
-    processed: int = Field(default=0, description="Total number of packets processed")
-    reports: int = Field(default=0, description="Total number of IP reports sent")
-    suppressed: int = Field(default=0, description="Total number of packets suppressed")
-    invalid: int = Field(default=0, description="Total number of invalid packets")
-    duplicates: int = Field(default=0, description="Total number of duplicate packets")
+    processed: int = Field(default=0, description="Total number of packets processed.")
+    reports: int = Field(default=0, description="Total number of IP reports sent.")
+    suppressed: int = Field(
+        default=0, description="Total number of packets suppressed."
+    )
+    invalid: int = Field(default=0, description="Total number of invalid packets.")
+    duplicates: int = Field(default=0, description="Total number of duplicate packets.")
     unknown_filtered: int = Field(
         default=0,
         description="Total number of unknown packets filtered. Only populated if ForwardKnown option is enabled.",
@@ -170,9 +172,9 @@ class PacketCounters(BaseModel):
 class ListenerStatus(BaseModel):
     """Represents the status of one IPRListener on a specific interface."""
 
-    interface: str = Field(default="", description="Interface name")
+    interface: str = Field(default="", description="Name of network interface.")
     state: ListenerState = Field(
-        default=ListenerState.IDLE, description="Current listener state"
+        default=ListenerState.IDLE, description="Current listener state."
     )
     activation_failures: int = Field(
         default=0,
@@ -322,7 +324,7 @@ class TCPRequest(BaseModel):
 
     command: str = Field(
         default="",
-        description="Command literal for the request.",
+        description="Command literal for the request. Should be one of `IPRDCommand`.",
     )
     request_id: str | None = Field(
         default=None,

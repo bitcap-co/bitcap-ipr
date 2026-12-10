@@ -18,13 +18,13 @@ logger = logging.getLogger(__name__)
 class ListenerError(BaseModel):
     """Represents an error that occurred during listening."""
 
-    listener: str = Field(description="Full listener name")
-    port: int = Field(description="Designated port number")
-    port_name: str = Field(description="Port name (`MinerTypeHint` literal)")
+    listener: str = Field(description="Listener class instance name.")
+    port: int = Field(description="Designated port number of listener.")
+    port_name: str = Field(description="`MinerTypeHint` literal of listener port.")
     error_name: QAbstractSocket.SocketError | None = Field(
         default=None, description="Underlying socket error, if any."
     )
-    message: str = Field(description="Error message")
+    message: str = Field(description="Listener error message.")
 
     @override
     def __str__(self) -> str:

@@ -91,15 +91,13 @@ _CLIENT_ERRORS = (
 class MinerResult(BaseModel):
     """Result of a high-level facade operation.
 
-    Carries the operation payload and any client error that occurred, replacing
-    the apiv2 ``client_error()``-after-the-fact pattern (which relied on a single
-    shared active client and is unsafe under concurrent/bulk operations).
+    Carries the operation payload and any client error that occurred.
     """
 
     model_config: ClassVar[ConfigDict] = ConfigDict(arbitrary_types_allowed=True)
 
-    data: Any = None
-    error: Exception | None = None
+    data: Any = Field(default=None, description="Operation response payload.")
+    error: Exception | None = Field(default=None, description="Client error.")
 
     @property
     def ok(self) -> bool:
@@ -107,6 +105,8 @@ class MinerResult(BaseModel):
 
 
 class MinerDataResult(MinerResult):
+    """Subclass of `MinerResult` that includes the standardized miner data for a single miner."""
+
     miner_data: MinerData = Field(default_factory=MinerData)
 
 
@@ -142,6 +142,7 @@ class ASICClient(QObject):
     # -- identification -----------------------------------------------------
 
     async def identify(self, miner_hint: MinerTypeHint, ip: str) -> MinerType:
+        """Returns the associated `MinerType` for the given miner hint and IP address."""
         match miner_hint:
             case MinerTypeHint.ELPHAPEX:
                 return MinerType.ELPHAPEX
@@ -162,7 +163,7 @@ class ASICClient(QObject):
             case MinerTypeHint.HIVEGPU:
                 return MinerType.HIVEGPU
             case MinerTypeHint.COMMON:
-                miner_type = await self.identify_http(ip)
+                miner_type = await self._identify_http(ip)
                 if miner_type is None:
                     return MinerType.UNKNOWN
                 if miner_type == MinerType.HAMMER:
@@ -179,7 +180,7 @@ class ASICClient(QObject):
             case _:
                 return MinerType.UNKNOWN
 
-    async def identify_http(self, ip: str) -> MinerType | None:
+    async def _identify_http(self, ip: str) -> MinerType | None:
         url = f"http://{ip}/"
         timeout = float(get_setting("api_function_timeout", 5.0))
         try:
@@ -424,6 +425,7 @@ class ASICClient(QObject):
     async def get_miner_version_info(
         self, miner_type: MinerType, ip: str, alt_pwd: str | None = None
     ) -> MinerResult:
+        """Returns the miner's version information."""
         try:
             client = await self._make_client(miner_type, ip, alt_pwd)
         except UnknownClientError as e:
@@ -604,6 +606,7 @@ class ASICClient(QObject):
     async def get_miner_log(
         self, miner_type: MinerType, ip: str, alt_pwd: str | None = None
     ) -> MinerResult:
+        """Retrieves the miner's current log as plain text."""
         try:
             client = await self._make_client(miner_type, ip, alt_pwd)
         except UnknownClientError as e:
@@ -620,6 +623,7 @@ class ASICClient(QObject):
     async def get_log_list(
         self, miner_type: MinerType, ip: str, alt_pwd: str | None = None
     ) -> MinerResult:
+        """Retrieves the miner's log list as a list of filenames."""
         try:
             client = await self._make_client(miner_type, ip, alt_pwd)
         except UnknownClientError as e:
@@ -640,6 +644,7 @@ class ASICClient(QObject):
         alt_pwd: str | None = None,
         log_list: list[str] | None = None,
     ) -> MinerResult:
+        """Downloads log history from a miner with an optional log list of filenames."""
         try:
             client = await self._make_client(miner_type, ip, alt_pwd)
         except UnknownClientError as e:
@@ -656,6 +661,7 @@ class ASICClient(QObject):
     async def reset_miner_firmware(
         self, miner_type: MinerType, ip: str, alt_pwd: str | None = None
     ):
+        """Resets the miner's firmware/configuration to factory defaults."""
         try:
             client = await self._make_client(miner_type, ip, alt_pwd)
         except UnknownClientError as e:
@@ -700,7 +706,9 @@ class ASICClient(QObject):
 
     async def rollback_miner_firmware(
         self, miner_type: MinerType, ip: str, alt_pwd: str | None = None
-    ):
+    ) -> MinerResult:
+        """Rolls back the miner's custom firmware to stock firmware.
+        Currently only LuxOS or Vnish firmwares are supported."""
         try:
             client = await self._make_client(miner_type, ip, alt_pwd)
         except UnknownClientError as e:

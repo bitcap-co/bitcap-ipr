@@ -33,16 +33,18 @@ class IPRDService(BaseModel):
 
     model_config: ClassVar[ConfigDict] = ConfigDict(frozen=True)
 
-    name: str = Field(description="Fully qualified service name")
-    instance_name: str = Field(description="Instance name")
+    name: str = Field(description="Fully qualified service name.")
+    instance_name: str = Field(description="Instance name.")
     hostname: str = Field(
         description="Fully qualified name of the service host, if available."
     )
     addresses: tuple[str, ...] = Field(
         description="List of IP addresses for the service."
     )
-    port: int = Field(description="Port number of service")
-    properties: dict[str, str | None] = Field(description="Attached service properties")
+    port: int = Field(description="Port number of service.")
+    properties: dict[str, str | None] = Field(
+        description="Attached service properties."
+    )
 
     @property
     def address(self) -> str:
