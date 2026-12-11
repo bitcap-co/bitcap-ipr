@@ -30,7 +30,7 @@ from mod.ipr_asic.schemas.models import (
     BlinkStatus,
     ContentResponse,
     MinerPoolConfig,
-    PoolConfig,
+    PoolConfigModel,
 )
 from mod.ipr_asic.settings import get_auth_list, set_alt_auth
 
@@ -173,14 +173,14 @@ class IceriverHTTPClient(BaseHTTPClient):
         resp = await self.summary()
         return resp.pools
 
-    async def get_pool_conf(self) -> PoolConfig:
+    async def get_pool_conf(self) -> PoolConfigModel:
         resp = await self.get_miner_conf()
         pool_conf: list[MinerPoolConfig] = []
         for pool in resp.pools:
             pool_conf.append(
                 MinerPoolConfig(url=pool.addr, user=pool.user, pwd=pool.passwd)
             )
-        return PoolConfig(pool_conf)
+        return PoolConfigModel(pool_conf)
 
     @override
     async def get_miner_log(self) -> ContentResponse:

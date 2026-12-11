@@ -35,7 +35,7 @@ from mod.ipr_asic.schemas.models import (
     APIObject,
     ContentResponse,
     MinerPoolModel,
-    PoolConfig,
+    PoolConfigModel,
     SummaryModel,
 )
 from mod.ipr_asic.settings import get as get_setting
@@ -157,7 +157,7 @@ class IBeLinkHTTPClient(BaseHTTPClient):
         # http api doesnt expose active pool data
         return []
 
-    async def get_pool_conf(self) -> PoolConfig:
+    async def get_pool_conf(self) -> PoolConfigModel:
         resp = await self.send_command("GET", command="getPools")
         _ = self._validate_response(resp)
         try:

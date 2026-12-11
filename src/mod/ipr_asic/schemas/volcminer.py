@@ -9,7 +9,7 @@ from .models import (
     MinerConfigModel,
     MinerPoolModel,
     NetworkInfoModel,
-    PoolConfig,
+    PoolConfigModel,
     SummaryModel,
     SystemInfoModel,
     VersionInfoModel,
@@ -95,7 +95,7 @@ class MinerConfig(MinerConfigModel):
     freq: str
     sram_voltage: str = Field(alias="sram-voltage")
     coin_type: str = Field(alias="coin-type")
-    pools: PoolConfig
+    pools: PoolConfigModel
 
 
 class DebugConfig(BaseModel):

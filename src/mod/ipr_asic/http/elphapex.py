@@ -34,7 +34,7 @@ from mod.ipr_asic.schemas.models import (
     APIObject,
     BlinkStatus,
     ContentResponse,
-    PoolConfig,
+    PoolConfigModel,
 )
 from mod.ipr_asic.settings import get_auth_list, set_alt_auth
 
@@ -202,7 +202,7 @@ class ElphapexHTTPClient(BaseHTTPClient):
         else:
             return resobj.pools
 
-    async def get_pool_conf(self) -> PoolConfig:
+    async def get_pool_conf(self) -> PoolConfigModel:
         resp = await self.get_miner_conf()
         return resp.pools
 
@@ -264,7 +264,7 @@ class ElphapexHTTPClient(BaseHTTPClient):
             raise APIError("Invalid length of arguments")
 
         conf = await self.get_miner_conf()
-        ta = TypeAdapter(PoolConfig)
+        ta = TypeAdapter(PoolConfigModel)
         pool_conf: list[dict[str, str]] = ta.dump_python(conf.pools, by_alias=True)
 
         for i in range(len(urls)):

@@ -33,7 +33,7 @@ from mod.ipr_asic.schemas.models import (
     BlinkStatus,
     ContentResponse,
     MinerPoolConfig,
-    PoolConfig,
+    PoolConfigModel,
 )
 from mod.ipr_asic.settings import get_auth_list, set_alt_auth
 
@@ -173,14 +173,14 @@ class GoldshellHTTPClient(BaseHTTPClient):
         else:
             return resobj.root
 
-    async def get_pool_conf(self) -> PoolConfig:
+    async def get_pool_conf(self) -> PoolConfigModel:
         pools = await self.pools()
         pool_conf: list[MinerPoolConfig] = []
         for pool in pools:
             pool_conf.append(
                 MinerPoolConfig(url=pool.url, user=pool.user, pwd=pool.passwd)
             )
-        return PoolConfig(pool_conf)
+        return PoolConfigModel(pool_conf)
 
     @override
     async def get_miner_log(

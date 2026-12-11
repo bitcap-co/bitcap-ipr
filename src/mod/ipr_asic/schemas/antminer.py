@@ -13,7 +13,7 @@ from .models import (
     MinerConfigModel,
     MinerPoolModel,
     NetworkInfoModel,
-    PoolConfig,
+    PoolConfigModel,
     SummaryModel,
     SystemInfoModel,
     VersionInfoModel,
@@ -253,7 +253,7 @@ class MinerConfig(MinerConfigModel):
     miner_mode: int = Field(
         validation_alias="bitmain-work-mode", serialization_alias="miner-mode"
     )
-    pools: PoolConfig
+    pools: PoolConfigModel
 
     @field_validator("*", mode="before")
     @classmethod

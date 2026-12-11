@@ -21,7 +21,7 @@ from mod.ipr_asic.schemas.models import (
     APIObject,
     BlinkStatus,
     ContentResponse,
-    PoolConfig,
+    PoolConfigModel,
 )
 from mod.ipr_asic.schemas.vnish import (
     Info,
@@ -185,11 +185,11 @@ class VnishHTTPClient(BaseHTTPClient):
             return []
         return resp.miner.pools
 
-    async def get_pool_conf(self) -> PoolConfig:
+    async def get_pool_conf(self) -> PoolConfigModel:
         resp = await self.get_miner_conf()
         if resp.miner is not None:
             return resp.miner.pools
-        return PoolConfig([])
+        return PoolConfigModel([])
 
     async def get_miner_status(self) -> MinerStatus:
         resp = await self.send_command("GET", command="status")
@@ -254,7 +254,7 @@ class VnishHTTPClient(BaseHTTPClient):
         if len(urls) != 3 or len(users) != 3 or len(passwds) != 3:
             raise APIError("Invalid length of arguments")
 
-        ta = TypeAdapter(PoolConfig)
+        ta = TypeAdapter(PoolConfigModel)
         conf = await self.get_miner_conf()
         if conf.miner is None:
             raise APIError("Failed to retrieve miner config.")

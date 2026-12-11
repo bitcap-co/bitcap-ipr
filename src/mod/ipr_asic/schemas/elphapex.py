@@ -9,7 +9,7 @@ from .antminer import MinerStatus
 from .models import (
     MinerConfigModel,
     MinerPoolModel,
-    PoolConfig,
+    PoolConfigModel,
     SummaryModel,
 )
 
@@ -67,7 +67,7 @@ class MinerConfig(MinerConfigModel):
     voltage: str = Field(alias="fc-voltage")
     miner_mode: int = Field(alias="fc-work-mode")
     algo: str
-    pools: PoolConfig
+    pools: PoolConfigModel
 
 
 class MinerSummary(SummaryModel):

@@ -105,12 +105,18 @@ class MinerResult(BaseModel):
 
 
 class MinerDataResult(MinerResult):
-    """Subclass of `MinerResult` that includes the standardized miner data for a single miner."""
+    """Result of miner information collection.
+
+    Carries the standardized miner data for a single miner.
+    """
 
     miner_data: MinerData = Field(default_factory=MinerData)
 
 
-class PoolConf(BaseModel):
+class PoolConfig(BaseModel):
+    """Represents a single miner's pool configuration as a list
+    of fields."""
+
     urls: list[str] = Field(default_factory=list)
     users: list[str] = Field(default_factory=list)
     passwds: list[str] = Field(default_factory=list)
@@ -425,7 +431,10 @@ class ASICClient(QObject):
     async def get_miner_version_info(
         self, miner_type: MinerType, ip: str, alt_pwd: str | None = None
     ) -> MinerResult:
-        """Returns the miner's version information."""
+        """Returns a single miner's version information.
+
+        Resulting `MinerResult.data` object is returned as a `VersionInfoModel` model.
+        """
         try:
             client = await self._make_client(miner_type, ip, alt_pwd)
         except UnknownClientError as e:
@@ -444,8 +453,10 @@ class ASICClient(QObject):
     async def get_miner_pool_conf(
         self, miner_type: MinerType, ip: str, alt_pwd: str | None = None
     ) -> MinerResult:
-        """Return the miner's pool configuration padded to 3 slots."""
-        conf = PoolConf()
+        """Returns a single miner's pool configuration padded to 3 slots.
+
+        Resulting `MinerResult.data` object is returned as a `PoolConfig` model."""
+        conf = PoolConfig()
         try:
             client = await self._make_client(miner_type, ip, alt_pwd)
         except UnknownClientError as e:
@@ -478,7 +489,9 @@ class ASICClient(QObject):
         passwds: list[str],
         alt_pwd: str | None = None,
     ) -> MinerResult:
-        """Update the miner's pool configuration."""
+        """Update the miner's pool configuration.
+
+        Resulting `MinerResult.data` object is the raw `APIObject` response from the miner."""
         try:
             client = await self._make_client(miner_type, ip, alt_pwd)
         except UnknownClientError as e:
@@ -524,25 +537,33 @@ class ASICClient(QObject):
     async def start_miner(
         self, miner_type: MinerType, ip: str, alt_pwd: str | None = None
     ) -> MinerResult:
-        """Start mining on a single miner."""
+        """Start mining on a single miner.
+
+        Resulting `MinerResult.data` object is the raw `APIObject` response from the miner."""
         return await self._control_miner("start", miner_type, ip, alt_pwd)
 
     async def stop_miner(
         self, miner_type: MinerType, ip: str, alt_pwd: str | None = None
     ) -> MinerResult:
-        """Stop mining on a single miner."""
+        """Stop mining on a single miner.
+
+        Resulting `MinerResult.data` object is the raw `APIObject` response from the miner."""
         return await self._control_miner("stop", miner_type, ip, alt_pwd)
 
     async def restart_miner(
         self, miner_type: MinerType, ip: str, alt_pwd: str | None = None
     ) -> MinerResult:
-        """Restart mining on a single miner."""
+        """Restart mining on a single miner.
+
+        Resulting `MinerResult.data` object is the raw `APIObject` response from the miner."""
         return await self._control_miner("restart", miner_type, ip, alt_pwd)
 
     async def reboot_miner(
         self, miner_type: MinerType, ip: str, alt_pwd: str | None = None
     ) -> MinerResult:
-        """Reboot a single miner."""
+        """Reboot a single miner.
+
+        Resulting `MinerResult.data` object is the raw `APIObject` response from the miner."""
         return await self._control_miner("reboot", miner_type, ip, alt_pwd)
 
     async def update_miner_passwd(
@@ -553,7 +574,9 @@ class ASICClient(QObject):
         old_passwd: str | None = None,
         new_passwd: str | None = None,
     ) -> MinerResult:
-        """Update the miner's password."""
+        """Update the miner's password.
+
+        Resulting `MinerResult.data` object is the raw `APIObject` response from the miner."""
         if old_passwd is None or new_passwd is None:
             return MinerResult(error=APIError("Old and new passwords are required"))
         try:
@@ -580,6 +603,8 @@ class ASICClient(QObject):
 
         Cancelling the awaiting task stops the blink early (the LEDs are turned
         back off in the finally block).
+
+        Resulting `MinerResult.data` object is the raw `APIObject` response from the miner.
         """
         if duration_ms is None:
             duration_ms = int(get_setting("locate_duration_ms", 10000))
@@ -606,7 +631,9 @@ class ASICClient(QObject):
     async def get_miner_log(
         self, miner_type: MinerType, ip: str, alt_pwd: str | None = None
     ) -> MinerResult:
-        """Retrieves the miner's current log as plain text."""
+        """Retrieves the miner's current log as plain text.
+
+        Resulting `MinerResult.data` object is returned as a `ContentResponse` model."""
         try:
             client = await self._make_client(miner_type, ip, alt_pwd)
         except UnknownClientError as e:
@@ -644,7 +671,9 @@ class ASICClient(QObject):
         alt_pwd: str | None = None,
         log_list: list[str] | None = None,
     ) -> MinerResult:
-        """Downloads log history from a miner with an optional log list of filenames."""
+        """Downloads log history from a miner with an optional log list of filenames.
+
+        Resulting `MinerResult.data` object is returned as a `ContentResponse` model."""
         try:
             client = await self._make_client(miner_type, ip, alt_pwd)
         except UnknownClientError as e:
@@ -661,7 +690,9 @@ class ASICClient(QObject):
     async def reset_miner_firmware(
         self, miner_type: MinerType, ip: str, alt_pwd: str | None = None
     ):
-        """Resets the miner's firmware/configuration to factory defaults."""
+        """Resets the miner's firmware/configuration to factory defaults.
+
+        Resulting `MinerResult.data` object is the raw `APIObject` response from the miner."""
         try:
             client = await self._make_client(miner_type, ip, alt_pwd)
         except UnknownClientError as e:
@@ -684,7 +715,9 @@ class ASICClient(QObject):
         keep_settings: bool = True,
         alt_pwd: str | None = None,
     ) -> MinerResult:
-        """Upload a firmware payload that has already been selected and validated."""
+        """Upload a firmware payload that has already been selected and validated.
+
+        Resulting `MinerResult.data` object is the raw `APIObject` response from the miner."""
         if miner_type is not MinerType.ANTMINER:
             return MinerResult(
                 error=UnsupportedOperationError(
@@ -708,7 +741,9 @@ class ASICClient(QObject):
         self, miner_type: MinerType, ip: str, alt_pwd: str | None = None
     ) -> MinerResult:
         """Rolls back the miner's custom firmware to stock firmware.
-        Currently only LuxOS or Vnish firmwares are supported."""
+        Currently only LuxOS or Vnish firmwares are supported.
+
+        Resulting `MinerResult.data` object is the raw `APIObject` response from the miner."""
         try:
             client = await self._make_client(miner_type, ip, alt_pwd)
         except UnknownClientError as e:

@@ -2,9 +2,9 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-from mod.ipr_asic.schemas.models import (
+from .models import (
     NetworkInfoModel,
-    PoolConfig,
+    PoolConfigModel,
     SystemInfoModel,
     VersionInfoModel,
 )
@@ -114,7 +114,7 @@ class MinerNetworkConfig(BaseModel):
 
 
 class PoolConfigResponse(ActionResponse):
-    pools: PoolConfig
+    pools: PoolConfigModel
 
 
 class MinerPasswdConfig(BaseModel):

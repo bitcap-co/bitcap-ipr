@@ -34,7 +34,7 @@ from mod.ipr_asic.schemas.models import (
     BlinkStatus,
     ContentResponse,
     MinerPoolConfig,
-    PoolConfig,
+    PoolConfigModel,
 )
 from mod.ipr_asic.schemas.whatsminer import (
     BTMinerCommand,
@@ -257,12 +257,12 @@ class WhatsminerRPCClient(CGMinerRPCLayer):
     async def pools(self) -> list[BTMinerPool]:
         return await self._get_many("pools", "POOLS", TypeAdapter(list[BTMinerPool]))
 
-    async def get_pool_conf(self) -> PoolConfig:
+    async def get_pool_conf(self) -> PoolConfigModel:
         pools = await self.pools()
         pool_conf: list[MinerPoolConfig] = []
         for pool in pools:
             pool_conf.append(MinerPoolConfig(url=pool.url, user=pool.user))
-        return PoolConfig(pool_conf)
+        return PoolConfigModel(pool_conf)
 
     async def get_system_info(self) -> BTMinerSystemInfo:
         resp = await self.send_command("get_miner_info")
@@ -584,12 +584,12 @@ class WhatsminerTCPClient(BaseTCPClient):
                 return []
             return resobj.pools
 
-    async def get_pool_conf(self) -> PoolConfig:
+    async def get_pool_conf(self) -> PoolConfigModel:
         pools = await self.pools()
         pool_conf: list[MinerPoolConfig] = []
         for pool in pools:
             pool_conf.append(MinerPoolConfig(url=pool.url, user=pool.account))
-        return PoolConfig(pool_conf)
+        return PoolConfigModel(pool_conf)
 
     async def get_blink_status(self) -> BlinkStatus:
         _, version = await self.get_version_info()
