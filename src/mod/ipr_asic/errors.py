@@ -5,19 +5,19 @@
 
 
 class FailedConnectionError(Exception):
-    """Raise for failed connection or timeout"""
+    """Raised for failed connection or timeout"""
 
 
 class AuthenticationError(Exception):
-    """Raise for authentication error"""
+    """Raised for authentication error"""
 
 
 class APIError(Exception):
-    """Raise for API error"""
+    """Raised for API error"""
 
 
 class APIInvalidResponse(APIError):
-    """Raise for invalid API response"""
+    """Raised for invalid API response"""
 
     def __init__(self, reason: str | None = None):
         self.msg: str = "Failed to validate API response"
@@ -28,8 +28,8 @@ class APIInvalidResponse(APIError):
 
 
 class UnknownClientError(Exception):
-    """Raise for unknown/unsupported client error"""
+    """Raised for unknown/unsupported client error"""
 
 
 class UnsupportedOperationError(APIError):
-    """Raise for unsupported operation error"""
+    """Raised for unsupported operation error"""

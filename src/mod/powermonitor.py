@@ -41,7 +41,9 @@ class PowerMonitor(QObject):
 
     # Signals
     aboutToSuspend: Signal = Signal()
+    """aboutToSuspend (None) Signal: emits when the host is about to suspend."""
     resumed: Signal = Signal()
+    """resumed (None) Signal: emits when the host has resumed from suspend state."""
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)

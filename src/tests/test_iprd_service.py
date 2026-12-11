@@ -12,7 +12,7 @@ from unittest.mock import patch
 from PySide6.QtCore import QCoreApplication
 from zeroconf import ServiceInfo
 
-from mod.iprd.service import (
+from mod.iprd import (
     IPRD_SERVICE_TYPE,
     IPRDService,
     IPRDServiceListener,

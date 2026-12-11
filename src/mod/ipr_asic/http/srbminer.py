@@ -11,7 +11,7 @@ from pydantic import ValidationError
 
 from mod.ipr_asic.errors import APIInvalidResponse
 from mod.ipr_asic.protocol.http import BaseHTTPClient
-from mod.ipr_asic.schemas.models import PoolConfig, SummaryModel, VersionInfoModel
+from mod.ipr_asic.schemas.models import PoolConfigModel, SummaryModel, VersionInfoModel
 from mod.ipr_asic.schemas.srbminer import SRBMinerInfo, SRBPool
 
 logger = logging.getLogger(__name__)
@@ -72,6 +72,6 @@ class SRBMinerHTTPClient(BaseHTTPClient):
                 pools.append(SRBPool(pool=pool.pool, wallet=pool.wallet))
         return pools
 
-    async def get_pool_conf(self) -> PoolConfig:
+    async def get_pool_conf(self) -> PoolConfigModel:
         # not exposed by SRBMiner API
-        return PoolConfig(root=[])
+        return PoolConfigModel(root=[])

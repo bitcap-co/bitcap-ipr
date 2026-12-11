@@ -25,11 +25,15 @@ RECONNECT_MAX_DELAY_MS = 30000
 
 
 class IPRDEndpointMode(Enum):
+    """Available modes for finding IPRD endpoints."""
+
     DISCOVERED = auto()
     MANUAL = auto()
 
 
 class IPRDControllerState(Enum):
+    """Available states for the IPRD controller."""
+
     STOPPED = auto()
     WAITING_FOR_NETWORK = auto()
     DISCOVERING = auto()
@@ -40,13 +44,20 @@ class IPRDControllerState(Enum):
 
 
 class IPRDEndpoint(BaseModel):
+    """Represents an IPRD endpoint that has been discovered/manually set."""
+
     model_config: ClassVar[ConfigDict] = ConfigDict(frozen=True)
 
-    host: str
-    port: int = Field(ge=1, le=65535)
-    mode: IPRDEndpointMode
-    service_name: str | None = None
-    network_fingerprint: str | None = None
+    host: str = Field(description="IP address of the endpoint.")
+    port: int = Field(ge=1, le=65535, description="Port number of the endpoint.")
+    mode: IPRDEndpointMode = Field(description="Endpoint mode (DISCOVERED or MANUAL).")
+    service_name: str | None = Field(
+        default=None,
+        description="Service name of the endpoint, if discovered.",
+    )
+    network_fingerprint: str | None = Field(
+        default=None, description="Current network identifier hash"
+    )
 
 
 def _address_score(address: str, snapshot: NetworkSnapshot) -> int:
@@ -163,14 +174,31 @@ def select_best_discovered_endpoint(
 
 
 class IPRDController(QObject):
-    """Coordinate IPRD endpoint policy above discovery and socket backends."""
+    """
+    High-level state machine that coordinates IPRD endpoint policy above discovery and socket backends.
+
+    Supports auto-discovery and manual endpoint configurations and retries connections on failure based on the current
+    endpoint mode policy, host suspend/resume events and network change handling, and exposes signals for state
+    changes and endpoint updates.
+
+    Args:
+        listener (IPRDListener): The listener to handle IPRD events.
+        discovery (IPRDServiceListener): The discovery listener to handle service discovery events.
+        network_monitor (NetworkMonitor): The network monitor to handle network change events.
+    """
 
     state_changed: Signal = Signal(IPRDControllerState)
+    """state_changed (IPRDControllerState) Signal: emits current `IPRDControllerState` on controller state changes."""
     endpoint_changed: Signal = Signal(object)
+    """endpoint_changed (object) Signal: emits `IPRDEndpoint` object on IPRD endpoint changes."""
     report_received: Signal = Signal(object)
+    """report_received (object) Signal: emits `mod.lm.ipreport.IPReport` object on IPRDListener report reception."""
     error: Signal = Signal(str)
+    """error (str) Signal: emits error message on IPRD endpoint errors."""
     connection_error: Signal = Signal(str)
+    """connection_error (str) Signal: emits error message on IPRD connection errors."""
     reconnecting: Signal = Signal(int)
+    """reconnecting (int) Signal: emits current delay in milliseconds on IPRD reconnecting."""
 
     def __init__(
         self,
@@ -227,22 +255,27 @@ class IPRDController(QObject):
 
     @property
     def state(self) -> IPRDControllerState:
+        """Returns the current controller state."""
         return self._state
 
     @property
     def mode(self) -> IPRDEndpointMode | None:
+        """Returns the set endpoint mode."""
         return self._mode
 
     @property
     def listening(self) -> bool:
+        """Returns whether the controller is actively listening on an endpoint."""
         return self._listening
 
     @property
     def endpoint(self) -> IPRDEndpoint | None:
+        """Returns the current endpoint, if any."""
         return self._endpoint
 
     @property
     def network_snapshot(self) -> NetworkSnapshot:
+        """Returns the current network snapshot."""
         return self._network_snapshot
 
     def _set_state(self, state: IPRDControllerState) -> None:
@@ -258,12 +291,14 @@ class IPRDController(QObject):
         self.endpoint_changed.emit(endpoint)
 
     def start_discovery(self) -> None:
+        """Starts the discovery process for an endpoint."""
         self._mode = IPRDEndpointMode.DISCOVERED
         self._manual_endpoint = None
         self._set_endpoint(None)
         self._start()
 
     def start_manual(self, host: str, port: int) -> None:
+        """Starts the manual endpoint configuration with the given host and port."""
         endpoint = IPRDEndpoint(
             host=host.strip().strip("[]"),
             port=port,
@@ -619,6 +654,7 @@ class IPRDController(QObject):
         self._reset_reconnect_state(reset_notification=reset_notification)
 
     def close(self) -> None:
+        """Stops the controller, stopping all backends and cleaning up resources."""
         self.stop()
         self.discovery.close()
         self.listener.close()

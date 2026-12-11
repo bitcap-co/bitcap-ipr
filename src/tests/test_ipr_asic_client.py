@@ -35,7 +35,7 @@ from mod.ipr_asic.schemas.models import (
     APIObject,
     MinerPoolConfig,
     MinerPoolModel,
-    PoolConfig,
+    PoolConfigModel,
     SummaryModel,
     SystemInfoModel,
 )
@@ -79,9 +79,9 @@ class _FakeClient:
     async def pools(self) -> Sequence[MinerPoolModel]:
         raise APIError("not used by this fake")
 
-    async def get_pool_conf(self) -> PoolConfig:
+    async def get_pool_conf(self) -> PoolConfigModel:
         pool_conf = self._behaviours.get("pool_conf")
-        if isinstance(pool_conf, PoolConfig):
+        if isinstance(pool_conf, PoolConfigModel):
             return pool_conf
         error = self._behaviours.get("error", APIError("boom"))
         if isinstance(error, Exception):
@@ -159,7 +159,7 @@ class TestIdentify(unittest.IsolatedAsyncioTestCase):
         async def fake_probe(ip):
             return MinerType.ANTMINER
 
-        asic.identify_http = fake_probe
+        asic._identify_http = fake_probe
         self.assertEqual(
             await asic.identify(MinerTypeHint.COMMON, "1.2.3.4"), MinerType.ANTMINER
         )
@@ -173,7 +173,7 @@ class TestIdentify(unittest.IsolatedAsyncioTestCase):
         async def fake_model(ip):
             return "VolcMiner D1"
 
-        asic.identify_http = fake_probe
+        asic._identify_http = fake_probe
         asic._get_blackminer_model = fake_model
         self.assertEqual(
             await asic.identify(MinerTypeHint.COMMON, "1.2.3.4"), MinerType.VOLCMINER
@@ -258,7 +258,7 @@ class TestPoolConf(unittest.IsolatedAsyncioTestCase):
     async def test_get_pool_conf_padded_to_three(self):
         asic = ASICClient()
         client = _FakeClient(
-            pool_conf=PoolConfig(
+            pool_conf=PoolConfigModel(
                 [MinerPoolConfig(url="u1", user="acct", **{"pass": "x"})]
             )
         )

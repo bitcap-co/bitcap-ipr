@@ -15,6 +15,8 @@ from mod.lm.ipreport import IPReport
 
 
 class MinerType(str, Enum):
+    """Available identifiable miner type literals."""
+
     UNKNOWN = "unknown"
     ANTMINER = "antminer"
     ICERIVER = "iceriver"
@@ -44,6 +46,8 @@ class MinerType(str, Enum):
 
 
 class MinerFirmware(str, Enum):
+    """Available miner firmware literals."""
+
     UNKNOWN = "Unknown"
     STOCK = "Stock"
     VNISH = "Vnish"
@@ -62,6 +66,8 @@ class MinerFirmware(str, Enum):
 
 
 class MinerAlgorithm(str, Enum):
+    """Available miner algorithm literals."""
+
     SHA256 = "SHA256"
     SCRYPT = "Scrypt"
     KHEAVYHASH = "KHeavyHash"
@@ -100,6 +106,8 @@ class MinerAlgorithm(str, Enum):
 
 
 class MinerPlatform(str, Enum):
+    """Available miner platform literals."""
+
     XILINX = "Xilinx"
     BEAGLEBONE = "BeagleBone"
     AMLOGIC = "AMLogic"
@@ -144,6 +152,8 @@ def model_identity(value: str) -> str:
 
 
 class MinerData(BaseModel):
+    """Represents the standard miner data for a single miner."""
+
     ip_report: IPReport | None = Field(default=None, exclude=True, repr=False)
     ip: str | None = None
     created_at: datetime = Field(

@@ -15,7 +15,7 @@ from PySide6.QtNetwork import QAbstractSocket, QHostAddress, QTcpSocket
 from mod.lm.ipreport import IPReport, MinerTypeHint
 from utils import CURR_PLATFORM
 
-from .bindings import IPRD_CMD_SUBSCRIBE, IPRBroadcastMessage, TCPCommand
+from .lib import IPRBroadcastMessage, IPRDCommand, TCPRequest
 
 logger = logging.getLogger(__name__)
 
@@ -24,25 +24,22 @@ class IPRDListener(QObject):
     """
     TCP listener for IPR Daemon.
 
-    IPR Daemon is a standalone listening backend for receiving IP reports live on the wire across
-    the network. IP report messages are forwarded over a subscribable TCP stream.
-    See the project repository for more information. https://github.com/bitcap-co/ipr-daemon
+    Subscribes to a running IPR Daemon TCP stream and emits `mod.lm.ipreport.IPReport` data
+    when new messages are received.
 
     Args:
         parent (QObject): Optional parent object.
-
-    Signals:
-        subscribed: emits when socket successfully connects and is subscribed to TCP stream.
-        stopped: emits when socket successfully disconnects from stream.
-        result (IPReport): emits IPReport on received data from the stream.
-        error (str): emits error string on unintentional socket failures for policy handling.
     """
 
     # Signals
     subscribed: Signal = Signal()
+    """subscribed (None) Signal: emits when socket successfully connects and is subscribed to TCP stream."""
     stopped: Signal = Signal()
+    """stopped (None) Signal: emits when socket successfully disconnects from stream."""
     result: Signal = Signal(IPReport)
+    """result (`mod.lm.ipreport.IPReport`) Signal: emits IPReport on received data from the stream."""
     error: Signal = Signal(str)
+    """error (str) Signal: emits error string on unintentional socket failures for policy handling."""
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -50,21 +47,22 @@ class IPRDListener(QObject):
         self.port: int = 7788
         # active flag for socket when socket is actively reading from stream.
         self.active: bool = False
-        self.sock: QTcpSocket = QTcpSocket()
+        """Indicates whether the socket is actively reading from the stream."""
+        self._sock: QTcpSocket = QTcpSocket()
 
         # listener was explicitly stopped by the user.
         self._intentional_stop: bool = False
 
-        _ = self.sock.errorOccurred.connect(self.emit_error)
-        _ = self.sock.connected.connect(self._send_subscribe)
-        _ = self.sock.readyRead.connect(self._process_message)
+        _ = self._sock.errorOccurred.connect(self.emit_error)
+        _ = self._sock.connected.connect(self._send_subscribe)
+        _ = self._sock.readyRead.connect(self._process_message)
 
     @override
     def __repr__(self, /) -> str:
         return f"{self.__class__.__name__}[{self.addr.toString()}:{self.port}]"
 
     def _enable_keepalive(self) -> None:
-        fd = self.sock.socketDescriptor()
+        fd = self._sock.socketDescriptor()
         if fd == -1:
             logger.warning(f"{self!r} : no socket descriptor; skipping keepalive")
             return
@@ -87,14 +85,14 @@ class IPRDListener(QObject):
 
     def _send_subscribe(self) -> None:
         if self._intentional_stop:
-            self.sock.abort()
+            self._sock.abort()
             self.active = False
             return
         logger.info(f"{self!r} : connected to {self.addr.toString()}:{self.port}.")
         self._enable_keepalive()
-        cmd = TCPCommand(command=IPRD_CMD_SUBSCRIBE)
+        cmd = TCPRequest(command=IPRDCommand.SUBSCRIBE)
         sub_msg = cmd.model_dump_json() + "\n"
-        wrote = self.sock.write(sub_msg.encode())
+        wrote = self._sock.write(sub_msg.encode())
         logger.debug(f"{self!r} : write subscribe ({wrote}).")
         # if we failed to write, emit error
         if wrote == -1:
@@ -108,8 +106,8 @@ class IPRDListener(QObject):
     def _process_message(self) -> None:
         # Leave partial frames in QTcpSocket's buffer and process every complete
         # newline-delimited message already available from the TCP stream.
-        while self.sock.canReadLine():
-            msg_data = self.sock.readLine().toStdString().strip()
+        while self._sock.canReadLine():
+            msg_data = self._sock.readLine().toStdString().strip()
             if not msg_data:
                 continue
             logger.debug(f"{self!r} : read {msg_data} ({len(msg_data)})")
@@ -150,17 +148,17 @@ class IPRDListener(QObject):
             return self.error.emit("Socket address not set.")
         self._intentional_stop = False
         if not self.active:
-            self.sock.connectToHost(self.addr, self.port)
+            self._sock.connectToHost(self.addr, self.port)
 
     def stop(self) -> None:
         """Closes connection to IPRD TCP stream endpoint."""
         self._intentional_stop = True
         was_connected = (
-            self.sock.state() != QAbstractSocket.SocketState.UnconnectedState
+            self._sock.state() != QAbstractSocket.SocketState.UnconnectedState
         )
         if was_connected:
             logger.info(f"{self!r} : disconnect from host.")
-            self.sock.abort()
+            self._sock.abort()
         self.active = False
         if was_connected:
             self.stopped.emit()
@@ -191,13 +189,14 @@ class IPRDListener(QObject):
         self.active = False
         if self._intentional_stop:
             return
-        logger.error(f"{self!r} : emit error! {self.sock.errorString()}")
+        logger.error(f"{self!r} : emit error! {self._sock.errorString()}")
         self.error.emit(error.name)
 
     def close(self) -> None:
+        """Stops the listener and closes the underlying TCP socket."""
         self.stop()
         logger.info(f"{self!r} : close socket.")
-        _ = self.sock.readyRead.disconnect(self._process_message)
-        _ = self.sock.connected.disconnect(self._send_subscribe)
-        _ = self.sock.errorOccurred.disconnect(self.emit_error)
-        self.sock.close()
+        _ = self._sock.readyRead.disconnect(self._process_message)
+        _ = self._sock.connected.disconnect(self._send_subscribe)
+        _ = self._sock.errorOccurred.disconnect(self.emit_error)
+        self._sock.close()

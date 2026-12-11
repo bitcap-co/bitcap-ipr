@@ -69,7 +69,7 @@ class TestIPRDListenerLifecycle(unittest.TestCase):
         stopped = Mock()
         subject: Any = SimpleNamespace(
             _intentional_stop=False,
-            sock=socket,
+            _sock=socket,
             active=True,
             stopped=stopped,
         )
@@ -86,7 +86,7 @@ class TestIPRDListenerLifecycle(unittest.TestCase):
         subscribed = Mock()
         subject: Any = SimpleNamespace(
             _intentional_stop=True,
-            sock=socket,
+            _sock=socket,
             active=True,
             subscribed=subscribed,
         )
@@ -101,7 +101,7 @@ class TestIPRDListenerLifecycle(unittest.TestCase):
     def test_partial_report_remains_buffered_until_line_is_complete(self) -> None:
         socket = Mock()
         socket.canReadLine.return_value = False
-        subject: Any = SimpleNamespace(sock=socket, emit_result=Mock())
+        subject: Any = SimpleNamespace(_sock=socket, emit_result=Mock())
 
         IPRDListener._process_message(subject)
 
@@ -115,7 +115,7 @@ class TestIPRDListenerLifecycle(unittest.TestCase):
             report_line("192.168.1.20"),
             report_line("192.168.1.21"),
         ]
-        subject: Any = SimpleNamespace(sock=socket, emit_result=Mock())
+        subject: Any = SimpleNamespace(_sock=socket, emit_result=Mock())
 
         IPRDListener._process_message(subject)
 
@@ -132,7 +132,7 @@ class TestIPRDListenerLifecycle(unittest.TestCase):
             QByteArray(b"not json\n"),
             report_line("192.168.1.20"),
         ]
-        subject: Any = SimpleNamespace(sock=socket, emit_result=Mock())
+        subject: Any = SimpleNamespace(_sock=socket, emit_result=Mock())
 
         IPRDListener._process_message(subject)
 
@@ -146,7 +146,7 @@ class TestIPRDListenerLifecycle(unittest.TestCase):
         subject: Any = SimpleNamespace(
             _intentional_stop=False,
             active=True,
-            sock=socket,
+            _sock=socket,
             error=error_signal,
         )
 
@@ -169,7 +169,7 @@ class TestIPRDListenerLifecycle(unittest.TestCase):
         subject: Any = SimpleNamespace(
             _intentional_stop=True,
             active=True,
-            sock=Mock(),
+            _sock=Mock(),
             error=error_signal,
         )
 

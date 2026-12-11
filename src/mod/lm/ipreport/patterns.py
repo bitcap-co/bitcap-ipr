@@ -59,6 +59,13 @@ def parse_mac(addr: str) -> str:
 
 
 class MinerTypeHint(IntEnum):
+    """Available miner type hints derived from UDP destination port numbers.
+
+    NOTE: `COMMON` may represent multiple miner types (Antminer, Blackminer/Hammer, Volcminer, etc.)
+    that share the same `14235` destination port. str(MinerTypeHint.COMMON) returns generic name `antminer`.
+    Use further identification (i.e. HTTP/RPC protocols) to determine the specific miner type.
+    """
+
     UNKNOWN = 0
     COMMON = 14235
     ICERIVER = 11503
@@ -128,6 +135,8 @@ def parse_pattern_match(match: re.Match[str]) -> tuple[str, str]:
 
 
 class IPReportModel(BaseModel):
+    """Base model for structured IP report data."""
+
     ip: str = ""
     mac: str = ""
     serial: str = ""
@@ -155,6 +164,8 @@ class IPReportModel(BaseModel):
 
 
 class GoldshellIPReport(IPReportModel):
+    """Represents the IP report JSON payload from Goldshell miners."""
+
     version: str
     dhcp: str
     model: str
@@ -203,6 +214,8 @@ class SealminerInterfaceList(RootModel[list[SealminerInterface]]):
 
 
 class SealminerIPReport(IPReportModel):
+    """Represents the IP report JSON payload from Sealminer miners."""
+
     info: SealminerInfo
     interfaces: SealminerInterfaceList
 
@@ -228,6 +241,8 @@ class SealminerIPReport(IPReportModel):
 
 
 class AuradineIPReport(IPReportModel):
+    """Represents the IP report JSON payload from Auradine miners."""
+
     command: str
     serial_no: str = Field(validation_alias="SerialNo")
     model: str
@@ -243,9 +258,12 @@ _IBELINK_MINIMUM_FIELD_SIZE = 4
 
 
 class IBeLinkIPReport(IPReportModel):
+    """Represents the IP report data from IBeLink miners."""
+    
     netmask: str = ""
     gateway: str = ""
     cgminer_ver: str = ""
+    
 
     @override
     @classmethod

@@ -14,7 +14,7 @@ from typing import cast
 from PySide6.QtCore import QCoreApplication
 from typing_extensions import Self, override
 
-from mod.iprd import IPRD_CMD_STATUS, IPRDSocket, TCPCommand
+from mod.iprd import IPRDCommand, IPRDSocket, TCPRequest
 
 app = QCoreApplication.instance() or QCoreApplication(sys.argv)
 
@@ -79,7 +79,7 @@ class TestIPRDSocket(unittest.TestCase):
 
     def test_status_command_returns_validated_status(self) -> None:
         response = {
-            "type": IPRD_CMD_STATUS,
+            "type": IPRDCommand.STATUS,
             "requestID": "status-1",
             "timestamp": 1770000000,
             "status": {
@@ -122,14 +122,14 @@ class TestIPRDSocket(unittest.TestCase):
             self.assertEqual(status.listeners_configured, 2)
             self.assertEqual(status.packets.unknown_filtered, 1)
             self.assertEqual(status.listeners[0].interface, "eth0")
-            self.assertEqual(server.request, {"command": IPRD_CMD_STATUS})
+            self.assertEqual(server.request, {"command": IPRDCommand.STATUS})
 
         self.with_server(response, run)
         self.assertEqual(self.errors, [])
 
     def test_send_command_serializes_request_id(self) -> None:
         response = {
-            "type": IPRD_CMD_STATUS,
+            "type": IPRDCommand.STATUS,
             "requestID": "request-123",
             "timestamp": 1770000000,
             "error": "status unavailable",
@@ -137,7 +137,7 @@ class TestIPRDSocket(unittest.TestCase):
 
         def run(server: OneShotServer) -> None:
             result = self.client.send_command(
-                TCPCommand(command=IPRD_CMD_STATUS, request_id="request-123")
+                TCPRequest(command=IPRDCommand.STATUS, request_id="request-123")
             )
             self.assertIsNotNone(result)
             assert result is not None
@@ -145,14 +145,14 @@ class TestIPRDSocket(unittest.TestCase):
             self.assertEqual(result.error, "status unavailable")
             self.assertEqual(
                 server.request,
-                {"command": IPRD_CMD_STATUS, "requestID": "request-123"},
+                {"command": IPRDCommand.STATUS, "requestID": "request-123"},
             )
 
         self.with_server(response, run)
 
     def test_status_rejects_daemon_error(self) -> None:
         response = {
-            "type": IPRD_CMD_STATUS,
+            "type": IPRDCommand.STATUS,
             "timestamp": 1770000000,
             "error": "status unavailable",
         }

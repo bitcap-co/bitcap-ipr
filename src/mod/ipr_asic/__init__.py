@@ -3,10 +3,16 @@
 # This file is part of bitcap-ipr
 # Licensed under the GNU General Public License v3.0; see LICENSE
 
-from .client import ASICClient, MinerDataResult, MinerResult, PoolConf
-from .data import MinerData, MinerFirmware, MinerType
-from .data.miners import *
-from .http import *
+from .client import ASICClient, MinerDataResult, MinerResult, PoolConfig
+from .data import MinerAlgorithm, MinerData, MinerFirmware, MinerPlatform, MinerType
+from .errors import (
+    APIError,
+    APIInvalidResponse,
+    AuthenticationError,
+    FailedConnectionError,
+    UnknownClientError,
+    UnsupportedOperationError,
+)
 from .protocol import (
     BaseClient,
     BaseHTTPClient,
@@ -14,24 +20,48 @@ from .protocol import (
     BaseTCPClient,
     MinerClient,
 )
-from .rpc import *
-from .schemas.models import *
+from .schemas.models import (
+    APIObject,
+    ContentResponse,
+    MinerConfigModel,
+    MinerPoolConfig,
+    MinerPoolModel,
+    NetworkInfoModel,
+    PoolConfigModel,
+    SummaryModel,
+    SystemInfoModel,
+    VersionInfoModel,
+)
 
 __all__ = [
+    "APIError",
+    "APIInvalidResponse",
+    "APIObject",
     "ASICClient",
+    "AuthenticationError",
     "BaseClient",
     "BaseHTTPClient",
     "BaseRPCClient",
     "BaseTCPClient",
-    "CGMinerRPCClient",
-    "LuxminerRPCClient",
+    "ContentResponse",
+    "FailedConnectionError",
+    "MinerAlgorithm",
     "MinerClient",
+    "MinerConfigModel",
     "MinerData",
     "MinerDataResult",
     "MinerFirmware",
+    "MinerPlatform",
+    "MinerPoolConfig",
+    "MinerPoolModel",
     "MinerResult",
     "MinerType",
-    "PoolConf",
-    "WhatsminerRPCClient",
-    "WhatsminerTCPClient",
+    "NetworkInfoModel",
+    "PoolConfig",
+    "PoolConfigModel",
+    "SummaryModel",
+    "SystemInfoModel",
+    "UnknownClientError",
+    "UnsupportedOperationError",
+    "VersionInfoModel",
 ]

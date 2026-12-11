@@ -11,12 +11,7 @@ from pydantic import ValidationError
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtNetwork import QAbstractSocket, QHostAddress, QTcpSocket
 
-from .bindings import (
-    IPRD_CMD_STATUS,
-    ManagerStatus,
-    TCPCommand,
-    TCPResponse,
-)
+from .lib import IPRDCommand, ManagerStatus, TCPRequest, TCPResponse
 
 logger = logging.getLogger(__name__)
 
@@ -28,13 +23,11 @@ class IPRDSocket(QObject):
 
     Args:
         parent (QObject | None): Optional parent object.
-
-    Signals:
-        error (str): emits error string on command or socket error.
     """
 
     # signals
     error: Signal = Signal(str)
+    """error (str) Signal: emits error string on command or socket error."""
 
     _timeout_ms: ClassVar[int] = 5000
 
@@ -44,8 +37,8 @@ class IPRDSocket(QObject):
         self.ip: QHostAddress = QHostAddress("127.0.0.1")
         self.port: int = 7788
 
-        self.sock: QTcpSocket = QTcpSocket(self)
-        _ = self.sock.errorOccurred.connect(self.emit_error)
+        self._sock: QTcpSocket = QTcpSocket(self)
+        _ = self._sock.errorOccurred.connect(self.emit_error)
 
     @override
     def __repr__(self, /) -> str:
@@ -74,33 +67,33 @@ class IPRDSocket(QObject):
         elapsed_ms = int((time.monotonic() - started_at) * 1000)
         return max(0, self._timeout_ms - elapsed_ms)
 
-    def _send_command(self, command: TCPCommand) -> TCPResponse | None:
+    def _send_command(self, command: TCPRequest) -> TCPResponse | None:
         self.close()
         started_at = time.monotonic()
-        self.sock.connectToHost(self.ip, self.port)
-        if not self.sock.waitForConnected(self._timeout_ms):
+        self._sock.connectToHost(self.ip, self.port)
+        if not self._sock.waitForConnected(self._timeout_ms):
             self.close()
             return None
 
         try:
             payload = command.model_dump_json(by_alias=True, exclude_none=True) + "\n"
-            if self.sock.write(payload.encode()) == -1:
+            if self._sock.write(payload.encode()) == -1:
                 self._emit_command_error("Failed to write command.")
                 return None
 
             remaining = self._remaining_timeout(started_at)
-            if remaining <= 0 or not self.sock.waitForBytesWritten(remaining):
+            if remaining <= 0 or not self._sock.waitForBytesWritten(remaining):
                 self._emit_command_error("Timed out writing command.")
                 return None
 
-            while not self.sock.canReadLine():
+            while not self._sock.canReadLine():
                 remaining = self._remaining_timeout(started_at)
-                if remaining <= 0 or not self.sock.waitForReadyRead(remaining):
+                if remaining <= 0 or not self._sock.waitForReadyRead(remaining):
                     self._emit_command_error("Timed out reading command response.")
                     return None
 
             try:
-                response_data = self.sock.readLine().toStdString()
+                response_data = self._sock.readLine().toStdString()
                 return TCPResponse.model_validate_json(response_data)
             except (ValidationError, ValueError, UnicodeDecodeError) as exc:
                 self._emit_command_error(f"Invalid command response: {exc}")
@@ -108,19 +101,20 @@ class IPRDSocket(QObject):
         finally:
             self.close()
 
-    def send_command(self, command: TCPCommand) -> TCPResponse | None:
+    def send_command(self, command: TCPRequest) -> TCPResponse | None:
         """Sends a command over the IPRD TCP socket."""
         return self._send_command(command)
 
     def status(self) -> ManagerStatus | None:
-        """Sends 'iprd_status' command to the IPRD TCP socket and returns the response."""
-        response = self.send_command(TCPCommand(command=IPRD_CMD_STATUS))
+        """Sends the "iprd_status" command literal and returns the response
+        as a `ManagerStatus` instance."""
+        response = self.send_command(TCPRequest(command=IPRDCommand.STATUS))
         if response is None:
             return None
         if response.error:
             self._emit_command_error(response.error)
             return None
-        if response.type != IPRD_CMD_STATUS or response.status is None:
+        if response.type != IPRDCommand.STATUS or response.status is None:
             self._emit_command_error("Invalid status response")
             return None
         if response.daemon is not None:
@@ -132,8 +126,9 @@ class IPRDSocket(QObject):
         self.error.emit(message)
 
     def emit_error(self, error: QAbstractSocket.SocketError) -> None:
-        logger.error(f"{self!r} : emit error! {self.sock.errorString()}")
+        logger.error(f"{self!r} : emit error! {self._sock.errorString()}")
         self.error.emit(error.name)
 
     def close(self) -> None:
-        self.sock.abort()
+        """Closes the underlying TCP socket."""
+        self._sock.abort()

@@ -45,7 +45,7 @@ from mod.ipr_asic.schemas.models import (
     BlinkStatus,
     ContentResponse,
     MinerPoolConfig,
-    PoolConfig,
+    PoolConfigModel,
 )
 from mod.ipr_asic.settings import get as get_setting
 from mod.ipr_asic.settings import get_auth_list, set_alt_auth
@@ -252,7 +252,7 @@ class AntminerHTTPClient(BaseHTTPClient):
         else:
             return resobj.pools
 
-    async def get_pool_conf(self) -> PoolConfig:
+    async def get_pool_conf(self) -> PoolConfigModel:
         resp = await self.get_miner_conf()
         return resp.pools
 
@@ -362,7 +362,7 @@ class AntminerHTTPClient(BaseHTTPClient):
             raise APIError("Invalid length of arguments")
 
         conf = await self.get_miner_conf()
-        ta = TypeAdapter(PoolConfig)
+        ta = TypeAdapter(PoolConfigModel)
         pool_conf: list[dict[str, str]] = ta.dump_python(conf.pools, by_alias=True)
 
         for i in range(len(urls)):
@@ -543,12 +543,12 @@ class AntminerOldHTTPClient(BaseHTTPClient):
         else:
             return valid.pools
 
-    async def get_pool_conf(self) -> PoolConfig:
+    async def get_pool_conf(self) -> PoolConfigModel:
         pools = await self.pools()
         pool_conf: list[MinerPoolConfig] = []
         for pool in pools:
             pool_conf.append(MinerPoolConfig(url=pool.url, user=pool.user))
-        ta = TypeAdapter(PoolConfig)
+        ta = TypeAdapter(PoolConfigModel)
         return ta.validate_python(pool_conf)
 
     async def get_blink_status(self) -> OldBlinkStatus:

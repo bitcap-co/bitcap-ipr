@@ -22,7 +22,7 @@ from mod.ipr_asic.schemas.ipollo import (
     SystemInfo,
     VersionInfo,
 )
-from mod.ipr_asic.schemas.models import ActionResult, APIObject, PoolConfig
+from mod.ipr_asic.schemas.models import ActionResult, APIObject, PoolConfigModel
 from mod.ipr_asic.settings import get_auth_list, set_alt_auth
 
 logger = logging.getLogger(__name__)
@@ -234,10 +234,10 @@ class IPolloHTTPClient(BaseHTTPClient):
             raise APIInvalidResponse
         return config
 
-    async def get_pool_conf(self) -> PoolConfig:
+    async def get_pool_conf(self) -> PoolConfigModel:
         resp = await self.send_command(method="GET", command="admin/ipollo_main/pool")
         config = await self._parse_pool_conf(resp)
-        return PoolConfig(config.active_pools())
+        return PoolConfigModel(config.active_pools())
 
     @override
     async def start(self) -> APIObject:

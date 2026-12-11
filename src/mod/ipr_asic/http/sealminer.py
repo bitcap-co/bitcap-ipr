@@ -25,7 +25,7 @@ from mod.ipr_asic.schemas.models import (
     APIObject,
     BlinkStatus,
     ContentResponse,
-    PoolConfig,
+    PoolConfigModel,
 )
 from mod.ipr_asic.schemas.sealminer import (
     ActionResult,
@@ -202,7 +202,7 @@ class SealminerHTTPClient(BaseHTTPClient):
         resp = await self.summary()
         return resp.pools
 
-    async def get_pool_conf(self) -> PoolConfig:
+    async def get_pool_conf(self) -> PoolConfigModel:
         resp = await self.get_miner_conf()
         return resp.pools
 
@@ -299,7 +299,7 @@ class SealminerHTTPClient(BaseHTTPClient):
             raise APIError("Invalid length of arguments")
 
         conf = await self.get_miner_conf()
-        ta = TypeAdapter(PoolConfig)
+        ta = TypeAdapter(PoolConfigModel)
         pool_conf: list[dict[str, str]] = ta.dump_python(conf.pools)
 
         new_conf = {

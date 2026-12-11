@@ -12,7 +12,7 @@ from .models import (
     MinerPoolModel,
     MinerStatusModel,
     NetworkInfoModel,
-    PoolConfig,
+    PoolConfigModel,
     SummaryModel,
     SystemInfoModel,
     VersionInfoModel,
@@ -344,7 +344,7 @@ class MinerSettings(BaseModel):
     cooling: CoolingSettings | None = None
     misc: AdvancedSettings | None = None
     overclock: OverclockSettings | None = None
-    pools: PoolConfig = Field(default=PoolConfig([]))
+    pools: PoolConfigModel = Field(default=PoolConfigModel([]))
 
 
 class NetworkSettings(BaseModel):

@@ -25,7 +25,7 @@ from mod.ipr_asic.schemas.cgminer import (
 from mod.ipr_asic.schemas.models import (
     APIObject,
     MinerPoolConfig,
-    PoolConfig,
+    PoolConfigModel,
     SystemInfoModel,
 )
 
@@ -126,9 +126,9 @@ class CGMinerRPCClient(CGMinerRPCLayer):
         # generic CGMiner exposes no consolidated system-info command
         return SystemInfoModel()
 
-    async def get_pool_conf(self) -> PoolConfig:
+    async def get_pool_conf(self) -> PoolConfigModel:
         pools = await self.pools()
         pool_conf: list[MinerPoolConfig] = []
         for pool in pools:
             pool_conf.append(MinerPoolConfig(url=pool.url, user=pool.user))
-        return PoolConfig(pool_conf)
+        return PoolConfigModel(pool_conf)

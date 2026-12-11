@@ -11,7 +11,7 @@ from .models import (
     MinerConfigModel,
     MinerPoolModel,
     NetworkInfoModel,
-    PoolConfig,
+    PoolConfigModel,
     SummaryModel,
     SystemInfoModel,
     VersionInfoModel,
@@ -107,7 +107,7 @@ class MinerConfig(MinerConfigModel):
     # electric_price: str = Field(serialization_alias="electricPrice", validation_alias="xk-h3x-electric-price")
     # custom_expect_hashrate: str = Field(serialization_alias="CustomHashExpect", validation_alias="xk-h3x-custom-expect-hashrate")
     # custom_power_ratio_range: str = Field(serialization_alias="PoTValueRange", validation_alias="xk-h3x-custom-power-ratio-range")
-    pools: PoolConfig
+    pools: PoolConfigModel
 
 
 class MinerSummary(BaseModel):

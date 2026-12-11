@@ -75,11 +75,13 @@ class BaseClient(ABC):
         """Returns a list of available log files/archives from a miner."""
         self._unsupported("get_log_list")
 
-    async def download_logs(self, log_list: list[str] | None = None) -> ContentResponse:
+    async def download_logs(
+        self, _log_list: list[str] | None = None
+    ) -> ContentResponse:
         """Downloads a log file/archive from a miner."""
         self._unsupported("download_logs")
 
-    async def blink(self, enabled: bool) -> APIObject:
+    async def blink(self, _enabled: bool) -> APIObject:
         """Locates a miner by blinking its LED."""
         self._unsupported("blink")
 
@@ -109,26 +111,26 @@ class BaseClient(ABC):
 
     async def update_firmware(
         self,
-        firmware: bytes,
-        filename: str,
-        keep_settings: bool,
+        _firmware: bytes,
+        _filename: str,
+        _keep_settings: bool,
     ) -> APIObject:
         """Updates the firmware image of a miner. keep_settings is passed to keep the current configuration after update (if supported)."""
         self._unsupported("update_firmware")
 
     async def update_passwd(
         self,
-        old_passwd: str,
-        new_passwd: str,
+        _old_passwd: str,
+        _new_passwd: str,
     ) -> APIObject:
         """Updates the login password of a miner."""
         self._unsupported("password update")
 
     async def update_pool_conf(
         self,
-        urls: list[str],
-        users: list[str],
-        passwds: list[str],
+        _urls: list[str],
+        _users: list[str],
+        _passwds: list[str],
     ) -> APIObject:
         """Updates the pool configuration of a miner."""
         self._unsupported("pool configuration update")

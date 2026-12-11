@@ -8,9 +8,12 @@ from typing import Any, ClassVar, TypeAlias
 from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 APIObject: TypeAlias = dict[str, Any]
+"""Raw miner API response as a dict."""
 
 
 class ContentResponse(BaseModel):
+    """Represents a plain-text response from a miner."""
+
     text: str
     raw: bytes = b""
     filename: str | None = None
@@ -23,14 +26,17 @@ class ActionResult(BaseModel):
 
 
 class MinerPoolConfig(BaseModel):
+    """Represents one miner pool from a configuration."""
+
     model_config: ClassVar[ConfigDict] = ConfigDict(populate_by_name=True)
+
     url: str = ""
     user: str = ""
     pwd: str = Field(default="", alias="pass")
 
 
-class PoolConfig(RootModel[list[MinerPoolConfig]]):
-    pass
+class PoolConfigModel(RootModel[list[MinerPoolConfig]]):
+    """Represents a miner pool configuration as a list of `MinerPoolConfig`."""
 
 
 class BlinkStatusModel(BaseModel):
@@ -46,15 +52,15 @@ class RawModel(BaseModel):
 
 
 class SystemInfoModel(RawModel):
-    pass
+    """Raw model alias for system info responses."""
 
 
 class VersionInfoModel(RawModel):
-    pass
+    """Raw model alias for version info responses."""
 
 
 class NetworkInfoModel(RawModel):
-    pass
+    """Raw model alias for network info responses."""
 
 
 class MinerStatusModel(RawModel):
@@ -62,15 +68,15 @@ class MinerStatusModel(RawModel):
 
 
 class SummaryModel(RawModel):
-    pass
+    """Raw model alias for summary responses."""
 
 
 class MinerConfigModel(RawModel):
-    pass
+    """Raw model alias for miner configuration responses."""
 
 
 class MinerPoolModel(RawModel):
-    pass
+    """Raw model alias for miner pool metric responses."""
 
 
 class MinerPasswdConfigModel(RawModel):

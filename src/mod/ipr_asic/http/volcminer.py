@@ -18,7 +18,7 @@ from mod.ipr_asic.errors import (
     FailedConnectionError,
 )
 from mod.ipr_asic.protocol.http import BaseHTTPClient
-from mod.ipr_asic.schemas.models import APIObject, ContentResponse, PoolConfig
+from mod.ipr_asic.schemas.models import APIObject, ContentResponse, PoolConfigModel
 from mod.ipr_asic.schemas.volcminer import (
     ActionResult,
     MinerConfig,
@@ -210,7 +210,7 @@ class VolcminerHTTPClient(BaseHTTPClient):
         resp = await self.summary()
         return resp.pools.pool_dtls
 
-    async def get_pool_conf(self) -> PoolConfig:
+    async def get_pool_conf(self) -> PoolConfigModel:
         resp = await self.get_miner_conf()
         return resp.pools
 
