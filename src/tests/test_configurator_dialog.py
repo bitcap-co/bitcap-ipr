@@ -440,7 +440,7 @@ class TestConfiguratorDock(unittest.TestCase):
                 finally:
                     controller.notification_requested.disconnect(connection)
                 self.assertEqual(
-                    notices, [("Status :: Failed action: no checked miners.", 5000)]
+                    notices, [("Status :: Failed action: no selected miners.", 5000)]
                 )
 
     def test_disabling_table_hides_dock_and_disables_menu_action(self) -> None:
