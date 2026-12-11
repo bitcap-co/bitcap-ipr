@@ -10,8 +10,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ui import Ui_IPRAbout
-from ui.widgets import IPRTitlebar, SvgLabel
+from ... import Ui_IPRAbout
+from ..svglabel import SvgLabel
+from .titlebar import IPRTitlebar
 
 
 class IPRAbout(QDialog, Ui_IPRAbout):
@@ -23,11 +24,11 @@ class IPRAbout(QDialog, Ui_IPRAbout):
         self.setWindowTitle(self._title_str)
 
         self.title_bar: IPRTitlebar = IPRTitlebar(self, self._title_str, ["close"])
-        self.title_bar.close_button.clicked.connect(self.window().close)
+        _ = self.title_bar.close_button.clicked.connect(self.window().close)
         title_bar_widget = self.titleBarWidget.layout()
         if title_bar_widget:
             title_bar_widget.addWidget(self.title_bar)
-        self.acceptButton.clicked.connect(self.window().close)
+        _ = self.acceptButton.clicked.connect(self.window().close)
 
         central_widget = self.centralWidget.layout()
         if central_widget:

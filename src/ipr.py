@@ -46,9 +46,6 @@ from qasync import asyncSlot
 
 import ui.resources  # noqa F401
 from config import IPRConfig
-from iprabout import IPRAbout
-from iprconfigurator import IPRConfigurator
-from iprconfirmation import IPRConfirmation
 from mod.ipr_asic import ASICClient
 from mod.ipr_asic import settings as api_settings
 from mod.ipr_asic.data import MinerData, MinerType
@@ -69,6 +66,9 @@ from ui.widgets import (
     FirmwareConfiguratorWidgets,
     IDTablePresetController,
     IDTablePresetWidgets,
+    IPRAbout,
+    IPRConfigurator,
+    IPRConfirmation,
     IPRMenubar,
     IPRMessage,
     IPRPresetSelector,
@@ -117,7 +117,7 @@ class IPR(QMainWindow, Ui_MainWindow):
     def __init__(self, stored: IPRConfig):
         logger.info(" start IPR() init.")
         super().__init__(flags=Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint)
-        self._quitting = False
+        self._quitting: bool = False
         self.setupUi(self)
         self.verticalLayout.removeWidget(self.topBar)
         self.setMenuWidget(self.topBar)

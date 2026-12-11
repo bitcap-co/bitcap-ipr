@@ -7,8 +7,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QIcon, QPixmap
 from PySide6.QtWidgets import QApplication, QDialog, QLineEdit
 
-from ui import Ui_IPRConfirmation
-from ui.widgets import IPRTitlebar
+from ... import Ui_IPRConfirmation
+from .titlebar import IPRTitlebar
 
 
 class IPRConfirmation(QDialog, Ui_IPRConfirmation):
@@ -20,20 +20,20 @@ class IPRConfirmation(QDialog, Ui_IPRConfirmation):
         self.title_bar: IPRTitlebar = IPRTitlebar(
             self, "IP Confirmation", ["min", "close"]
         )
-        self.title_bar.minimize_button.clicked.connect(self.window().showMinimized)
-        self.title_bar.close_button.clicked.connect(self.window().hide)
+        _ = self.title_bar.minimize_button.clicked.connect(self.window().showMinimized)
+        _ = self.title_bar.close_button.clicked.connect(self.window().hide)
         title_bar_widget = self.titleBarWidget.layout()
         if title_bar_widget:
             title_bar_widget.addWidget(self.title_bar)
-        self.acceptButton.clicked.connect(self.window().hide)
+        _ = self.acceptButton.clicked.connect(self.window().hide)
 
         self.labelRecvAtLogo.setPixmap(QPixmap(":theme/icons/rc/time.png"))
         self.labelIPLogo.setPixmap(QPixmap(":theme/icons/rc/wifi.png"))
         self.labelMACLogo.setPixmap(QPixmap(":theme/icons/rc/stack.png"))
         self.labelASICLogo.setPixmap(QPixmap(":theme/icons/rc/miner.png"))
-        self._create_copy_action(self.lineIPField)
-        self._create_copy_action(self.lineMACField)
-        self._create_copy_action(self.lineASICField)
+        _ = self._create_copy_action(self.lineIPField)
+        _ = self._create_copy_action(self.lineMACField)
+        _ = self._create_copy_action(self.lineASICField)
 
         self.actionOpenDashboard: QAction = self._create_open_action(self.lineIPField)
 
@@ -43,7 +43,7 @@ class IPRConfirmation(QDialog, Ui_IPRConfirmation):
             QLineEdit.ActionPosition.TrailingPosition,
         )
         copy_action.setToolTip("Copy content")
-        copy_action.triggered.connect(lambda: self._copy_text(lineEdit))
+        _ = copy_action.triggered.connect(lambda: self._copy_text(lineEdit))
         return copy_action
 
     def _copy_text(self, lineEdit: QLineEdit):

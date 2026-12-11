@@ -3,6 +3,9 @@
 # This file is part of bitcap-ipr
 # Licensed under the GNU General Public License v3.0; see LICENSE
 
+from .about import IPRAbout
+from .configurator import IPRConfigurator
+from .confirmation import IPRConfirmation
 from .idtable import (
     COL_FWVERSION,
     COL_IP,
@@ -66,6 +69,9 @@ __all__ = [
     "IDTableExportDialog",
     "IDTablePresetController",
     "IDTablePresetWidgets",
+    "IPRAbout",
+    "IPRConfigurator",
+    "IPRConfirmation",
     "IPRFilterProxyModel",
     "IPRMenubar",
     "IPRMessage",

@@ -27,8 +27,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ui.Configurator import Ui_Configurator
-from ui.widgets import IPRTitlebar
+from ... import Ui_Configurator
+from .titlebar import IPRTitlebar
 
 DOCK_MIME = "application/x-bitcap-configurator-dock"
 

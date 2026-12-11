@@ -4,10 +4,12 @@
 # Licensed under the GNU General Public License v3.0; see LICENSE
 
 from .About import Ui_IPRAbout
+from .Configurator import Ui_Configurator
 from .Confirmation import Ui_IPRConfirmation
 from .MainWindow import Ui_MainWindow
 
 __all__ = [
+    "Ui_Configurator",
     "Ui_IPRAbout",
     "Ui_IPRConfirmation",
     "Ui_MainWindow",
