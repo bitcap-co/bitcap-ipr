@@ -415,6 +415,22 @@ QTableView::item:!selected:hover {
   background-color: #5c9dff;
 }
 
+QTableView::indicator {
+  margin-left: 2px;
+  height: 14px;
+  width: 14px;
+}
+
+QTableView::indicator:unchecked {
+  background-color: #151d28;
+  border: 1px solid #434343;
+}
+
+QTableView::indicator:checked {
+  background-color: #92beff;
+  border: 1px solid #434343;
+}
+
 QScrollArea QWidget QWidget#scrollAPI,
 QWidget#scrollGeneral,
 QWidget#scrollLogs
@@ -783,4 +799,9 @@ QFrame#minerControlPopup QPushButton:hover {
 QFrame#minerControlPopup QPushButton:pressed {
   background-color: #3183ff;
   color: #FFFFFF;
+}
+
+QFrame#minerControlPopup QPushButton:disabled {
+  background-color: #383e46;
+  color: #828282;
 }

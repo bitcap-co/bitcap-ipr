@@ -37,9 +37,10 @@ from mod.ipr_asic.schemas.antminer import VersionInfo as AntminerVersionInfo
 from ..message import IPRMessage
 from .action_controller import MinerActionController
 from .controller import IPRTableController
-from .model import COL_IP
 
 logger = logging.getLogger(__name__)
+
+MAX_CONFIGURATOR_MINERS = 10
 
 AuthProvider = Callable[[MinerType], str | None]
 PresetWriter = Callable[[], object]
@@ -188,11 +189,21 @@ class MinerConfiguratorController(QObject):
             return False
         return True
 
+    def _limit_targets(self, rows: list[int]) -> list[int]:
+        if len(rows) <= MAX_CONFIGURATOR_MINERS:
+            return rows
+        self.notification_requested.emit(
+            f"Status :: Configuration Limit Reached: truncated to first {MAX_CONFIGURATOR_MINERS} of {len(rows)} "
+            "selected miners in source-table order.",
+            5000,
+        )
+        return rows[:MAX_CONFIGURATOR_MINERS]
+
     def update_alternative_passwords(self) -> None:
-        rows = self._table_controller.selected_source_rows(COL_IP)
+        rows = self._limit_targets(self._table_controller.checked_source_rows())
         if not rows:
             self.notification_requested.emit(
-                "Status :: Failed action: no selected IPs.", 5000
+                "Status :: Failed action: no selected miners.", 5000
             )
             return
         if not self.validate_password_fields():
@@ -267,7 +278,9 @@ class MinerConfiguratorController(QObject):
         )
 
     def update_miner_pools(self, rows: list[int]) -> None:
-        self._action_controller.schedule(self._update_miner_pools(rows))
+        self._action_controller.schedule(
+            self._update_miner_pools(self._limit_targets(rows))
+        )
 
     async def _update_miner_pools(self, rows: list[int]) -> None:
         pools = self._widgets.pools
@@ -309,14 +322,16 @@ class MinerConfiguratorController(QObject):
 
     def update_miner_passwords(self) -> None:
         rows = self._table_controller.selected_source_rows_for_action(
-            "update_miner_passwds", column=COL_IP
+            "update_miner_passwds"
         )
         if not rows:
             self.notification_requested.emit(
-                "Status :: Failed action: no selected IPs.", 5000
+                "Status :: Failed action: no selected miners.", 5000
             )
             return
-        self._action_controller.schedule(self._update_miner_passwords(rows))
+        self._action_controller.schedule(
+            self._update_miner_passwords(self._limit_targets(rows))
+        )
 
     async def _update_miner_passwords(self, rows: list[int]) -> None:
         password_widgets = self._widgets.passwords
@@ -381,11 +396,11 @@ class MinerConfiguratorController(QObject):
 
     def update_miner_firmware(self) -> None:
         rows = self._table_controller.selected_source_rows_for_action(
-            "update_miner_firmware", column=COL_IP
+            "update_miner_firmware"
         )
         if not rows:
             self.notification_requested.emit(
-                "Status :: Failed action: no selected IPs.", 5000
+                "Status :: Failed action: no selected miners.", 5000
             )
             return
 
@@ -399,6 +414,7 @@ class MinerConfiguratorController(QObject):
             )
             return
 
+        rows = self._limit_targets(rows)
         warning = ""
         if (
             isinstance(firmware, BitmainLegacyFirmwareImage)
@@ -411,7 +427,7 @@ class MinerConfiguratorController(QObject):
         confirm = IPRMessage(
             self._widgets.dock,
             "Confirm Miner Firmware Update",
-            f"Update firmware for selected {len(rows)} miner(s) using "
+            f"Update firmware for {len(rows)} checked miner(s) using "
             + f"{firmware_path.name!r}?{warning}",
             action_text="Update Firmware",
         )

@@ -15,13 +15,15 @@ from PySide6.QtCore import (
     QObject,
     QPersistentModelIndex,
     Qt,
+    Signal,
 )
 from PySide6.QtNetwork import QHostAddress
 
 from mod.ipr_asic.data import MinerData, model_identity
 
-# action columns (icon-only, no underlying MinerData field)
-COL_ACTION = 0
+# Transient checkbox; not backed by a MinerData field.
+COL_SELECT = 0
+
 # first data column / default sort column
 COL_RECV_AT = 1
 
@@ -71,7 +73,7 @@ def format_duration(total_seconds: int) -> str:
     return f"{days}d {hours}h {minutes}m {seconds}s"
 
 
-# index in this list == column index - 1 (the action column occupies 0)
+# index in this list == column index - 1 (the selection column occupies 0)
 COLUMNS: list[Column] = [
     Column(
         header="RECV AT",
@@ -137,17 +139,15 @@ COLUMNS: list[Column] = [
     Column(header="PLATFORM", field="platform", filterable=True),
 ]
 
-# full header row including the action column
+# full header row including the selection column
 HEADERS = [""] + [c.header for c in COLUMNS]
-ACTION_COLUMN_COUNT = 1
+
 COLUMN_COUNT = len(HEADERS)
 
 
 def configurable_columns() -> list[tuple[int, Column]]:
     """Return persistable data columns and their view indexes."""
-    return [
-        (index + ACTION_COLUMN_COUNT, column) for index, column in enumerate(COLUMNS)
-    ]
+    return list(enumerate(COLUMNS, start=COL_RECV_AT))
 
 
 def default_hidden_columns() -> set[str]:
@@ -183,16 +183,14 @@ COL_USER = _field_column("username")
 COL_FWVERSION = _field_column("fw_version")
 
 # view column indices that expose a header filter dropdown
-FILTERABLE_COLUMNS: set[int] = {
-    i + ACTION_COLUMN_COUNT for i, c in enumerate(COLUMNS) if c.filterable
-}
+FILTERABLE_COLUMNS: set[int] = {i for i, c in configurable_columns() if c.filterable}
 
 
 def _column_for(section: int) -> Column | None:
-    """Map a view column index to its ``Column`` spec (None for action cols)."""
-    if section < ACTION_COLUMN_COUNT:
+    """Map a view column index to its ``Column`` spec (None for the selection column)."""
+    if section < COL_RECV_AT:
         return None
-    return COLUMNS[section - ACTION_COLUMN_COUNT]
+    return COLUMNS[section - COL_RECV_AT]
 
 
 def filter_key_for_column(section: int) -> Callable[[str], str]:
@@ -201,9 +199,12 @@ def filter_key_for_column(section: int) -> Callable[[str], str]:
 
 
 class IPRTableModel(QAbstractTableModel):
+    checks_changed: Signal = Signal()
+
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self._rows: list[MinerData] = []
+        self._checked_rows: set[int] = set()
 
     @override
     def rowCount(
@@ -224,11 +225,11 @@ class IPRTableModel(QAbstractTableModel):
         orientation: Qt.Orientation,
         role: int = Qt.ItemDataRole.DisplayRole,
     ) -> str | None:
-        if (
-            orientation == Qt.Orientation.Horizontal
-            and role == Qt.ItemDataRole.DisplayRole
-        ):
-            return HEADERS[section]
+        if orientation == Qt.Orientation.Horizontal:
+            if role == Qt.ItemDataRole.DisplayRole:
+                return HEADERS[section]
+            if section == COL_SELECT and role == Qt.ItemDataRole.ToolTipRole:
+                return "Check miners to select them for actions"
         return None
 
     @override
@@ -236,6 +237,8 @@ class IPRTableModel(QAbstractTableModel):
         if not index.isValid():
             return Qt.ItemFlag.NoItemFlags
         flags = Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
+        if index.column() == COL_SELECT:
+            return flags | Qt.ItemFlag.ItemIsUserCheckable
         col = _column_for(index.column())
         if col is not None and col.editable:
             flags |= Qt.ItemFlag.ItemIsEditable
@@ -252,19 +255,28 @@ class IPRTableModel(QAbstractTableModel):
         miner = self._rows[index.row()]
         col = _column_for(index.column())
 
+        if col is None:
+            if role == Qt.ItemDataRole.ToolTipRole:
+                return (
+                    "Click the checkbox or press Space to toggle this miner for actions"
+                )
+            if role == Qt.ItemDataRole.CheckStateRole:
+                return (
+                    Qt.CheckState.Checked
+                    if index.row() in self._checked_rows
+                    else Qt.CheckState.Unchecked
+                )
+            return None
+
         if role == IPR_SORT_ROLE:
-            if col is None:
-                return index.row()  # action cols: stable by insertion order
             if col.sort_key is not None:
                 return col.sort_key(miner)
             return self._display(miner, col)
 
         if role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole):
-            if col is None:
-                return None  # action columns render via the delegate, no text
             return self._display(miner, col)
 
-        if role == Qt.ItemDataRole.ToolTipRole and col is not None:
+        if role == Qt.ItemDataRole.ToolTipRole:
             return col.tooltip
 
         return None
@@ -276,7 +288,30 @@ class IPRTableModel(QAbstractTableModel):
         value: Any,
         role: int = Qt.ItemDataRole.EditRole,
     ) -> bool:
-        if role != Qt.ItemDataRole.EditRole or not index.isValid():
+        if (
+            not index.isValid()
+            or index.model() is not self
+            or index.row() >= len(self._rows)
+        ):
+            return False
+        if index.column() == COL_SELECT and role == Qt.ItemDataRole.CheckStateRole:
+            if value in (Qt.CheckState.Checked, Qt.CheckState.Checked.value):
+                checked = True
+            elif value in (Qt.CheckState.Unchecked, Qt.CheckState.Unchecked.value):
+                checked = False
+            else:
+                return False
+            row = index.row()
+            if checked == (row in self._checked_rows):
+                return True
+            if checked:
+                self._checked_rows.add(row)
+            else:
+                self._checked_rows.remove(row)
+            self.dataChanged.emit(index, index, [role])
+            self.checks_changed.emit()
+            return True
+        if role != Qt.ItemDataRole.EditRole:
             return False
         col = _column_for(index.column())
         if col is None or not col.editable:
@@ -296,6 +331,19 @@ class IPRTableModel(QAbstractTableModel):
         if col.field == "uptime":
             return format_duration(int(value))
         return str(value)
+
+    def checked_source_rows(self) -> list[int]:
+        """Return checked row indexes in ascending source order, including hidden rows."""
+        return sorted(self._checked_rows)
+
+    def clear_checks(self) -> None:
+        if not self._checked_rows:
+            return
+        first = self.index(min(self._checked_rows), COL_SELECT)
+        last = self.index(max(self._checked_rows), COL_SELECT)
+        self._checked_rows.clear()
+        self.dataChanged.emit(first, last, [Qt.ItemDataRole.CheckStateRole])
+        self.checks_changed.emit()
 
     def miner_at(self, row: int) -> MinerData:
         """Return the MinerData for a *source* row (caller maps proxy->source)."""
@@ -344,7 +392,7 @@ class IPRTableModel(QAbstractTableModel):
     def update_row(self, row: int, miner: MinerData) -> None:
         """In-place refresh (e.g. from polling) — emits dataChanged for the row."""
         self._rows[row] = miner
-        top = self.index(row, 0)
+        top = self.index(row, COL_RECV_AT)
         bottom = self.index(row, COLUMN_COUNT - 1)
         self.dataChanged.emit(top, bottom)
 
@@ -365,7 +413,11 @@ class IPRTableModel(QAbstractTableModel):
     def clear(self) -> None:
         self.beginResetModel()
         self._rows.clear()
+        had_checks = bool(self._checked_rows)
+        self._checked_rows.clear()
         self.endResetModel()
+        if had_checks:
+            self.checks_changed.emit()
 
     def export_rows(self) -> list[MinerData]:
         return list(self._rows)

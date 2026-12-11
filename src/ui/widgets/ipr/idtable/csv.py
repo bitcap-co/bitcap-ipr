@@ -100,7 +100,8 @@ def parse_miner_csv(text: str) -> list[MinerData]:
         if reader.fieldnames is None:
             return []
         fields = {_field_name(header) for header in reader.fieldnames}
-        if not fields.intersection(MinerData.model_fields):
+        miner_fields = fields.intersection(MinerData.model_fields)
+        if not miner_fields:
             raise MinerCSVError("CSV does not contain any supported miner columns")
 
         miners: list[MinerData] = []
@@ -110,7 +111,9 @@ def parse_miner_csv(text: str) -> list[MinerData]:
                 for header, value in row.items()
                 if header is not None
             }
-            if not any(value not in (None, "") for value in normalized.values()):
+            if not any(
+                normalized.get(field) not in (None, "") for field in miner_fields
+            ):
                 continue
             miners.append(miner_from_mapping(normalized))
         return miners

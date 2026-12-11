@@ -72,6 +72,11 @@ class TestMinerCSV(unittest.TestCase):
         self.assertEqual(len(miners), 1)
         self.assertEqual(miners[0].ip, "10.0.0.1")
 
+    def test_selection_column_is_not_miner_data(self) -> None:
+        miners = parse_miner_csv("SELECT,IP\nchecked,\nchecked,10.0.0.1\n")
+
+        self.assertEqual([miner.ip for miner in miners], ["10.0.0.1"])
+
     def test_parse_rejects_csv_without_miner_columns(self) -> None:
         with self.assertRaises(MinerCSVError):
             parse_miner_csv("NAME,VALUE\nexample,1\n")

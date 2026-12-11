@@ -41,7 +41,6 @@ from utils import get_miner_log_dir
 
 from .contextmenu import IPRTableContextMenu
 from .csv import MinerCSVError, parse_miner_csv, serialize_csv
-from .delegate import IPRActionDelegate
 from .export_dialog import (
     ExportColumnScope,
     ExportRowScope,
@@ -51,10 +50,10 @@ from .export_dialog import (
 from .filterpopup import ColumnFilterPopup
 from .header import FilterHeaderView
 from .model import (
-    COL_ACTION,
     COL_FWVERSION,
     COL_IP,
     COL_RECV_AT,
+    COL_SELECT,
     COL_SERIAL,
     COL_URL,
     COL_USER,
@@ -84,7 +83,8 @@ class IPRTableController(QObject):
 
     notification_requested: Signal = Signal(str, int)
     dashboard_requested: Signal = Signal(str, object)
-    miner_action_requested: Signal = Signal(int)
+
+    action_scope_changed: Signal = Signal()
     bulk_miner_action_requested: Signal = Signal(str, object)
     pool_retrieval_requested: Signal = Signal(int)
     pool_update_requested: Signal = Signal(object)
@@ -109,7 +109,6 @@ class IPRTableController(QObject):
         self.proxy: IPRFilterProxyModel = IPRFilterProxyModel(self)
         self.proxy.setSourceModel(self.model)
         self.header: FilterHeaderView = FilterHeaderView(self._table)
-        self.action_delegate: IPRActionDelegate = IPRActionDelegate(self._table)
         self._context_menu: IPRTableContextMenu = IPRTableContextMenu(self._window)
         self.filter_popup: ColumnFilterPopup | None = None
         self._sort_icons: dict[bool, QIcon] = {
@@ -130,8 +129,7 @@ class IPRTableController(QObject):
         self.header.set_filterable_columns(FILTERABLE_COLUMNS)
         self.header.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
 
-        self._table.setItemDelegateForColumn(COL_ACTION, self.action_delegate)
-        self._table.setColumnWidth(COL_ACTION, 15)
+        self._table.setColumnWidth(COL_SELECT, 28)
         self._table.setColumnWidth(COL_RECV_AT, 180)
         self._table.setColumnWidth(COL_SERIAL, 180)
         self._table.setColumnWidth(COL_URL, 400)
@@ -158,7 +156,14 @@ class IPRTableController(QObject):
         self._reset_view_button.setIcon(QIcon(":theme/icons/rc/clear.png"))
 
     def _connect_signals(self) -> None:
-        self.action_delegate.action_clicked.connect(self._request_miner_action)
+        self.model.checks_changed.connect(self.action_scope_changed.emit)
+        for signal in (
+            self.proxy.rowsInserted,
+            self.proxy.rowsRemoved,
+            self.proxy.modelReset,
+            self.proxy.layoutChanged,
+        ):
+            signal.connect(self._scope_changed)
         self._table.doubleClicked.connect(self._on_double_click)
         self.header.customContextMenuRequested.connect(self.toggle_column_at)
         self.header.filter_clicked.connect(self.open_column_filter)
@@ -166,6 +171,7 @@ class IPRTableController(QObject):
             self.toggle_row_at
         )
         self._text_filter.textChanged.connect(self.proxy.set_filter_text)
+        self._text_filter.textChanged.connect(self._scope_changed)
         self._sort_column.currentIndexChanged.connect(self.apply_sort)
         self._sort_order.toggled.connect(self.apply_sort)
         self._reset_view_button.clicked.connect(self.reset_view)
@@ -204,6 +210,9 @@ class IPRTableController(QObject):
         self._context_menu.contextActionTableResetView.triggered.connect(
             self.reset_view
         )
+
+    def _scope_changed(self, *_args: object) -> None:
+        self.action_scope_changed.emit()
 
     def _on_double_click(self, index: QModelIndex) -> None:
         column = index.column()
@@ -277,7 +286,7 @@ class IPRTableController(QObject):
         else:
             proxy_rows = list(range(self.proxy.rowCount()))
         return [
-            self.proxy.mapToSource(self.proxy.index(row, COL_ACTION)).row()
+            self.proxy.mapToSource(self.proxy.index(row, COL_SELECT)).row()
             for row in proxy_rows
         ]
 
@@ -398,15 +407,17 @@ class IPRTableController(QObject):
             f"Status :: Wrote table as .CSV to {directory}.", 3000
         )
 
-    def action_anchor(self, source_row: int) -> QPoint:
-        source_index = self.model.index(source_row, COL_ACTION)
-        proxy_index = self.proxy.mapFromSource(source_index)
-        rect = self._table.visualRect(proxy_index)
-        return self._table.viewport().mapToGlobal(rect.bottomLeft())
+    def checked_source_rows(self) -> list[int]:
+        return self.model.checked_source_rows()
 
-    def _request_miner_action(self, column: int, source_row: int) -> None:
-        if column == COL_ACTION:
-            self.miner_action_requested.emit(source_row)
+    def action_scope_counts(self) -> tuple[int, int, int]:
+        """Return checked total, checked but filtered out, and visible total."""
+        checked = self.checked_source_rows()
+        hidden = sum(
+            not self.proxy.mapFromSource(self.model.index(row, COL_SELECT)).isValid()
+            for row in checked
+        )
+        return len(checked), hidden, self.proxy.rowCount()
 
     def request_bulk_action(self, key: str) -> None:
         action = key.capitalize()
@@ -426,19 +437,19 @@ class IPRTableController(QObject):
         self.request_bulk_action("locate")
 
     def request_pool_retrieval(self, *_args: object) -> None:
-        rows = self.selected_source_rows(COL_IP)
+        rows = self.checked_source_rows()
         if not rows:
             self.notification_requested.emit(
-                "Status :: Failed action: no selected IPs.", 5000
+                "Status :: Failed action: no selected miners.", 5000
             )
             return
         self.pool_retrieval_requested.emit(rows[0])
 
     def request_pool_update(self, *_args: object) -> None:
-        rows = self.selected_source_rows_for_action("update_miner_pools", column=COL_IP)
+        rows = self.selected_source_rows_for_action("update_miner_pools")
         if not rows:
             self.notification_requested.emit(
-                "Status :: Failed action: no selected IPs.", 5000
+                "Status :: Failed action: no selected miners.", 5000
             )
             return
         self.pool_update_requested.emit(rows)
@@ -458,43 +469,33 @@ class IPRTableController(QObject):
         if not self.proxy.rowCount():
             return []
         selected = self._table.selectionModel().selectedIndexes()
-        if column is not None and column != COL_ACTION:
+        if column is not None:
             selected = [index for index in selected if index.column() == column]
         return [self.proxy.mapToSource(index).row() for index in selected]
 
     def selected_source_rows_for_action(
-        self, action: str, column: int | None = None
+        self, action: str, column: int = COL_IP
     ) -> list[int]:
-        if not self.proxy.rowCount():
-            return []
-        selected = self._table.selectionModel().selectedIndexes()
-        if column is not None and column != COL_ACTION:
-            selected = [index for index in selected if index.column() == column]
-        if not selected:
-            return []
-        selected_text = [str(index.data()) for index in selected]
-        logger.info(f"{action} : running action for {selected_text}...")
-        status = (
-            f"Status :: Running action: {action} for "
-            f"[{','.join(selected_text[0:3])}...]..."
-        )
-        self.notification_requested.emit(status, 3000)
-        return [self.proxy.mapToSource(index).row() for index in selected]
-
-    def action_target_rows(self, action: str) -> list[int]:
-        rows = self.proxy.rowCount()
+        """Report an explicit checked target set, never a visible-row fallback."""
+        rows = self.checked_source_rows()
         if not rows:
             return []
-        source_rows = self.selected_source_rows(COL_IP)
-        if source_rows:
-            selected = True
-        else:
-            selected = False
-            source_rows = [
-                self.proxy.mapToSource(self.proxy.index(row, COL_IP)).row()
-                for row in range(rows)
-            ]
-        scope = "selected" if selected else "all"
+        selected_text = [str(self.model.index(row, column).data()) for row in rows[:3]]
+        logger.info(f"{action} : running action for {selected_text}...")
+        status = (
+            f"Status :: Running action: {action} for [{','.join(selected_text)}...]..."
+        )
+        self.notification_requested.emit(status, 3000)
+        return rows
+
+    def action_target_rows(self, action: str) -> list[int]:
+        source_rows = self.checked_source_rows()
+        scope = "checked"
+        if not source_rows:
+            scope = "visible"
+            source_rows = self.export_source_rows(ExportRowScope.CURRENT_VIEW)
+        if not source_rows:
+            return []
         logger.info(
             f"{action} : running action for {len(source_rows)} ({scope}) miners..."
         )
@@ -526,7 +527,11 @@ class IPRTableController(QObject):
         if not rows:
             return
         output = ""
-        selected = self._table.selectionModel().selectedIndexes()
+        selected = [
+            index
+            for index in self._table.selectionModel().selectedIndexes()
+            if index.column() != COL_SELECT
+        ]
         for row in range(rows):
             row_indexes = [index for index in selected if index.row() == row]
             if not row_indexes:
@@ -535,8 +540,6 @@ class IPRTableController(QObject):
                 separator = "," if len(row_indexes) > 1 else ""
                 cell = row_indexes[index]
                 column = cell.column()
-                if column == COL_ACTION:
-                    continue
                 if column == COL_IP:
                     source_row = self.proxy.mapToSource(cell).row()
                     miner = self.model.miner_at(source_row)
@@ -620,6 +623,7 @@ class IPRTableController(QObject):
             labels = None
         self.proxy.set_column_filter(section, labels)
         self.header.set_active_columns(self.proxy.active_filter_columns())
+        self.action_scope_changed.emit()
 
     def apply_sort(self, *_args: object) -> None:
         column = self._sort_column.currentData()
@@ -642,6 +646,7 @@ class IPRTableController(QObject):
         self.proxy.clear_column_filters()
         self.header.set_active_columns(self.proxy.active_filter_columns())
         self.reset_sort()
+        self.action_scope_changed.emit()
 
     def clear(self) -> None:
         self.reset_view()

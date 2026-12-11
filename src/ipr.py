@@ -301,9 +301,10 @@ class IPR(QMainWindow, Ui_MainWindow):
             ),
         )
         _ = self.action_controller.notification_requested.connect(self.notify)
-        _ = self.table_controller.miner_action_requested.connect(
-            self.action_controller.open_miner_control
+        _ = self.table_controller.action_scope_changed.connect(
+            self._update_action_scope
         )
+        self._update_action_scope()
         _ = self.table_controller.bulk_miner_action_requested.connect(
             self.action_controller.dispatch_bulk_control
         )
@@ -613,6 +614,9 @@ class IPR(QMainWindow, Ui_MainWindow):
         self.labelIPRLogo.setPixmap(QPixmap(":rc/img/scalable/BitCapIPRCenterLogo.svg"))
 
         # action center
+        _ = self.btnClearMinerSelection.clicked.connect(
+            self.table_controller.model.clear_checks
+        )
         self.btnBulkRefresh.setIcon(QIcon(":theme/icons/rc/refresh.png"))
         _ = self.btnBulkRefresh.clicked.connect(
             self.table_controller.request_bulk_refresh
@@ -629,6 +633,7 @@ class IPR(QMainWindow, Ui_MainWindow):
         _ = self.btnBulkConfig.clicked.connect(
             lambda: self.configurator_controller.set_visible(True)
         )
+        self.btnClearMinerSelection.setIcon(QIcon(":theme/icons/rc/clear.png"))
 
         # configuration control signals
         _ = self.pushIPRCancelConfig.clicked.connect(self.update_stacked_widget)
@@ -1324,6 +1329,21 @@ class IPR(QMainWindow, Ui_MainWindow):
         else:
             self.comboOnWindowClose.setCurrentIndex(0)
             self.comboOnWindowClose.setEnabled(False)
+
+    def _update_action_scope(self) -> None:
+        checked, hidden, visible = self.table_controller.action_scope_counts()
+        if checked:
+            scope = f"{checked} selected"
+            if hidden:
+                scope += f" ({hidden} hidden)"
+        elif visible:
+            scope = f"All {visible} visible" if visible > 1 else "1 visible miner"
+        else:
+            scope = "No visible miners"
+        self.labelActionScope.setText(scope)
+        self.btnClearMinerSelection.setEnabled(bool(checked))
+        for button in (self.btnBulkRefresh, self.btnBulkLocate, self.btnBulkControl):
+            button.setEnabled(bool(checked or visible))
 
     def toggle_table_settings(self, enabled: bool):
         self.menu_bar.actionEnableLiveCapture.setEnabled(enabled)
