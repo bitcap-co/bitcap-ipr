@@ -25,9 +25,11 @@ from PySide6.QtGui import (
     QAction,
     QCursor,
     QDesktopServices,
+    QHideEvent,
     QIcon,
     QPixmap,
     QShowEvent,
+    QWindowStateChangeEvent,
 )
 from PySide6.QtWidgets import (
     QApplication,
@@ -45,6 +47,7 @@ from qasync import asyncSlot
 import ui.resources  # noqa F401
 from config import IPRConfig
 from iprabout import IPRAbout
+from iprconfigurator import IPRConfigurator
 from iprconfirmation import IPRConfirmation
 from mod.ipr_asic import ASICClient
 from mod.ipr_asic import settings as api_settings
@@ -114,7 +117,10 @@ class IPR(QMainWindow, Ui_MainWindow):
     def __init__(self, stored: IPRConfig):
         logger.info(" start IPR() init.")
         super().__init__(flags=Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint)
+        self._quitting = False
         self.setupUi(self)
+        self.verticalLayout.removeWidget(self.topBar)
+        self.setMenuWidget(self.topBar)
         self._app_instance: QCoreApplication | None = QApplication.instance()
         self._central_widget: QWidget | None = self.centralWidget()
         # frameless-window edge/corner resizing: a global event filter hit-tests
@@ -131,6 +137,7 @@ class IPR(QMainWindow, Ui_MainWindow):
 
         self.config: IPRConfig = stored
         self.aboutDialog: IPRAbout | None = None
+        self.configurator: IPRConfigurator
         self.confirms: list[IPRConfirmation] = []
         self._processing_report_ips: set[str] = set()
         self._report_processing_lock: asyncio.Lock = asyncio.Lock()
@@ -294,9 +301,10 @@ class IPR(QMainWindow, Ui_MainWindow):
             ),
         )
         _ = self.action_controller.notification_requested.connect(self.notify)
-        _ = self.table_controller.miner_action_requested.connect(
-            self.action_controller.open_miner_control
+        _ = self.table_controller.action_scope_changed.connect(
+            self._update_action_scope
         )
+        self._update_action_scope()
         _ = self.table_controller.bulk_miner_action_requested.connect(
             self.action_controller.dispatch_bulk_control
         )
@@ -456,19 +464,19 @@ class IPR(QMainWindow, Ui_MainWindow):
         _ = self.toolIPRDSocketStatus.pressed.connect(self.show_iprd_socket_status)
 
         # configurator
-        self.configurator.hide()
+        self.configurator = dock = IPRConfigurator(self)
         # pool configurator
         self.actionTogglePoolPasswd: QAction = self.create_passwd_toggle_action(
-            self.linePoolPasswd
+            dock.linePoolPasswd
         )
         self.actionTogglePoolPasswd2: QAction = self.create_passwd_toggle_action(
-            self.linePoolPasswd_2
+            dock.linePoolPasswd_2
         )
         self.actionTogglePoolPasswd3: QAction = self.create_passwd_toggle_action(
-            self.linePoolPasswd_3
+            dock.linePoolPasswd_3
         )
         self.pool_selector: IPRPresetSelector = IPRPresetSelector(combo_max_width=280)
-        pool_preset_layout = self.poolSelector.layout()
+        pool_preset_layout = dock.poolSelector.layout()
         if pool_preset_layout:
             pool_preset_layout.addWidget(self.pool_selector)
         self.comboPoolPreset: QComboBox = self.pool_selector.combo
@@ -477,64 +485,72 @@ class IPR(QMainWindow, Ui_MainWindow):
             config=self.config,
             widgets=PoolPresetWidgets(
                 selector=self.pool_selector,
-                urls=(self.linePoolURL, self.linePoolURL_2, self.linePoolURL_3),
-                users=(self.linePoolUser, self.linePoolUser_2, self.linePoolUser_3),
+                urls=(dock.linePoolURL, dock.linePoolURL_2, dock.linePoolURL_3),
+                users=(
+                    dock.linePoolUser,
+                    dock.linePoolUser_2,
+                    dock.linePoolUser_3,
+                ),
                 passwords=(
-                    self.linePoolPasswd,
-                    self.linePoolPasswd_2,
-                    self.linePoolPasswd_3,
+                    dock.linePoolPasswd,
+                    dock.linePoolPasswd_2,
+                    dock.linePoolPasswd_3,
                 ),
             ),
         )
         _ = self.pool_preset_controller.notification_requested.connect(self.notify)
-        _ = self.actionIPRSavePreset.clicked.connect(self.pool_preset_controller.save)
-        _ = self.actionIPRClearPreset.clicked.connect(
+        _ = dock.actionIPRSavePreset.clicked.connect(self.pool_preset_controller.save)
+        _ = dock.actionIPRClearPreset.clicked.connect(
             self.pool_preset_controller.clear_fields
         )
         # password configurator
         self.actionToggleConfigCurrentPasswd: QAction = (
-            self.create_passwd_toggle_action(self.linePasswdCurrent)
+            self.create_passwd_toggle_action(dock.linePasswdCurrent)
         )
         self.actionToggleConfigNewPasswd: QAction = self.create_passwd_toggle_action(
-            self.linePasswdNew
+            dock.linePasswdNew
         )
         self.actionToggleConfigConfirmPasswd: QAction = (
-            self.create_passwd_toggle_action(self.linePasswdConfirm)
+            self.create_passwd_toggle_action(dock.linePasswdConfirm)
         )
-        _ = self.checkUseNonDefaultPasswd.toggled.connect(
-            lambda: self.linePasswdCurrent.setEnabled(
-                self.checkUseNonDefaultPasswd.isChecked()
+        _ = dock.checkUseNonDefaultPasswd.toggled.connect(
+            lambda: dock.linePasswdCurrent.setEnabled(
+                dock.checkUseNonDefaultPasswd.isChecked()
             )
         )
         self.configurator_controller: MinerConfiguratorController = (
             MinerConfiguratorController(
                 parent=self,
                 widgets=MinerConfiguratorWidgets(
-                    panel=self.configurator,
-                    tabs=self.tabConfigurator,
+                    dock=dock,
+                    tabs=dock.tabConfigurator,
                     show_action=self.menu_bar.actionShowConfigurator,
                     get_pool_action=self.menu_bar.actionConfiguratorGetPoolConfig,
                     set_pool_action=self.menu_bar.actionConfiguratorSetPoolFromPreset,
                     pools=PoolConfiguratorWidgets(
                         preset=self.comboPoolPreset,
-                        urls=(self.linePoolURL, self.linePoolURL_2, self.linePoolURL_3),
+                        urls=(
+                            dock.linePoolURL,
+                            dock.linePoolURL_2,
+                            dock.linePoolURL_3,
+                        ),
                         users=(
-                            self.linePoolUser,
-                            self.linePoolUser_2,
-                            self.linePoolUser_3,
+                            dock.linePoolUser,
+                            dock.linePoolUser_2,
+                            dock.linePoolUser_3,
                         ),
                         passwords=(
-                            self.linePoolPasswd,
-                            self.linePoolPasswd_2,
-                            self.linePoolPasswd_3,
+                            dock.linePoolPasswd,
+                            dock.linePoolPasswd_2,
+                            dock.linePoolPasswd_3,
                         ),
-                        automatic_worker_names=self.checkAutomaticWorkerNames,
+                        automatic_worker_names=dock.checkAutomaticWorkerNames,
                     ),
                     passwords=PasswordConfiguratorWidgets(
-                        current=self.linePasswdCurrent,
-                        new=self.linePasswdNew,
-                        confirm=self.linePasswdConfirm,
-                        use_non_default=self.checkUseNonDefaultPasswd,
+                        current=dock.linePasswdCurrent,
+                        new=dock.linePasswdNew,
+                        confirm=dock.linePasswdConfirm,
+                        use_non_default=dock.checkUseNonDefaultPasswd,
                         use_antminer_login=self.checkUseAntminerLogin,
                         alternatives={
                             MinerType.ANTMINER: self.lineAntminerPasswd,
@@ -551,9 +567,9 @@ class IPR(QMainWindow, Ui_MainWindow):
                         },
                     ),
                     firmware=FirmwareConfiguratorWidgets(
-                        firmware_path=self.lineSelectedFirmwarePath,
-                        enforce_compatibility=self.checkEnforceFirmwareCompatibility,
-                        keep_settings=self.checkFirmwareUpgradeKeepSettings,
+                        firmware_path=dock.lineSelectedFirmwarePath,
+                        enforce_compatibility=dock.checkEnforceFirmwareCompatibility,
+                        keep_settings=dock.checkFirmwareUpgradeKeepSettings,
                     ),
                 ),
                 dependencies=MinerConfiguratorDependencies(
@@ -573,24 +589,24 @@ class IPR(QMainWindow, Ui_MainWindow):
             self.configurator_controller.update_miner_pools
         )
         _ = self.table_controller.configurator_visibility_requested.connect(
-            self.configurator_controller.set_enabled
+            self.configurator_controller.set_visible
         )
-        _ = self.btnConfiguratorCancel.clicked.connect(
-            self.configurator_controller.set_enabled
+        _ = dock.dismissed.connect(
+            lambda: self.configurator_controller.set_visible(False)
         )
-        _ = self.btnConfiguratorApply.clicked.connect(
+        _ = dock.btnConfiguratorApply.clicked.connect(
             self.configurator_controller.apply_configuration
         )
-        _ = self.actionIPRStoreAsAlternative.clicked.connect(
+        _ = dock.actionIPRStoreAsAlternative.clicked.connect(
             self.configurator_controller.update_alternative_passwords
         )
-        _ = self.actionSelectLocalFirmware.clicked.connect(
+        _ = dock.actionSelectLocalFirmware.clicked.connect(
             self.configurator_controller.update_firmware_path
         )
-        _ = self.actionResetFirmware.clicked.connect(
+        _ = dock.actionResetFirmware.clicked.connect(
             self.action_controller.reset_miner_firmware
         )
-        _ = self.actionRollbackFirmware.clicked.connect(
+        _ = dock.actionRollbackFirmware.clicked.connect(
             self.action_controller.rollback_miner_firmware
         )
 
@@ -598,6 +614,9 @@ class IPR(QMainWindow, Ui_MainWindow):
         self.labelIPRLogo.setPixmap(QPixmap(":rc/img/scalable/BitCapIPRCenterLogo.svg"))
 
         # action center
+        _ = self.btnClearMinerSelection.clicked.connect(
+            self.table_controller.model.clear_checks
+        )
         self.btnBulkRefresh.setIcon(QIcon(":theme/icons/rc/refresh.png"))
         _ = self.btnBulkRefresh.clicked.connect(
             self.table_controller.request_bulk_refresh
@@ -612,8 +631,9 @@ class IPR(QMainWindow, Ui_MainWindow):
         )
         self.btnBulkConfig.setIcon(QIcon(":theme/icons/rc/edit.png"))
         _ = self.btnBulkConfig.clicked.connect(
-            lambda: self.configurator_controller.set_enabled(True)
+            lambda: self.configurator_controller.set_visible(True)
         )
+        self.btnClearMinerSelection.setIcon(QIcon(":theme/icons/rc/clear.png"))
 
         # configuration control signals
         _ = self.pushIPRCancelConfig.clicked.connect(self.update_stacked_widget)
@@ -647,9 +667,6 @@ class IPR(QMainWindow, Ui_MainWindow):
 
         if self.menu_bar.actionEnableIDTable.isChecked():
             self.toggle_table_settings(True)
-
-        if self.menu_bar.actionShowConfigurator.isChecked():
-            self.configurator_controller.set_enabled(True)
 
         if self.menu_bar.actionAutoStartOnLaunch.isChecked():
             self.start_listen()
@@ -770,10 +787,18 @@ class IPR(QMainWindow, Ui_MainWindow):
     @override
     def changeEvent(self, event: QEvent) -> None:
         super().changeEvent(event)
-        if event.type() == QEvent.Type.WindowStateChange:
+        if isinstance(event, QWindowStateChangeEvent):
             title_bar: IPRTitlebar | None = getattr(self, "title_bar", None)
             if title_bar is not None:
                 title_bar.sync_maximize_button()
+            if hasattr(self, "configurator_controller"):
+                if not self.isMinimized():
+                    self.configurator.sync_docking_policy()
+                was_minimized = bool(event.oldState() & Qt.WindowState.WindowMinimized)
+                if self.isMinimized() and not was_minimized:
+                    self.configurator_controller.sync_visibility()
+                elif was_minimized and not self.isMinimized():
+                    self._restore_configurator_after_show()
         elif event.type() == QEvent.Type.ActivationChange and not self.isActiveWindow():
             # the resize cursor is an app-wide override set only while active
             # (see eventFilter); clear it on deactivation so a stale resize
@@ -786,10 +811,35 @@ class IPR(QMainWindow, Ui_MainWindow):
         if not self._snapping_enabled and CURR_PLATFORM.startswith("win"):
             self._enable_windows_snapping()
             self._snapping_enabled = True
+        self._restore_configurator_after_show()
+
+    def _restore_configurator_after_show(self) -> None:
+        # Native remapping can finish after the window-state event. Recheck the
+        # current menu and window state, without activating the floating dock.
+        QTimer.singleShot(0, self, self.configurator_controller.sync_visibility)
+
+    @override
+    def createPopupMenu(self) -> QMenu:
+        # Use the same table-gated action as the menu bar, not Qt's
+        # independent toggleViewAction for the dock.
+        menu = QMenu(self)
+        menu.addAction(self.menu_bar.actionShowConfigurator)
+        return menu
+
+    @override
+    def hideEvent(self, event: QHideEvent) -> None:
+        if not event.spontaneous():
+            self.configurator.hide()
+        super().hideEvent(event)
 
     @override
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:
-        if self.isActiveWindow() and not self.isMaximized():
+        if (
+            self.isActiveWindow()
+            and not self.isMaximized()
+            and isinstance(obj, QWidget)
+            and obj.window() is self
+        ):
             event_type = event.type()
             if (
                 event_type == QEvent.Type.MouseButtonPress
@@ -839,20 +889,17 @@ class IPR(QMainWindow, Ui_MainWindow):
             self.iprd_network.refresh()
 
     def toggle_visibility(self):
-        self.setVisible(not self.isVisible())
+        if self.isHidden() or self.isMinimized():
+            self.show_window()
+        else:
+            self.hide()
 
     def show_window(self):
-        if self.isHidden() or self.isMinimized():
-            self.showNormal()
-            self.activate_window()
-        else:
-            self.activate_window()
-
-    def activate_window(self):
         self.setWindowState(
             self.windowState() & ~Qt.WindowState.WindowMinimized
             | Qt.WindowState.WindowActive
         )
+        self.show()
         self.raise_()
         self.activateWindow()
 
@@ -943,8 +990,6 @@ class IPR(QMainWindow, Ui_MainWindow):
 
     def update_stacked_widget(self, view_index: int | None = None, *_: Any):
         if not view_index:
-            if self.menu_bar.actionShowConfigurator.isChecked():
-                self.configurator.setVisible(True)
             if self.menu_bar.actionEnableIDTable.isChecked():
                 self.stackedWidget.setCurrentIndex(1)
             else:
@@ -952,8 +997,6 @@ class IPR(QMainWindow, Ui_MainWindow):
         elif view_index < self.stackedWidget.count():
             if self.is_minimized_to_tray():
                 self.toggle_visibility()
-            if self.menu_bar.actionShowConfigurator.isChecked() and view_index == 2:
-                self.configurator.setVisible(False)
             self.stackedWidget.setCurrentIndex(view_index)
 
     # configuration
@@ -1018,17 +1061,19 @@ class IPR(QMainWindow, Ui_MainWindow):
         self.checkFlushOnClose.setChecked(self.config.logs.flush_on_close)
 
         # presets
-        self.checkAutomaticWorkerNames.setChecked(
+        self.configurator.checkAutomaticWorkerNames.setChecked(
             self.config.pool_config.auto_set_workers
         )
         self.pool_preset_controller.reload()
         self.socket_preset_controller.reload()
 
-        self.lineSelectedFirmwarePath.setText(self.config.fw_config.firmware_path)
-        self.checkEnforceFirmwareCompatibility.setChecked(
+        self.configurator.lineSelectedFirmwarePath.setText(
+            self.config.fw_config.firmware_path
+        )
+        self.configurator.checkEnforceFirmwareCompatibility.setChecked(
             self.config.fw_config.enforce_compatibility
         )
-        self.checkFirmwareUpgradeKeepSettings.setChecked(
+        self.configurator.checkFirmwareUpgradeKeepSettings.setChecked(
             self.config.fw_config.keep_settings
         )
 
@@ -1061,9 +1106,6 @@ class IPR(QMainWindow, Ui_MainWindow):
         self.menu_bar.actionEnableLiveCapture.setChecked(
             self.config.table.table_live_capture
         )
-        self.menu_bar.actionShowConfigurator.setChecked(
-            self.config.instance.views.show_configurator
-        )
         self.table_preset_controller.reload()
 
     def update_settings(self):
@@ -1089,7 +1131,6 @@ class IPR(QMainWindow, Ui_MainWindow):
             "showMaximized": self.isMaximized(),
             "views": {
                 "showIDTable": self.menu_bar.actionEnableIDTable.isChecked(),
-                "showConfigurator": self.menu_bar.actionShowConfigurator.isChecked(),
                 "selectedTablePreset": self.table_preset_controller.index,
                 "tablePresets": self.table_preset_controller.snapshot(),
             },
@@ -1149,14 +1190,14 @@ class IPR(QMainWindow, Ui_MainWindow):
         }
         settings["configurator"] = {
             "poolConfig": {
-                "autoSetWorkers": self.checkAutomaticWorkerNames.isChecked(),
+                "autoSetWorkers": self.configurator.checkAutomaticWorkerNames.isChecked(),
                 "selectedPoolPreset": self.pool_preset_controller.index,
                 "poolPresets": self.pool_preset_controller.snapshot(),
             },
             "firmwareConfig": {
-                "firmwarePath": self.lineSelectedFirmwarePath.text(),
-                "enforceCompatibility": self.checkEnforceFirmwareCompatibility.isChecked(),
-                "keepSettings": self.checkFirmwareUpgradeKeepSettings.isChecked(),
+                "firmwarePath": self.configurator.lineSelectedFirmwarePath.text(),
+                "enforceCompatibility": self.configurator.checkEnforceFirmwareCompatibility.isChecked(),
+                "keepSettings": self.configurator.checkFirmwareUpgradeKeepSettings.isChecked(),
             },
         }
         settings["logs"] = {
@@ -1288,6 +1329,21 @@ class IPR(QMainWindow, Ui_MainWindow):
         else:
             self.comboOnWindowClose.setCurrentIndex(0)
             self.comboOnWindowClose.setEnabled(False)
+
+    def _update_action_scope(self) -> None:
+        checked, hidden, visible = self.table_controller.action_scope_counts()
+        if checked:
+            scope = f"{checked} selected"
+            if hidden:
+                scope += f" ({hidden} hidden)"
+        elif visible:
+            scope = f"All {visible} visible" if visible > 1 else "1 visible miner"
+        else:
+            scope = "No visible miners"
+        self.labelActionScope.setText(scope)
+        self.btnClearMinerSelection.setEnabled(bool(checked))
+        for button in (self.btnBulkRefresh, self.btnBulkLocate, self.btnBulkControl):
+            button.setEnabled(bool(checked or visible))
 
     def toggle_table_settings(self, enabled: bool):
         self.menu_bar.actionEnableLiveCapture.setEnabled(enabled)
@@ -1778,10 +1834,7 @@ class IPR(QMainWindow, Ui_MainWindow):
             self.checkEnableSysTray.isChecked()
             and self.comboOnWindowClose.currentIndex() == 0
         ):
-            # force disable ID table option
-            self.menu_bar.actionEnableIDTable.setChecked(False)
-            self.update_stacked_widget()
-            self.setVisible(False)
+            self.hide()
             self.sys_tray.show()
             self.sys_tray.showMessage(
                 "Minimized to tray",
@@ -1801,6 +1854,12 @@ class IPR(QMainWindow, Ui_MainWindow):
         self.notify("Status :: Killed all confirmations.", 3000)
 
     def quit(self):
+        if self._quitting:
+            return
+        self._quitting = True
+        if self._app_instance is not None:
+            self._app_instance.removeEventFilter(self)
+            self._apply_resize_cursor(None)
         if self.is_minimized_to_tray():
             self.toggle_visibility()
         self.sys_tray.hide()

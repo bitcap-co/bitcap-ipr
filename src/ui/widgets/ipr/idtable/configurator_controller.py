@@ -9,12 +9,13 @@ from pathlib import Path
 from typing import ClassVar
 
 from pydantic import BaseModel, ConfigDict
-from PySide6.QtCore import QFile, QObject, Signal
+from PySide6.QtCore import QFile, QObject, QSignalBlocker, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDialog,
+    QDockWidget,
     QFileDialog,
     QLineEdit,
     QTabWidget,
@@ -36,9 +37,10 @@ from mod.ipr_asic.schemas.antminer import VersionInfo as AntminerVersionInfo
 from ..message import IPRMessage
 from .action_controller import MinerActionController
 from .controller import IPRTableController
-from .model import COL_IP
 
 logger = logging.getLogger(__name__)
+
+MAX_CONFIGURATOR_MINERS = 10
 
 AuthProvider = Callable[[MinerType], str | None]
 PresetWriter = Callable[[], object]
@@ -84,7 +86,7 @@ class MinerConfiguratorWidgets(BaseModel):
         frozen=True, extra="forbid", arbitrary_types_allowed=True
     )
 
-    panel: QWidget
+    dock: QDockWidget
     tabs: QTabWidget
     show_action: QAction
     get_pool_action: QAction
@@ -125,41 +127,30 @@ class MinerConfiguratorController(QObject):
         self._asic: ASICClient = dependencies.asic
         self._auth_provider: AuthProvider = dependencies.auth_provider
         self._write_pool_preset: PresetWriter = dependencies.write_pool_preset
-        self._toggling: bool = False
 
-    def set_enabled(self, enabled: bool) -> None:
-        self._widgets.get_pool_action.setEnabled(enabled)
-        self._widgets.set_pool_action.setEnabled(enabled)
-        self.set_visible(enabled)
-
-    def set_visible(self, visible: bool = False) -> None:
-        if self._toggling:
-            return
-        self._toggling = True
-        try:
+    def set_visible(self, visible: bool) -> None:
+        with QSignalBlocker(self._widgets.show_action):
             self._widgets.show_action.setChecked(visible)
-            self._table_controller.set_configurator_visible(visible)
-            panel = self._widgets.panel
-            if visible == (not panel.isHidden()):
-                return
+        self._widgets.get_pool_action.setEnabled(visible)
+        self._widgets.set_pool_action.setEnabled(visible)
+        self._table_controller.set_configurator_visible(visible)
 
-            delta = panel.sizeHint().height()
-            panel.setVisible(visible)
-            if self._window.isVisible() and not (
-                self._window.isMaximized() or self._window.isFullScreen()
-            ):
-                if visible:
-                    screen = self._window.screen()
-                    available = screen.availableGeometry().height()
-                    height = min(self._window.height() + delta, available)
-                else:
-                    height = max(
-                        self._window.height() - delta,
-                        self._window.minimumHeight(),
-                    )
-                self._window.resize(self._window.width(), height)
-        finally:
-            self._toggling = False
+        self.sync_visibility()
+        dock = self._widgets.dock
+        if visible and dock.isVisible() and dock.isFloating():
+            dock.raise_()
+            dock.activateWindow()
+
+    def sync_visibility(self) -> None:
+        """Follow the reporter without changing the user's choice or taking focus."""
+        visible = (
+            self._widgets.show_action.isChecked()
+            and self._window.isVisible()
+            and not self._window.isMinimized()
+        )
+        dock = self._widgets.dock
+        if dock.isHidden() == visible:
+            dock.setVisible(visible)
 
     def apply_configuration(self) -> None:
         match self._widgets.tabs.currentIndex():
@@ -198,11 +189,21 @@ class MinerConfiguratorController(QObject):
             return False
         return True
 
+    def _limit_targets(self, rows: list[int]) -> list[int]:
+        if len(rows) <= MAX_CONFIGURATOR_MINERS:
+            return rows
+        self.notification_requested.emit(
+            f"Status :: Configuration Limit Reached: truncated to first {MAX_CONFIGURATOR_MINERS} of {len(rows)} "
+            "selected miners in source-table order.",
+            5000,
+        )
+        return rows[:MAX_CONFIGURATOR_MINERS]
+
     def update_alternative_passwords(self) -> None:
-        rows = self._table_controller.selected_source_rows(COL_IP)
+        rows = self._limit_targets(self._table_controller.checked_source_rows())
         if not rows:
             self.notification_requested.emit(
-                "Status :: Failed action: no selected IPs.", 5000
+                "Status :: Failed action: no selected miners.", 5000
             )
             return
         if not self.validate_password_fields():
@@ -212,7 +213,7 @@ class MinerConfiguratorController(QObject):
         type_names = sorted(miner_type.value for miner_type in selected_types)
         if len(selected_types) > 1:
             confirm = IPRMessage(
-                self._window,
+                self._widgets.dock,
                 "Confirm Alternative Password Update",
                 "Update alternative password for selected "
                 f"{', '.join(type_names)} miner types?",
@@ -277,7 +278,9 @@ class MinerConfiguratorController(QObject):
         )
 
     def update_miner_pools(self, rows: list[int]) -> None:
-        self._action_controller.schedule(self._update_miner_pools(rows))
+        self._action_controller.schedule(
+            self._update_miner_pools(self._limit_targets(rows))
+        )
 
     async def _update_miner_pools(self, rows: list[int]) -> None:
         pools = self._widgets.pools
@@ -319,14 +322,16 @@ class MinerConfiguratorController(QObject):
 
     def update_miner_passwords(self) -> None:
         rows = self._table_controller.selected_source_rows_for_action(
-            "update_miner_passwds", column=COL_IP
+            "update_miner_passwds"
         )
         if not rows:
             self.notification_requested.emit(
-                "Status :: Failed action: no selected IPs.", 5000
+                "Status :: Failed action: no selected miners.", 5000
             )
             return
-        self._action_controller.schedule(self._update_miner_passwords(rows))
+        self._action_controller.schedule(
+            self._update_miner_passwords(self._limit_targets(rows))
+        )
 
     async def _update_miner_passwords(self, rows: list[int]) -> None:
         password_widgets = self._widgets.passwords
@@ -377,7 +382,7 @@ class MinerConfiguratorController(QObject):
 
     def update_firmware_path(self) -> None:
         fd, _ = QFileDialog.getOpenFileName(
-            self._window,
+            self._widgets.dock,
             "Select firmware file",
             str(self._widgets.firmware.firmware_path.text()),
             "Firmware Files (*.bmu *.tar.gz)",
@@ -391,11 +396,11 @@ class MinerConfiguratorController(QObject):
 
     def update_miner_firmware(self) -> None:
         rows = self._table_controller.selected_source_rows_for_action(
-            "update_miner_firmware", column=COL_IP
+            "update_miner_firmware"
         )
         if not rows:
             self.notification_requested.emit(
-                "Status :: Failed action: no selected IPs.", 5000
+                "Status :: Failed action: no selected miners.", 5000
             )
             return
 
@@ -409,6 +414,7 @@ class MinerConfiguratorController(QObject):
             )
             return
 
+        rows = self._limit_targets(rows)
         warning = ""
         if (
             isinstance(firmware, BitmainLegacyFirmwareImage)
@@ -419,9 +425,9 @@ class MinerConfiguratorController(QObject):
                 + "image checksums passed, but authenticity cannot be verified."
             )
         confirm = IPRMessage(
-            self._window,
+            self._widgets.dock,
             "Confirm Miner Firmware Update",
-            f"Update firmware for selected {len(rows)} miner(s) using "
+            f"Update firmware for {len(rows)} checked miner(s) using "
             + f"{firmware_path.name!r}?{warning}",
             action_text="Update Firmware",
         )

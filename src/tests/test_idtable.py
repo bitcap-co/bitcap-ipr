@@ -3,6 +3,7 @@
 # This file is part of bitcap-ipr
 # Licensed under the GNU General Public License v3.0; see LICENSE
 
+import os
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,7 +12,16 @@ from typing import Any, override
 from unittest.mock import Mock, patch
 
 from PySide6.QtCore import QItemSelectionModel, Qt
-from PySide6.QtWidgets import QDialog
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QDialog,
+    QLineEdit,
+    QTableView,
+    QToolButton,
+    QWidget,
+)
 
 import config  # noqa: F401  # initialize Pydantic before importing PySide-backed IPR
 from mod.ipr_asic.data import (
@@ -22,14 +32,15 @@ from mod.ipr_asic.data import (
     model_identity,
 )
 from ui.widgets import (
-    COL_ACTION,
     COL_IP,
+    COL_SELECT,
     COL_SERIAL,
     ExportColumnScope,
     ExportRowScope,
     IPRFilterProxyModel,
     IPRTableController,
     IPRTableModel,
+    IPRTableWidgets,
     TableExportOptions,
 )
 from ui.widgets.ipr.idtable.csv import parse_miner_csv
@@ -119,6 +130,63 @@ class TestIPRTableModel(unittest.TestCase):
         replacement = _miner("10.0.0.20", second.mac or "", "SERIAL-2-UPDATED")
         model.update_row(1, replacement)
         self.assertIs(model.miner_at(1), replacement)
+
+
+class TestTableActionScope(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        cls.app = QApplication.instance() or QApplication([])
+        if not isinstance(cls.app, QApplication):
+            raise unittest.SkipTest("a QCoreApplication already owns the Qt process")
+
+    def test_checkbox_and_proxy_changes_report_current_scope(self) -> None:
+        window = QWidget()
+        view = QTableView(window)
+        widgets = IPRTableWidgets(
+            table=view,
+            text_filter=QLineEdit(window),
+            sort_column=QComboBox(window),
+            sort_order=QToolButton(window),
+            reset_view=QToolButton(window),
+        )
+        table = IPRTableController(window, widgets, lambda host, _: host)
+        reports = []
+        table.action_scope_changed.connect(
+            lambda: reports.append(table.action_scope_counts())
+        )
+        table.append_miner(MinerData(ip="192.0.2.1"))
+        table.append_miner(MinerData(ip="192.0.2.2"))
+        self.assertEqual(reports[-1], (0, 0, 2))
+
+        table.proxy.sort(COL_IP, Qt.SortOrder.DescendingOrder)
+        index = table.proxy.index(0, COL_SELECT)
+        QTest.mouseClick(
+            view.viewport(),
+            Qt.MouseButton.LeftButton,
+            pos=view.visualRect(index).center(),
+        )
+        self.assertEqual(table.checked_source_rows(), [1])
+        self.assertEqual(reports[-1], (1, 0, 2))
+        widgets.text_filter.setText("192.0.2.1")
+        self.assertEqual(reports[-1], (1, 1, 1))
+        widgets.text_filter.clear()
+        self.assertEqual(reports[-1], (1, 0, 2))
+        reports.clear()
+        table.proxy.sort(COL_IP, Qt.SortOrder.AscendingOrder)
+        self.assertEqual(reports[-1], (1, 0, 2))
+        # Bypass the text widget: updates to proxy membership alone must notify.
+        table.proxy.set_filter_text("192.0.2.1")
+        self.assertEqual(reports[-1], (1, 1, 1))
+        table.proxy.set_filter_text("")
+        self.assertEqual(reports[-1], (1, 0, 2))
+        table._apply_column_filter(COL_IP, ["missing"])
+        self.assertEqual(reports[-1], (1, 1, 0))
+        table.model.clear()
+        self.assertEqual(reports[-1], (0, 0, 0))
+        reports.clear()
+        table.model.clear()  # reset with no checks_changed emission
+        self.assertEqual(reports, [(0, 0, 0)])
 
 
 class TestIPRTableProxy(unittest.TestCase):
@@ -241,6 +309,7 @@ class TestIPRTableProxy(unittest.TestCase):
             proxy=self.proxy,
             header=header,
             reset_sort=reset_sort,
+            action_scope_changed=Mock(),
         )
 
         IPRTableController.reset_view(subject)
@@ -366,6 +435,11 @@ class TestIPRTableProxy(unittest.TestCase):
         ):
             selection.select(index, QItemSelectionModel.SelectionFlag.Select)
         subject = self.export_subject(selection)
+        self.model.setData(
+            self.model.index(1, COL_SELECT),
+            Qt.CheckState.Checked,
+            Qt.ItemDataRole.CheckStateRole,
+        )
         options = TableExportOptions(row_scope=ExportRowScope.SELECTED)
 
         output = IPRTableController.export_csv(subject, options)
@@ -483,17 +557,17 @@ class TestIPRTableProxy(unittest.TestCase):
 
         self.assertEqual(rows, [2])
 
-    def test_selected_source_rows_for_action_notifies_and_maps_rows(self) -> None:
-        self.proxy.sort(COL_IP, Qt.SortOrder.DescendingOrder)
-        selection = QItemSelectionModel(self.proxy)
-        selection.select(
-            self.proxy.index(1, COL_IP),
-            QItemSelectionModel.SelectionFlag.Select,
+    def test_selected_only_action_reports_filtered_out_checked_row(self) -> None:
+        self.model.setData(
+            self.model.index(1, COL_SELECT),
+            Qt.CheckState.Checked,
+            Qt.ItemDataRole.CheckStateRole,
         )
+        self.proxy.set_filter_text("no match")
         notification = Mock()
         subject: Any = SimpleNamespace(
-            proxy=self.proxy,
-            _table=SimpleNamespace(selectionModel=lambda: selection),
+            model=self.model,
+            checked_source_rows=self.model.checked_source_rows,
             notification_requested=notification,
         )
 
@@ -507,41 +581,40 @@ class TestIPRTableProxy(unittest.TestCase):
             3000,
         )
 
-    def test_action_targets_use_selection_or_all_visible_rows(self) -> None:
+    def test_action_targets_use_all_checks_or_visible_rows_not_cell_selection(
+        self,
+    ) -> None:
         self.proxy.sort(COL_IP, Qt.SortOrder.DescendingOrder)
         selection = QItemSelectionModel(self.proxy)
-        table = SimpleNamespace(selectionModel=lambda: selection)
-        subject: Any = SimpleNamespace(
-            proxy=self.proxy,
-            _table=table,
-            notification_requested=Mock(),
+        selection.select(
+            self.proxy.index(1, COL_IP), QItemSelectionModel.SelectionFlag.Select
         )
-        subject.selected_source_rows = lambda column=None: (
-            IPRTableController.selected_source_rows(subject, column)
-        )
+        subject = self.export_subject(selection)
+        subject.checked_source_rows = self.model.checked_source_rows
+        subject.notification_requested = Mock()
 
         self.assertEqual(
             IPRTableController.action_target_rows(subject, "Refresh"),
             [2, 1, 0],
         )
 
-        selection.select(
-            self.proxy.index(1, COL_IP),
-            QItemSelectionModel.SelectionFlag.Select,
-        )
-        self.assertEqual(IPRTableController.action_target_rows(subject, "Refresh"), [1])
-
-        selection.clearSelection()
         self.proxy.set_filter_text("10.0.0.2")
         self.assertEqual(IPRTableController.action_target_rows(subject, "Refresh"), [1])
-
-    def test_single_miner_action_emits_source_row(self) -> None:
-        signal = Mock()
-        subject: Any = SimpleNamespace(miner_action_requested=signal)
-
-        IPRTableController._request_miner_action(subject, COL_ACTION, 4)
-
-        signal.emit.assert_called_once_with(4)
+        for row in (0, 1):
+            self.model.setData(
+                self.model.index(row, COL_SELECT),
+                Qt.CheckState.Checked,
+                Qt.ItemDataRole.CheckStateRole,
+            )
+        self.assertEqual(
+            IPRTableController.action_target_rows(subject, "Refresh"), [0, 1]
+        )
+        self.assertEqual(IPRTableController.action_scope_counts(subject), (2, 1, 1))
+        self.proxy.set_filter_text("no match")
+        self.assertEqual(
+            IPRTableController.action_target_rows(subject, "Refresh"), [0, 1]
+        )
+        self.assertEqual(IPRTableController.action_scope_counts(subject), (2, 2, 0))
 
     def test_bulk_action_emits_action_and_source_rows(self) -> None:
         signal = Mock()
@@ -575,7 +648,7 @@ class TestIPRTableProxy(unittest.TestCase):
         retrieval = Mock()
         update = Mock()
         subject: Any = SimpleNamespace(
-            selected_source_rows=Mock(return_value=[5, 3]),
+            checked_source_rows=Mock(return_value=[5, 3]),
             selected_source_rows_for_action=Mock(return_value=[5, 3]),
             pool_retrieval_requested=retrieval,
             pool_update_requested=update,
@@ -614,6 +687,23 @@ class TestIPRTableProxy(unittest.TestCase):
         get_pool.setEnabled.assert_called_once_with(True)
         set_pools.setEnabled.assert_called_once_with(True)
 
+    def test_open_selected_ips_ignores_checked_miners(self) -> None:
+        self.model.setData(
+            self.model.index(2, COL_SELECT),
+            Qt.CheckState.Checked,
+            Qt.ItemDataRole.CheckStateRole,
+        )
+        selection = QItemSelectionModel(self.proxy)
+        selection.select(
+            self.proxy.index(0, COL_IP), QItemSelectionModel.SelectionFlag.Select
+        )
+        subject = self.export_subject(selection)
+        subject.dashboard_requested = Mock()
+        IPRTableController.open_selected_ips(subject)
+        subject.dashboard_requested.emit.assert_called_once_with(
+            "10.0.0.1", MinerType.ANTMINER
+        )
+
     @patch("ui.widgets.ipr.idtable.controller.QApplication")
     def test_copy_selected_preserves_display_row_and_column_order(
         self, application: Mock
@@ -623,7 +713,7 @@ class TestIPRTableProxy(unittest.TestCase):
             self.proxy.index(1, COL_SERIAL),
             self.proxy.index(0, COL_IP),
             self.proxy.index(0, COL_SERIAL),
-            self.proxy.index(0, COL_ACTION),
+            self.proxy.index(0, COL_SELECT),
         ):
             selection.select(index, QItemSelectionModel.SelectionFlag.Select)
 

@@ -17,7 +17,7 @@ class IPRTableContextMenu(QMenu):
 
         self.contextActionOpenSelectedIPs: QAction = self.addAction("Open Selected IPs")
         self.contextActionOpenSelectedIPs.setToolTip(
-            "Open all selected IPs in a new tab."
+            "Open the highlighted IP cells in the browser."
         )
         self.contextActionCopySelected: QAction = self.addAction("Copy selected")
         self.contextActionCopySelected.setToolTip(
@@ -30,11 +30,11 @@ class IPRTableContextMenu(QMenu):
         _ = self.addSeparator()
         self.contextActionRefreshMiners: QAction = self.addAction("Refresh Miners")
         self.contextActionRefreshMiners.setToolTip(
-            "Refresh data for the selected miners, or all miners when none are selected."
+            "Refresh selected miners, or all visible miners."
         )
         self.contextActionLocateMiners: QAction = self.addAction("Locate Miners")
         self.contextActionLocateMiners.setToolTip(
-            "Blink the fault light on the selected miners, or all miners when none are selected."
+            "Blink LEDs on selected miners, or all visible miners."
         )
         self.contextActionOpenMinerLogsLocation: QAction = self.addAction(
             "Open Miner Logs"
@@ -56,14 +56,14 @@ class IPRTableContextMenu(QMenu):
         )
         self.contextActionConfigutorGetPool.setEnabled(False)
         self.contextActionConfigutorGetPool.setToolTip(
-            "Retreive current pool configuration from the selected miner\n and store in selected preset."
+            "Retrieve pool configuration from the selected miner and store it in the selected preset."
         )
         self.contextActionConfiguratorSetPools: QAction = self.menuConf.addAction(
             "Update Pool Config From Current Preset"
         )
         self.contextActionConfiguratorSetPools.setEnabled(False)
         self.contextActionConfiguratorSetPools.setToolTip(
-            "Update miner pool config from the currently selected preset."
+            "Apply the current pool preset to selected miners."
         )
 
         # table actions

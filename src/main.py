@@ -95,7 +95,7 @@ class Main:
         self.log_path: Path = get_log_file()
         self._init_logger()
         self._handling_exception: bool = False
-        self._shutting_down: bool = False
+        self._sigint_pending: bool = False
         self.exit_code: int = 0
         self.ipc_server: QLocalServer
         self._signal_timer: QTimer
@@ -238,13 +238,15 @@ class Main:
         _ = self._signal_timer.timeout.connect(self._process_signals)
         self._signal_timer.start(200)
 
-    def _process_signals(self) -> None:
-        pass
-
     def _handle_sigint(self, _signum: int, _frame: object | None) -> None:
-        if self._shutting_down:
+        # A signal can interrupt a Python Qt callback while its receiver is in use.
+        self._sigint_pending = True
+
+    def _process_signals(self) -> None:
+        if not self._sigint_pending:
             return
-        self._shutting_down = True
+        self._signal_timer.stop()
+        self._sigint_pending = False
 
         logger.info("received SIGINT; closing application.")
         try:

@@ -15,7 +15,7 @@ from config import IDTablePreset, IPRConfig, PresetType
 
 from ..preset_selector import IPRPresetSelector
 from .model import (
-    COL_ACTION,
+    COL_SELECT,
     column_for_field,
     configurable_columns,
     default_column_widths,
@@ -121,7 +121,7 @@ class IDTablePresetController(QObject):
             self._widgets.table.setColumnHidden(column_index, column.field in hidden)
             self._widgets.table.setColumnWidth(column_index, width)
             self._column_widths_cache[column.field] = width
-        self._widgets.table.setColumnHidden(COL_ACTION, False)
+        self._widgets.table.setColumnHidden(COL_SELECT, False)
         del blocker
         self._widgets.table.updateGeometries()
         self._sync_actions()
@@ -217,7 +217,7 @@ class IDTablePresetController(QObject):
         if self._syncing:
             return
         column = column_for_field(field)
-        if column is None or column == COL_ACTION:
+        if column is None or column == COL_SELECT:
             return
         header = self._widgets.table.horizontalHeader()
         blocker = QSignalBlocker(header)
@@ -245,7 +245,7 @@ class IDTablePresetController(QObject):
     def _on_column_resized(
         self, logical_index: int, _old_size: int, new_size: int
     ) -> None:
-        if logical_index == COL_ACTION or new_size <= 0:
+        if logical_index == COL_SELECT or new_size <= 0:
             return
         field = next(
             (

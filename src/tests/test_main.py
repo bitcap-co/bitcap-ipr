@@ -24,7 +24,7 @@ class TestMainConfiguration(unittest.TestCase):
         self.main = Main.__new__(Main)
         self.config = IPRConfig()
         self.main.config = self.config
-        self.main._shutting_down = False
+        self.main._sigint_pending = False
 
     @patch("main.QMessageBox.critical")
     def test_restore_defaults_continues_startup(self, critical: Mock):
@@ -74,21 +74,21 @@ class TestMainConfiguration(unittest.TestCase):
         timer.timeout.connect.assert_called_once_with(self.main._process_signals)
         timer.start.assert_called_once_with(200)
 
-    def test_sigint_cleans_up_window_and_quits_application(self):
+    def test_sigint_cleanup_is_deferred_and_coalesced(self):
+        self.main._signal_timer = Mock()
         self.main.main_window = Mock()
         self.main.app = Mock()
 
-        self.main._handle_sigint(signal.SIGINT, None)
-
-        self.main.main_window.quit.assert_called_once_with()
-        self.main.app.quit.assert_called_once_with()
-
-    def test_repeated_sigint_does_not_repeat_cleanup(self):
-        self.main.main_window = Mock()
-        self.main.app = Mock()
-
+        self.main._process_signals()
         self.main._handle_sigint(signal.SIGINT, None)
         self.main._handle_sigint(signal.SIGINT, None)
+        self.main.main_window.quit.assert_not_called()
+        self.main.app.quit.assert_not_called()
+        self.main._signal_timer.stop.assert_not_called()
+
+        self.main._process_signals()
+        self.main._process_signals()
+        self.main._signal_timer.stop.assert_called_once_with()
 
         self.main.main_window.quit.assert_called_once_with()
         self.main.app.quit.assert_called_once_with()

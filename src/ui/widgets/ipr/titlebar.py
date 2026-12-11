@@ -72,11 +72,11 @@ class IPRTitlebar(QWidget):
     def _init_ui(self) -> None:
         title_bar_layout = QHBoxLayout(self)
         title_bar_layout.setContentsMargins(5, 0, 0, 0)
-        title_bar_layout.setSpacing(10)
+        title_bar_layout.setSpacing(6)
 
         match self._bar_style:
             case "darwin":
-                btn_size = 15
+                btn_size = 12
                 btn_colors = {
                     "close": "#DD0000",
                     "min": "#AA8800",

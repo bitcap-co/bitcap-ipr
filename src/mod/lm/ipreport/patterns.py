@@ -253,11 +253,17 @@ class AuradineIPReport(IPReportModel):
 
 _IBELINK_MAGIC = b"AZZ\xf0\x01"
 _IBELINK_HEADER_SIZE = 8
-_IBELINK_ADDRESS_FIELDS = 4
+_IBELINK_FIELD_COUNT = 5
+_IBELINK_MINIMUM_FIELD_SIZE = 4
 
 
 class IBeLinkIPReport(IPReportModel):
     """Represents the IP report data from IBeLink miners."""
+    
+    netmask: str = ""
+    gateway: str = ""
+    cgminer_ver: str = ""
+    
 
     @override
     @classmethod
@@ -270,15 +276,22 @@ class IBeLinkIPReport(IPReportModel):
             raise ValueError("invalid magic")
 
         fields = [
-            field for field in data[_IBELINK_HEADER_SIZE:].split(b"\x00") if field
-        ][:_IBELINK_ADDRESS_FIELDS]
-        if len(fields) < _IBELINK_ADDRESS_FIELDS:
+            field
+            for field in data[_IBELINK_HEADER_SIZE:].split(b"\x00")
+            if len(field) >= _IBELINK_MINIMUM_FIELD_SIZE
+        ][:_IBELINK_FIELD_COUNT]
+        if len(fields) < _IBELINK_FIELD_COUNT:
             raise ValueError("invalid data length")
 
-        raw_ip, _, _, raw_mac = (field.decode(encoding="ascii") for field in fields)
+        raw_ip, raw_mask, raw_gateway, raw_mac, cgminer = (
+            field.decode(encoding="ascii").strip() for field in fields
+        )
         model = cls()
         model.ip = parse_ipv4(raw_ip)
         model.mac = parse_mac(raw_mac)
+        model.netmask = parse_ipv4(raw_mask)
+        model.gateway = parse_ipv4(raw_gateway)
+        model.cgminer_ver = cgminer
         return model
 
 
