@@ -475,21 +475,26 @@ class MinerConfiguratorController(QObject):
                     return MinerResult(
                         error=APIError("Miner returned invalid version information")
                     )
-                miner_info = version_data[1].miner_info
-                if miner_info is None:
-                    return MinerResult(
-                        error=APIError(
-                            "Miner did not report model and control board information"
-                        )
-                    )
+
                 try:
                     if isinstance(firmware, BitmainLegacyFirmwareImage):
+                        # For legacy firmware, we use the minertype field directly from AntminerVersionInfo
+                        # due to most older firmware not having the cgi-bin/miner_type.cgi
+                        # endpoint, required to get the MinerTypeInfo object.
+                        ver_info = version_data[1]
                         payload_data = firmware.payload_for(
-                            miner_info.miner_type,
+                            ver_info.minertype,
                             enforce_compatibility=enforce_compatibility,
                         )
                         upload_filename = firmware.metadata.filename
                     else:
+                        miner_info = version_data[1].miner_info
+                        if miner_info is None:
+                            return MinerResult(
+                                error=APIError(
+                                    "Miner did not report model and control board information"
+                                )
+                            )
                         payload = firmware.payload_for(
                             miner_info.miner_type,
                             miner_info.subtype,
