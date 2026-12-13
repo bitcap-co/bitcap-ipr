@@ -55,6 +55,16 @@ class BTMinerSystemInfo(SystemInfoModel):
     upfreq_speed: str | None = None
 
 
+class BTMinerNetworkInfo(NetworkInfoModel):
+    ip: str | None = None
+    proto: str | None = None
+    netmask: str | None = None
+    gateway: str | None = None
+    dns: str | None = None
+    hostname: str | None = None
+    mac: str | None = None
+
+
 class BTMinerVersion(BaseVersion):
     api_ver: str
     fw_ver: str
