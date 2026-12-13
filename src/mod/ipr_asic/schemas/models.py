@@ -85,3 +85,7 @@ class MinerPasswdConfigModel(RawModel):
 
 class MinerPoolConfigModel(RawModel):
     pass
+
+
+class MinerNetworkConfigModel(RawModel):
+    pass

@@ -23,6 +23,8 @@ from mod.ipr_asic.schemas.goldshell import (
     Devs,
     MinerPasswdConfig,
     MinerPool,
+    NetworkInfo,
+    NetworkSettings,
     PoolsResponse,
     Settings,
     Status,
@@ -127,6 +129,17 @@ class GoldshellHTTPClient(BaseHTTPClient):
             raise APIInvalidResponse
         else:
             return resobj
+
+    async def get_network_info(self) -> NetworkInfo:
+        mac = await self.mac_address()
+        resp = await self.send_command("GET", command="ip")
+        try:
+            resobj = NetworkSettings.model_validate(obj=resp, by_alias=True)
+        except ValidationError as e:
+            logger.error(f"{self.__repr__()} : {APIInvalidResponse(reason=str(e))!s}")
+            raise APIInvalidResponse
+        else:
+            return NetworkInfo(ip=self.ip, mac=mac, net_settings=resobj)
 
     async def summary(self) -> Devs:
         resp = await self.send_command(
