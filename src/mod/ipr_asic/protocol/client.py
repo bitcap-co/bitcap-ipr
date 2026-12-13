@@ -30,12 +30,12 @@ class MinerClient(Protocol):
     ) -> APIObject: ...
     async def update_network_conf(
         self,
-        dhcp: bool,
-        hostname: str,
-        ip: str,
-        mask: str,
-        gateway: str,
-        dns: list[str],
+        dhcp: bool = True,
+        hostname: str = "",
+        ip: str | None = None,
+        mask: str | None = None,
+        gateway: str | None = None,
+        dns: list[str] | None = None,
     ) -> APIObject: ...
     async def update_passwd(self, old_passwd: str, new_passwd: str) -> APIObject: ...
     async def get_miner_log(self) -> ContentResponse: ...

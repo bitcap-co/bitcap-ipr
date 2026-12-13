@@ -135,12 +135,12 @@ class BaseClient(ABC):
 
     async def update_network_conf(
         self,
-        dhcp: bool,
-        hostname: str,
-        ip: str,
-        mask: str,
-        gateway: str,
-        dns: list[str],
+        dhcp: bool = True,
+        hostname: str = "",
+        ip: str | None = None,
+        mask: str | None = None,
+        gateway: str | None = None,
+        dns: list[str] | None = None,
     ) -> APIObject:
         """Updates the network configuration of a miner."""
         self._unsupported("network configuration update")
