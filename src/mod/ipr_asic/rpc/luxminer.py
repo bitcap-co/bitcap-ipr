@@ -163,3 +163,31 @@ class LuxminerRPCClient(CGMinerRPCClient):
                 raise APIError("Command failed")
         resobj = ActionResult(success=True, msg="OK")
         return resobj.model_dump()
+
+    @override
+    async def update_network_conf(
+        self,
+        dhcp: bool = True,
+        hostname: str = "",
+        ip: str | None = None,
+        mask: str | None = None,
+        gateway: str | None = None,
+        dns: list[str] | None = None,
+    ) -> APIObject:
+        if dhcp:
+            resp = await self.send_privileged_command("netset", dhcp=True)
+        else:
+            params = {
+                "ipaddress": ip if ip is not None else "",
+                "netmask": mask if mask is not None else "",
+                "gateway": gateway if gateway is not None else "",
+                "dnsservers": ";".join(dns) if dns is not None else "",
+                "hostname": hostname,
+            }
+            resp = await self.send_privileged_command("netset", **params)
+        error = self._validate_response(resp)
+        if error is not None:
+            logger.error(f"{self.__repr__()}: {APIError(error)!s}")
+            raise APIError("Command failed")
+        resobj = ActionResult(success=True, msg="OK")
+        return resobj.model_dump()
