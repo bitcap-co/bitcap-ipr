@@ -50,11 +50,11 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install --yes ccache libegl1 patchelf zip
 
-      - name: Remove problematic Homebrew OpenSSL libraries
-        if: matrix.os == 'macos-15-intel'
-        run: |
-          brew remove --force --ignore-dependencies openssl@3
-          brew cleanup openssl@3
+      # - name: Remove problematic Homebrew OpenSSL libraries
+      #   if: matrix.os == 'macos-15-intel'
+      #   run: |
+      #     brew remove --force --ignore-dependencies openssl@3
+      #     brew cleanup openssl@3
 
       - name: Install macOS packaging dependencies
         if: runner.os == 'macOS'
