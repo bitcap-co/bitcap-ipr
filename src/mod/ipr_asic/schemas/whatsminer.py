@@ -1,7 +1,7 @@
 import datetime
 from typing import ClassVar, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, RootModel
+from pydantic import BaseModel, ConfigDict, Field, RootModel, field_validator
 
 from .cgminer import BaseDev, BaseDevDetails, BasePool, BaseSummary, BaseVersion
 from .models import (
@@ -60,9 +60,21 @@ class BTMinerNetworkInfo(NetworkInfoModel):
     proto: str | None = None
     netmask: str | None = None
     gateway: str | None = None
-    dns: str | None = None
+    dns: list[str] | None = None
     hostname: str | None = None
     mac: str | None = None
+
+    @field_validator("dns", mode="before")
+    @classmethod
+    def split_dns(cls, value: str | None) -> list[str] | None:
+        if not value:
+            return None
+        parts = value.split()
+        if len(parts) == 1 and parts[0] == value:  # "8.8.8.88.8.4.4"
+            # when proto is dhcp, the provided DNS is not separated by space
+            # return default DNS manually
+            return ["8.8.8.8", "8.8.4.4"]
+        return parts
 
 
 class BTMinerVersion(BaseVersion):

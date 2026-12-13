@@ -427,6 +427,27 @@ class WhatsminerRPCClient(CGMinerRPCLayer):
 
         return await self.send_privileged_command("update_pools", **params)
 
+    @override
+    async def update_network_conf(
+        self,
+        dhcp: bool = True,
+        hostname: str = "",
+        ip: str | None = None,
+        mask: str | None = None,
+        gateway: str | None = None,
+        dns: list[str] | None = None,
+    ) -> APIObject:
+        if dhcp:
+            return await self.send_privileged_command("net_config", param="dhcp")
+        return await self.send_privileged_command(
+            "net_config",
+            ip=ip if ip is not None else "",
+            mask=mask if mask is not None else "",
+            gate=gateway if gateway is not None else "",
+            dns=" ".join(dns) if dns is not None else "",
+            host=hostname,
+        )
+
 
 def _btv3_encrypt_param(
     token_str: str, param: str | int | APIObject | list[APIObject]
@@ -730,3 +751,23 @@ class WhatsminerTCPClient(BaseTCPClient):
             },
         ]
         return await self.send_command("set.miner.pools", param=param_data)
+
+    @override
+    async def update_network_conf(
+        self,
+        dhcp: bool = True,
+        hostname: str = "",
+        ip: str | None = None,
+        mask: str | None = None,
+        gateway: str | None = None,
+        dns: list[str] | None = None,
+    ) -> APIObject:
+        if dhcp:
+            return await self.send_command("set.system.net_config", param="dhcp")
+        param_data = {
+            "ip": ip if ip is not None else "",
+            "netmask": mask if mask is not None else "",
+            "gateway": gateway if gateway is not None else "",
+            "dns": " ".join(dns) if dns is not None else "",
+        }
+        return await self.send_command("set.system.net_config", param=param_data)
