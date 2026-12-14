@@ -11,6 +11,7 @@ from .cgminer import BaseCGMinerResponse, BaseCGMinerSummary
 from .models import (
     BlinkStatusModel,
     MinerConfigModel,
+    MinerNetworkConfigModel,
     MinerPoolModel,
     NetworkInfoModel,
     PoolConfigModel,
@@ -216,24 +217,28 @@ class NetworkInfo(NetworkInfoModel):
     conf_dnsservers: str
 
 
-class MinerNetworkConfig(BaseModel):
+class MinerNetworkConfig(MinerNetworkConfigModel):
     ip_address: str = Field(
-        "", validation_alias="conf_ipaddress", serialization_alias="ipAddress"
+        default="", validation_alias="conf_ipaddress", serialization_alias="ipAddress"
     )
     ip_dns: str = Field(
-        "", validation_alias="conf_dnsservers", serialization_alias="ipDns"
+        default="", validation_alias="conf_dnsservers", serialization_alias="ipDns"
     )
     ip_gateway: str = Field(
-        "", validation_alias="conf_gateway", serialization_alias="ipGateway"
+        default="", validation_alias="conf_gateway", serialization_alias="ipGateway"
     )
     ip_host: str = Field(
-        "", validation_alias="conf_hostname", serialization_alias="ipHost"
+        default="", validation_alias="conf_hostname", serialization_alias="ipHost"
     )
     ip_pro: int = Field(
-        1, gt=0, le=2, validation_alias="conf_nettype", serialization_alias="ipPro"
+        default=1,
+        gt=0,
+        le=2,
+        validation_alias="conf_nettype",
+        serialization_alias="ipPro",
     )
     ip_sub: str = Field(
-        "", validation_alias="conf_netmask", serialization_alias="ipSub"
+        default="", validation_alias="conf_netmask", serialization_alias="ipSub"
     )
 
 

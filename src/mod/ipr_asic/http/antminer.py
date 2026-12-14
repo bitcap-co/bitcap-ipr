@@ -26,6 +26,7 @@ from mod.ipr_asic.schemas.antminer import (
     CGMinerResponse,
     DlogResponse,
     MinerConfig,
+    MinerNetworkConfig,
     MinerPasswdConfig,
     MinerPool,
     MinerSummary,
@@ -383,6 +384,46 @@ class AntminerHTTPClient(BaseHTTPClient):
         new_conf = conf.model_dump(mode="json", by_alias=True, exclude_none=True)
         return await self.set_miner_conf(conf=new_conf)
 
+    @override
+    async def update_network_conf(
+        self,
+        dhcp: bool = True,
+        hostname: str = "",
+        ip: str | None = None,
+        mask: str | None = None,
+        gateway: str | None = None,
+        dns: list[str] | None = None,
+    ) -> APIObject:
+        if dhcp:
+            net_config = MinerNetworkConfig(
+                ip_pro=1, ip_host=hostname if hostname else "Antminer"
+            )
+        else:
+            net_config = MinerNetworkConfig(
+                ip_pro=2,
+                ip_address=ip if ip is not None else "",
+                ip_sub=mask if mask is not None else "",
+                ip_gateway=gateway if gateway is not None else "",
+                ip_dns=", ".join(dns) if dns is not None else "",
+                ip_host=hostname,
+            )
+        resp = await self.send_command(
+            "POST",
+            command="set_network_conf",
+            payload=net_config.model_dump(mode="json", by_alias=True),
+        )
+        try:
+            resobj = ActionResult.model_validate(obj=resp)
+        except ValidationError as e:
+            logger.error(f"{self.__repr__()} : {APIInvalidResponse(reason=str(e))!s}")
+            raise APIInvalidResponse
+        else:
+            err = resobj.error()
+            if err:
+                logger.error(f"{self.__repr__()} : {err}")
+                raise APIError("Command failed!")
+            return resobj.model_dump(exclude_none=True)
+
 
 @final
 class AntminerOldHTTPClient(BaseHTTPClient):
@@ -649,3 +690,27 @@ class AntminerOldHTTPClient(BaseHTTPClient):
         data["_ant_freq"] = conf.freq
 
         return await self.set_miner_conf(conf=data)
+
+    @override
+    async def update_network_conf(
+        self,
+        dhcp: bool = True,
+        hostname: str = "",
+        ip: str | None = None,
+        mask: str | None = None,
+        gateway: str | None = None,
+        dns: list[str] | None = None,
+    ) -> APIObject:
+        data: APIObject = {}
+        if dhcp:
+            data["_ant_conf_nettype"] = "DHCP"
+            data["_ant_conf_hostname"] = hostname if hostname else "antMiner"
+        else:
+            data["_ant_conf_nettype"] = "Static"
+            data["_ant_conf_ipaddress"] = ip if ip is not None else ""
+            data["_ant_conf_netmask"] = mask if mask is not None else ""
+            data["_ant_conf_gateway"] = gateway if gateway is not None else ""
+            data["_ant_conf_dnsservers"] = ", ".join(dns) if dns is not None else ""
+            data["_ant_conf_hostname"] = hostname
+
+        return await self.send_command("POST", command="set_network_conf", data=data)
