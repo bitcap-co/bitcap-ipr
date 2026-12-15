@@ -18,6 +18,7 @@ from mod.ipr_asic.errors import (
 from mod.ipr_asic.protocol.http import BaseHTTPClient
 from mod.ipr_asic.schemas.antminer import (
     ActionResult,
+    MinerNetworkConfig,
     MinerPasswdConfig,
     NetworkInfo,
     SystemInfo,
@@ -284,3 +285,32 @@ class ElphapexHTTPClient(BaseHTTPClient):
 
         new_conf = conf.model_dump(mode="json", by_alias=True, exclude_none=True)
         return await self.set_miner_conf(conf=new_conf)
+
+    @override
+    async def update_network_conf(
+        self,
+        dhcp: bool = True,
+        hostname: str = "",
+        ip: str | None = None,
+        mask: str | None = None,
+        gateway: str | None = None,
+        dns: list[str] | None = None,
+    ) -> APIObject:
+        if dhcp:
+            net_config = MinerNetworkConfig(ip_pro=1)
+            if hostname:
+                net_config.ip_host = hostname
+        else:
+            net_config = MinerNetworkConfig(
+                ip_pro=2,
+                ip_address=ip if ip is not None else "",
+                ip_sub=mask if mask is not None else "",
+                ip_gateway=gateway if gateway is not None else "",
+                ip_dns=", ".join(dns) if dns is not None else "",
+                ip_host=hostname,
+            )
+        return await self.send_command(
+            "POST",
+            command="set_network_conf",
+            payload=net_config.model_dump(mode="json", by_alias=True),
+        )

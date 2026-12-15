@@ -395,9 +395,9 @@ class AntminerHTTPClient(BaseHTTPClient):
         dns: list[str] | None = None,
     ) -> APIObject:
         if dhcp:
-            net_config = MinerNetworkConfig(
-                ip_pro=1, ip_host=hostname if hostname else "Antminer"
-            )
+            net_config = MinerNetworkConfig(ip_pro=1)
+            if hostname:
+                net_config.ip_host = hostname
         else:
             net_config = MinerNetworkConfig(
                 ip_pro=2,
