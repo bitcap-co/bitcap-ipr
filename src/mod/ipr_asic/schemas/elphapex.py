@@ -89,7 +89,7 @@ class SummaryResponse(BaseModel):
 
     @field_validator("summary", mode="before")
     @classmethod
-    def validate_summary(cls, v: list[MinerSummary]) -> list[MinerSummary]:
+    def _validate_summary(cls, v: list[MinerSummary]) -> list[MinerSummary]:
         if len(v) != 1:
             raise ValueError
         return v

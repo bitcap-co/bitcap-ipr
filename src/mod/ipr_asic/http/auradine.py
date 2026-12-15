@@ -17,6 +17,7 @@ from mod.ipr_asic.schemas.auradine import (
     CGMinerResponse,
     IPReport,
     LogConfig,
+    MinerNetworkConfig,
     MinerPasswdConfig,
     Mode,
     ModeResponse,
@@ -378,4 +379,37 @@ class AuradineHTTPClient(BaseHTTPClient):
         valid = self._validate_response(resp)
         if not isinstance(valid.update_pools, list) or len(valid.update_pools) != 1:
             raise APIInvalidResponse
+        return resp
+
+    @override
+    async def update_network_conf(
+        self,
+        dhcp: bool = True,
+        hostname: str = "",
+        ip: str | None = None,
+        mask: str | None = None,
+        gateway: str | None = None,
+        dns: list[str] | None = None,
+    ) -> APIObject:
+        if dhcp:
+            net_config = MinerNetworkConfig(
+                protocol="dhcp",
+                dns=",".join(dns) if dns is not None else None,
+                hostname=hostname if hostname else None,
+            )
+        else:
+            net_config = MinerNetworkConfig(
+                protocol="static",
+                ip=ip,
+                mask=mask,
+                gateway=gateway,
+                dns=",".join(dns) if dns is not None else None,
+                hostname=hostname if hostname else None,
+            )
+        resp = await self.send_command(
+            "POST",
+            command="network",
+            payload=net_config.model_dump(mode="json", exclude_none=True),
+        )
+        _ = self._validate_response(resp)
         return resp

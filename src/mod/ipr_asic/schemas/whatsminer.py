@@ -66,7 +66,7 @@ class BTMinerNetworkInfo(NetworkInfoModel):
 
     @field_validator("dns", mode="before")
     @classmethod
-    def split_dns(cls, value: str | None) -> list[str] | None:
+    def _split_dns(cls, value: str | None) -> list[str] | None:
         if not value:
             return None
         parts = value.split()

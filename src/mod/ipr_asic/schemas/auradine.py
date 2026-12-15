@@ -6,13 +6,14 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from .cgminer import BaseCGMinerResponse, BaseCGMinerSummary
 from .models import (
     APIObject,
     BlinkStatusModel,
     MinerConfigModel,
+    MinerNetworkConfigModel,
     MinerPasswdConfigModel,
     MinerPoolModel,
     NetworkInfoModel,
@@ -26,8 +27,13 @@ class NetworkInfo(NetworkInfoModel):
     ip: str
     mask: str
     gateway: str
-    dns: str
+    dns: list[str]
     hostname: str
+
+    @field_validator("dns", mode="before")
+    @classmethod
+    def _split_dns(cls, dns: str) -> list[str]:
+        return dns.split(",")
 
 
 class IPReport(SystemInfoModel):
@@ -227,3 +233,13 @@ class LogConfig(BaseModel):
     ] = ["gcminer"]
     filters: list[Literal["DVFS-VOUT", "ALARM-LED", "FALSE", "ERROR"]] = []
     level: list[Literal["log", "crash", "alarms", "audit"]] = ["log"]
+
+
+class MinerNetworkConfig(MinerNetworkConfigModel):
+    command: str = "network"
+    protocol: Literal["dhcp", "static"] = "dhcp"
+    ip: str | None = Field(default=None)
+    mask: str | None = Field(default=None)
+    gateway: str | None = Field(default=None)
+    dns: str | None = Field(default=None)
+    hostname: str | None = Field(default=None)

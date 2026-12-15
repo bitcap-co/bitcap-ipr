@@ -83,7 +83,7 @@ class NetworkInfo(NetworkInfoModel):
     bcast_addr: str = Field(alias="BcastAddr")
 
     @field_validator("dns_servers", mode="before")
-    def split_dns(cls, v: str) -> list[str]:
+    def _split_dns(cls, v: str) -> list[str]:
         return v.split(",")
 
 

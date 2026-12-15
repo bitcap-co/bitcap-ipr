@@ -44,7 +44,7 @@ class VersionInfo(VersionInfoModel):
 
     @field_validator("miner_version", mode="before")
     @classmethod
-    def split_miner_version(cls, v: str) -> None:
+    def _split_miner_version(cls, v: str) -> None:
         miner_ver = v.split("/")
         cls.cgminer_version = miner_ver[0]
         cls.api_version = miner_ver[1]
@@ -70,12 +70,12 @@ class SystemInfo(SystemInfoModel):
 
     @field_validator("hashboard_serials", mode="before")
     @classmethod
-    def split_hashboard_serials(cls, v: str) -> list[str]:
+    def _split_hashboard_serials(cls, v: str) -> list[str]:
         return v.split("<br>")
 
     @field_validator("mac", "load_average", "uptime", mode="after")
     @classmethod
-    def strip_whitespace(cls, v: str) -> str:
+    def _strip_whitespace(cls, v: str) -> str:
         return v.strip()
 
 
@@ -96,7 +96,7 @@ class NetworkInfo(NetworkInfoModel):
 
     @field_validator("ip", "dns", "type", "gateway", "mask", mode="after")
     @classmethod
-    def strip_whitespace(cls, v: str) -> str:
+    def _strip_whitespace(cls, v: str) -> str:
         return v.strip()
 
 
