@@ -4,7 +4,7 @@
 # Licensed under the GNU General Public License v3.0; see LICENSE
 
 import logging
-from typing import Literal, override
+from typing import Any, Literal, override
 
 from pydantic import TypeAdapter
 
@@ -175,7 +175,10 @@ class LuxminerRPCClient(CGMinerRPCClient):
         dns: list[str] | None = None,
     ) -> APIObject:
         if dhcp:
-            resp = await self.send_privileged_command("netset", dhcp=True)
+            params: dict[str, Any] = {"dhcp": True}
+            if hostname:
+                params["hostname"] = hostname
+            resp = await self.send_privileged_command("netset", **params)
         else:
             params = {
                 "ipaddress": ip if ip is not None else "",

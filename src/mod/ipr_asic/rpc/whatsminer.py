@@ -427,6 +427,11 @@ class WhatsminerRPCClient(CGMinerRPCLayer):
 
         return await self.send_privileged_command("update_pools", **params)
 
+    async def set_hostname(self, hostname: str) -> APIObject:
+        if not hostname:
+            raise APIError("Hostname cannot be empty")
+        return await self.send_privileged_command("set_hostname", hostname=hostname)
+
     @override
     async def update_network_conf(
         self,
@@ -438,6 +443,8 @@ class WhatsminerRPCClient(CGMinerRPCLayer):
         dns: list[str] | None = None,
     ) -> APIObject:
         if dhcp:
+            if hostname:
+                _ = await self.set_hostname(hostname)
             return await self.send_privileged_command("net_config", param="dhcp")
         return await self.send_privileged_command(
             "net_config",
@@ -752,6 +759,13 @@ class WhatsminerTCPClient(BaseTCPClient):
         ]
         return await self.send_command("set.miner.pools", param=param_data)
 
+    async def set_hostname(self, hostname: str) -> APIObject:
+        if not hostname:
+            raise APIError("Hostname cannot be empty")
+        return await self.send_command(
+            "set.system.hostname", param={"hostname": hostname}
+        )
+
     @override
     async def update_network_conf(
         self,
@@ -763,6 +777,8 @@ class WhatsminerTCPClient(BaseTCPClient):
         dns: list[str] | None = None,
     ) -> APIObject:
         if dhcp:
+            if hostname:
+                _ = await self.set_hostname(hostname)
             return await self.send_command("set.system.net_config", param="dhcp")
         param_data = {
             "ip": ip if ip is not None else "",
