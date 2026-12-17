@@ -9,7 +9,7 @@ import logging
 from collections.abc import Callable, Iterable
 from typing import ClassVar
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from PySide6.QtCore import QObject, QTimer, Signal, Slot
 from PySide6.QtNetwork import QAbstractSocket, QNetworkInterface
 
@@ -23,23 +23,27 @@ class NetworkAddress(BaseModel):
 
     model_config: ClassVar[ConfigDict] = ConfigDict(frozen=True)
 
-    interface: str
-    address: str
-    prefix_length: int
-    lan: bool = True
+    interface: str = Field(description="Network interface name.")
+    address: str = Field(description="IP address.")
+    prefix_length: int = Field(description="Prefix length.")
+    lan: bool = Field(
+        default=True, description="Whether the address is on a local network."
+    )
 
     @field_validator("address")
     @classmethod
-    def validate_address(cls, value: str) -> str:
+    def _validate_address(cls, value: str) -> str:
         _ = ipaddress.ip_address(value.split("%", 1)[0])
         return value
 
     @property
     def ip(self) -> ipaddress.IPv4Address | ipaddress.IPv6Address:
+        """Returns the parsed IP address."""
         return ipaddress.ip_address(self.address.split("%", 1)[0])
 
     @property
     def usable(self) -> bool:
+        """Returns whether the IP address is usable."""
         address = self.ip
         return not (
             address.is_loopback
@@ -50,6 +54,7 @@ class NetworkAddress(BaseModel):
 
     @property
     def fingerprint_key(self) -> str:
+        """Returns the fingerprint key for the network address."""
         address = self.ip.compressed
         scope = self.address.partition("%")[2]
         if scope:
@@ -62,10 +67,14 @@ class NetworkSnapshot(BaseModel):
 
     model_config: ClassVar[ConfigDict] = ConfigDict(frozen=True)
 
-    addresses: tuple[NetworkAddress, ...] = ()
-    available: bool = False
-    usable: bool = False
-    fingerprint: str = ""
+    addresses: tuple[NetworkAddress, ...] = Field(
+        default_factory=tuple, description="List of NetworkAddress objects."
+    )
+    available: bool = Field(
+        default=False, description="Whether the network is available."
+    )
+    usable: bool = Field(default=False, description="Whether the network is usable.")
+    fingerprint: str = Field(default="", description="The network fingerprint.")
 
 
 def build_network_snapshot(addresses: Iterable[NetworkAddress]) -> NetworkSnapshot:
@@ -150,9 +159,13 @@ class NetworkMonitor(QObject):
     """Poll local interfaces and report deterministic network snapshots."""
 
     active_changed: Signal = Signal(bool)
+    """active_changed (bool) Signal: emits when the network monitor changes active state."""
     snapshot_updated: Signal = Signal(NetworkSnapshot, bool)
+    """snapshot_updated (NetworkSnapshot, bool) Signal: emits when the network snapshot is updated."""
     network_changed: Signal = Signal(NetworkSnapshot)
+    """network_changed (NetworkSnapshot) Signal: emits when the network changes."""
     error: Signal = Signal(str)
+    """error (str) Signal: emits when an error occurs."""
 
     def __init__(
         self,
@@ -178,22 +191,27 @@ class NetworkMonitor(QObject):
 
     @property
     def active(self) -> bool:
+        """Returns whether the network monitor is active."""
         return self._active
 
     @property
     def initialized(self) -> bool:
+        """Returns whether the network monitor has been initialized."""
         return self._initialized
 
     @property
     def snapshot(self) -> NetworkSnapshot:
+        """Returns the current network snapshot."""
         return self._snapshot
 
     @property
     def generation(self) -> int:
+        """Returns the current generation number."""
         return self._generation
 
     @Slot()
     def start(self) -> None:
+        """Starts monitoring available network interfaces for changes."""
         if self._active:
             return
         self._active = True
@@ -203,6 +221,7 @@ class NetworkMonitor(QObject):
 
     @Slot()
     def stop(self) -> None:
+        """Stops the network monitor."""
         if not self._active:
             return
         self._poll_timer.stop()
@@ -212,6 +231,7 @@ class NetworkMonitor(QObject):
 
     @Slot()
     def refresh(self) -> None:
+        """Re-polls the current network state and updates the snapshot."""
         if not self._active:
             return
         try:
@@ -231,4 +251,5 @@ class NetworkMonitor(QObject):
         self.snapshot_updated.emit(snapshot, changed)
 
     def close(self) -> None:
+        """Closes the network monitor."""
         self.stop()
