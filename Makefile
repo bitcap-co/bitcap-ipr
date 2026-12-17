@@ -1,8 +1,9 @@
 PYTHON := $(CURDIR)/.venv/bin/python
 PYSIDE_UIC := $(CURDIR)/.venv/bin/pyside6-uic
 PYSIDE_RCC := $(CURDIR)/.venv/bin/pyside6-rcc
+PDOC := $(CURDIR)/.venv/bin/pdoc
 
-.PHONY: help install metadata metadata-check test run build package clean gen-uic gen-rcc
+.PHONY: help install metadata metadata-check test run build package clean gen-uic gen-rcc doc
 
 help:
 	@printf '%s\n' \
@@ -15,7 +16,8 @@ help:
 		'package         Build portable and installer/package artifacts' \
 		'clean           Remove generated build artifacts' \
 		'gen-uic         Generate UI Python files from .ui forms' \
-		'gen-rcc         Generate resource Python file from .qrc resources'
+		'gen-rcc         Generate resource Python file from .qrc resources' \
+		'doc             Generate documentation using pdoc'
 
 install:
 	poetry install --with dev --no-interaction
@@ -46,6 +48,9 @@ gen-uic:
 
 gen-rcc:
 	cd src/ui && $(PYSIDE_RCC) ipr.qrc -o resources.py
+
+doc:
+	$(PDOC) -t docs/dark-mode ./src/mod
 
 clean:
 	rm -rf dist build
