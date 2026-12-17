@@ -146,7 +146,7 @@ class DaemonInfo(BaseModel):
         daemon_details: str = ""
         if len(details) > 0:
             daemon_details = "(" + ", ".join(details) + ")"
-        daemon_info = f"""IPR Daemon {self.version}{daemon_details}
+        daemon_info = f"""IPR Daemon {self.version} {daemon_details}
 Build Time: {build_time}
 """
         return daemon_info
