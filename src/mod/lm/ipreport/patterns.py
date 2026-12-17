@@ -83,12 +83,24 @@ class MinerTypeHint(IntEnum):
         # return "antminer" as generic name
         if self == MinerTypeHint.COMMON:
             return "antminer"
-        return str(self.name.lower())
+        return self.name.lower()
 
     @property
     def display_name(self) -> str:
         """Returns the capitalized string representation of the miner type."""
         return self.__str__().capitalize()
+
+    @classmethod
+    def from_str(cls, name: str) -> "MinerTypeHint":
+        """Create a MinerTypeHint from a string name.
+
+        Raises:
+            ValueError: If the name is not a valid miner type.
+        """
+        try:
+            return cls[name.upper()]
+        except KeyError:
+            raise ValueError(f"Invalid miner type: {name}")
 
     @classmethod
     def from_port(cls, port: int):
@@ -259,11 +271,10 @@ _IBELINK_MINIMUM_FIELD_SIZE = 4
 
 class IBeLinkIPReport(IPReportModel):
     """Represents the IP report data from IBeLink miners."""
-    
+
     netmask: str = ""
     gateway: str = ""
     cgminer_ver: str = ""
-    
 
     @override
     @classmethod
