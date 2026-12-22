@@ -15,6 +15,8 @@
       - Sealminer
       - Elphapex
       - Goldshell
+      - Auradine
+      - IBeLink
       - and more on the way!
  - Fully dynamic listening
     - Select what miners to listen for at any time!
@@ -27,12 +29,12 @@
     - Table view for displaying more identifying data like miner type, model, serial number, firmware, pool info, etc.
     - Import/Export table as .CSV.
     - Locate miners by blinking.
- - Retrieve and update pool configuration with the Pool Configurator!
- - Load/Save pool information with presets.
+  - Support for miner control actions: Start/Stop/Restart/Reboot and more!
+ - Miner configuration such as updating pool settings, password authentication, and firmware updates.
 
 
 ## Requirements
-A workstation/PC connected to miner network (LAN/VLAN).
+A workstation/PC connected to the same local network (LAN) as the miners.
 
 > [!NOTE]
 > For WhatsMiners on DHCP, need to be plugged in to same VLAN/network as miner.
@@ -63,7 +65,7 @@ Press the "IP Report" button on the miner and a IP confirmation window should sh
 
 
 ### API Setup
-When using the ID Table, IPR will create an API session for the received miner IP and automatically gather miner data.
+When using the ID Table, IPR will automatically gather miner data from it's API.
 
 By default, it will use the default authentication. If you have an alternative password set, you can supply it to the IP Reporter by going to the API tab in Settings -> "Settings..." from the menubar.
 > [!NOTE]
@@ -73,6 +75,18 @@ By default, it will use the default authentication. If you have an alternative p
 ## Further Configuration
 IPR supports various configuration settings to customize the behavior to your liking. See [Configuration](./CONFIGURATION.md) for more information on all the available settings.
 
+#### Choosing a Listening Backend
+BitCap IPR already supports IP report listening out-of-the-box. It listens for IP reports directly from the currently connected network(s) from the desktop/host via UDP sockets designated for each miner type/make. This is the default listening backend and does not require any additional setup.
+> [!NOTE]
+> For the best results, ensure that the desktop/host is connected to the same LAN as the miners.
+
+However, this does have its limitations. For more complex network configurations or to ensure accessibility for all connected miners across a facility/LAN, you may want to use [IPR Daemon](https://github.com/bitcap-co/ipr-daemon), a dedicated daemon that listens for IP reports live "on-the-wire" and can be hosted on a multitude of devices.
+
+#### Using IPR Daemon with BitCap IPR
+BitCap IPR has built-in integration with the IPR Daemon (later referred as "iprd"). 
+1. Once the iprd instance is running, Go to the "IPR Daemon" section in the "General" tab (Settings -> "Settings..." from the menubar) and check the "Enable IPR Daemon backend" option. This will override the default listening backend and use the iprd instance instead.
+2. If the iprd instance was configured with the `-mdns` flag, you can use the "Auto-Discover" option to automatically detect the running iprd instance on the network. OR you can manually enter the socket address of the iprd instance (e.g. `<IP>:<PORT>`).
+3. Simply click "Save" and click "Start" to start listening over the network!
 
 ## Known Issues & Workarounds
  - ### MacOS binary is damaged/unknown source
